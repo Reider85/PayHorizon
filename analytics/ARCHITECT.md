@@ -4,7 +4,9 @@
 >
 > Статус: design-документ, testnet-only. Наследники: [strangecoin](https://github.com/Reider85/strangecoin) (агентская ориентация, WASM, MCP/ACP, Rust-стек), [UltraFasterCoin](https://github.com/Reider85/UltraFasterCoin) (ADR-дисциплина, BLS12-381, bonds/slashing, governance PHP).
 >
-> Версия: 2.0 (final). Включает ТРИЗ-обоснование решений, приоритизацию 80/20 и аудит логических пробелов.
+> Версия: 2.1 (дополнения). Включает ТРИЗ-обоснование решений, приоритизацию 80/20 и аудит логических пробелов.
+
+> **Изменения 2.1** (текст и решения v2.0 сохранены): детализирован L6 — новые §11–§17 (MCP-сервер, ACP v2, A2A поверх ACP, UI, инварианты AI-1..AI-8, угрозы V-MCP/V-ACP/V-A2A/V-UI); крейты `ph_a2a`/`ph_ui`; новые KPI §7, deferred §9. Решения зафиксированы в ADR-PH-0004..0009 ([docs/ADR/](../docs/ADR/)).
 
 ---
 
@@ -42,7 +44,7 @@ PayHorizon отказывается от глобальной цепочки б�
 
 ```
 ┌─────────────────────────────────────────────────────────────┐
-│  L6  Агентский слой: MCP-сервер · ACP-протокол · escrow      │
+│  L6  Агентский слой: MCP · ACP · A2A · escrow · UI            │
 ├─────────────────────────────────────────────────────────────┤
 │  L5  Мост: чекпоинты аккумулятора → BTC OP_RETURN / ETH     │
 ├─────────────────────────────────────────────────────────────┤
@@ -92,7 +94,7 @@ sender                     witnesses (комитет n)                 сеть
   │                              │    в пороговую BLS-подпись     │
   │ 5. tx + агрегат 96 Б + VRF-proof                              │
   ├─────────────────────────────>│  подтверждение финальности     │
-  │                              │ 6. запись в source chains,     │
+  │                              │ 6. запись в source chains,    │
   │                              │    аккумулятор обновлён        │
   │                              │ 7. каждые 10 мин: корень       │
   │                              │    аккумулятора → якорь BTC/ETH│
@@ -120,8 +122,10 @@ sender                     witnesses (комитет n)                 сеть
 
 ### L6 — Агентский слой
 
-- **MCP-сервер:** `get_balance`, `submit_tx`, `get_witness_proof`, `call_dna`, `get_anchor_status` — LLM управляет кошельком как tools
-- **ACP:** переговоры, задачи, escrow-расчёты между агентами p2p; escrow = транзакция класса n=64 с таймаут-возвратом
+- **MCP-сервер:** `get_balance`, `submit_tx`, `get_witness_proof`, `call_dna`, `get_anchor_status` — LLM управляет кошельком как tools; детализация — §11 (ADR-PH-0004)
+- **ACP:** переговоры, задачи, escrow-расчёты между агентами p2p; escrow = транзакция класса n=64 с таймаут-возвратом; детализация — §12 (ADR-PH-0005)
+- **A2A** (новое в 2.1): межагентная кооперация поверх ACP — Agent Card в DHT, discovery, делегирование задач цепочками ≤3 хопов, multi-hop escrow, verifiable reputation — §13 (ADR-PH-0006)
+- **UI** (новое в 2.1): суперсовременный интерфейс поверх `ph_explorer`/MCP — design system (tokens), web-SPA: explorer, agent console, wallet, network health — §14 (ADR-PH-0007/0008)
 - Кошелёк, CLI, explorer backend, indexer (GraphQL) — прямые наследники strangecoin
 
 ## 4. Крейты Rust
@@ -135,6 +139,8 @@ sender                     witnesses (комитет n)                 сеть
 | `ph_consensus` | VRF-выбор, пороговый агрегатор, beacon (drand + fallback), чекпоинты |
 | `ph_econ` | fee market, bonds/slashing, epoch-активация |
 | `ph_agent` | MCP, ACP, escrow |
+| `ph_a2a` | A2A: Agent Card, discovery, делегирование, verifiable reputation (ADR-PH-0006) |
+| `ph_ui` | design system (tokens codegen), web-SPA экраны, a11y CI-gate (ADR-PH-0007/0008) |
 | `ph_node` | сборка узла, Noise-P2P, конфигурация |
 | `ph_cli`, `ph_wallet` | CLI и кошелёк |
 | `ph_explorer`, `ph_indexer`, `ph_faucet` | инфраструктура тестнета |
@@ -165,7 +171,9 @@ sender                     witnesses (комитет n)                 сеть
 | P0 | ECVRF-выбор свидетелей | 10/10 | 2/10 | Stage 2 |
 | P1 | Аккумулятор countereign + чекпоинт-якорь | 9/10 | 4/10 | Stage 3, 5 |
 | P1 | Bond/slashing за эквивокацию | 8/10 | 3/10 | Stage 5 |
-| P2 | MCP/ACP фаçады | 8/10 (продукт) | 3/10 | Stage 4 |
+| P2 | MCP/ACP фасады | 8/10 (продукт) | 3/10 | Stage 4 |
+| P2 | A2A-делегирование и репутация (новое в 2.1) | 8/10 (продукт) | 3/10 | Stage 4A |
+| P2 | UI: design system + web-SPA (новое в 2.1) | 8/10 (продукт) | 4/10 | Stage 4B |
 | P2 | Kademlia hardening | 6/10 | 2/10 | Stage 2 |
 | P3 | WASM-детерминизм (запрет float/clock в валидации) | 6/10 | 2/10 | Stage 1 |
 
@@ -179,6 +187,8 @@ sender                     witnesses (комитет n)                 сеть
 | Проверка валидации на мобильном классе железа | ≤ 5 мс CPU |
 | Вероятность подделки валидации (N узлов, f=20%) | ≤ 3·10⁻¹⁶ при n=64; liveness-задержка ≤ 1,2·10⁻⁷ (3 раунда) |
 | Доля враждебных слотов до алерта (мониторинг VRF) | > 25% за эпоху |
+| MCP tool latency (локальный узел) (новое в 2.1) | p95 ≤ 200 мс |
+| A2A discovery (devnet 50 узлов) (новое в 2.1) | p50 ≤ 2 с |
 
 ## 8. Аудит логических пробелов и режимы деградации
 
@@ -201,6 +211,9 @@ sender                     witnesses (комитет n)                 сеть
 - Кросс-DNA мультивалюта (обмен между разными DNA) — ADR-PH-00x
 - Приватность сумм/получателей (ZK-slot зарезервирован в wire-формате) — ADR-PH-00x
 - Стимулы для maintenance якорного моста (кто платит BTC-fee) — ADR-PH-00x
+- Экономика A2A_ENDORSE: witness-fee за публикацию отзывов или бесплатный DHT-rewrite — ADR-PH-0006 amendment (новое в 2.1)
+- A2A escrow: полностью on-chain (класс n=64) vs гибрид с локальными обязательствами при малых суммах — ADR-PH-0006 amendment (новое в 2.1)
+- UI rendering stack (кандидаты и критерии) — ADR-PH-0008, решение на входе в Stage 4B (новое в 2.1)
 
 ## 9. Deferred (сознательно отложено по 80/20)
 
@@ -211,6 +224,9 @@ sender                     witnesses (комитет n)                 сеть
 | EigenTrust-репутация | Атакуема в bootstrap-фазе; bonds+slashing дают 80% эффекта за 30% усилий |
 | Erasure coding DHT | После проверки базовой репликации 8/32 на тестнете |
 | Полная PQ-миграция | Только слот `algId` сейчас; полная — после стандартизации ML-DSA-стеков |
+| Google A2A (Agent Card HTTP / JSON-RPC) совместимость (новое в 2.1) | внешний HTTP-стек против p2p-принципа; возврат при ≥1 интеграции из A2A-экосистемы (ADR-PH-0006) |
+| EigenTrust поверх A2A_ENDORSE (новое в 2.1) | > 10 000 активных агентов — локальная агрегация отзывов перестаёт масштабироваться |
+| Desktop-клиент (Tauri поверх tokens.rs) (новое в 2.1) | после web-SPA v1 и решения ADR-PH-0008 |
 
 ## 10. Мониторинг здоровья сети
 
@@ -220,3 +236,167 @@ sender                     witnesses (комитет n)                 сеть
 - лаг якорей в BTC/ETH (цель ≤ 10 мин, алерт при 2 пропусках подряд)
 - концентрация слотов witnesses по /16-подсетям
 - баланс bonds против slashed за эпоху
+
+---
+
+## 11. MCP-сервер (детализация; новое в 2.1, ADR-PH-0004)
+
+**Назначение:** состояние сети PayHorizon как tools/resources для любого MCP-совместимого LLM. MCP-сервер — тонкая оболочка над pure-функциями ядра: сам ничего не вычисляет (инвариант AI-1 — детерминизм).
+
+**Tools:**
+
+| Tool | Описание | Источник данных |
+|---|---|---|
+| `get_balance(addr)` | баланс агента, witness-fee история | source chain + snapshot |
+| `get_nonce(addr)` | следующий nonce | source chain |
+| `get_tx(txid)` | транзакция + witness-статус | DHT |
+| `submit_tx(signed_tx)` | публикация в DHT | `ph_dht` |
+| `get_witness_proof(txid)` | агрегат BLS + VRF-доказательства выборки | `ph_consensus` |
+| `get_anchor_status(round)` | якорь BTC/ETH + merkle-путь | `ph_consensus` |
+| `call_dna(dna_id, input)` | read-only вызов валидационной логики | `ph_dna` |
+| `estimate_fee(tx_class)` | fee по классу комитета и загрузке шарда | `ph_econ` |
+
+**Resources:** `chain://tip`, `chain://tx/{txid}`, `chain://agent/{addr}`, `chain://anchor/{round}`, `chain://card/{agent_id}` (с Stage 4A).
+
+**Subscriptions (SSE):** `subscribe_events` — события `finalized`, `anchor`, `witness_round`.
+
+**Транспорты и auth:**
+- stdio — только локальный запуск (stdin/stdout), без сети;
+- HTTP+SSE — remote; Noise-XX handshake по ключу агента (reuse L1/L2);
+- session auth challenge-response, TTL 15 мин; pagination cursor-based (лимит 100).
+
+**Детерминизм и подпись (AI-1/AI-2):**
+- каждый output — чистая функция от chain state: без local time, network jitter, счётчиков запросов;
+- каждое значение несёт источник: `txid`, `round`, `anchor_id`;
+- ответы подписаны node_id Ed25519; reference-клиент `mcp-cli` верифицирует;
+- CI fuzz-target `mcp_determinism`: `get_tx(txid)` byte-identical на N узлах.
+
+**Против чего защищает:** V-MCP-01 (tool poisoning), V-MCP-02 (кража ключей через пайп) — см. §16.
+
+## 12. ACP v2 (детализация; новое в 2.1, ADR-PH-0005)
+
+Wire-семейство поверх Noise-P2P (L2):
+
+| Сообщение | Направление | Payload |
+|---|---|---|
+| `ACP_NEGOTIATE` | принципал → подрядчик | task_spec, budget, deadline, agent_nonce |
+| `ACP_TASK` | принципал → подрядчик | task_id, escrow_txid |
+| `ACP_SETTLE` | принципал → подрядчик | task_id, settle_txid, result_hash |
+| `ACP_REVOKE` | любая сторона | task_id, причина |
+
+**Lifecycle (persisted, восстановление после рестарта):**
+
+```
+NEGOTIATED ──(escrow tx подтверждён witness-ами)──> TASKED
+TASKED ──(SETTLE: settle_txid реален)──> SETTLED
+NEGOTIATED/TASKED ──(REVOKE / таймаут)──> REVOKED | TIMEOUT
+```
+
+- двойной `SETTLE` → typed reject (AI-5);
+- `SETTLE` обязан ссылаться txid, существующий и подтверждённый (AI-4): ACP-handler вызывает `get_witness_proof` до accept;
+- replay: `agent_nonce` монотонный per `(agent_id, counterparty)`; хранение — локальный KV узла (meta-пространство);
+- rate limit — reuse L2 token-bucket; нарушение → peer-ban.
+
+## 13. A2A поверх ACP (новое в 2.1, ADR-PH-0006)
+
+**Позиционирование:** межагентная кооперация без центра. Расширяет ACP четырьмя сущностями: Agent Card, discovery, delegation-цепочки, verifiable reputation. Консенсус не знает про агентов; всё поверх DHT + Noise; escrow — тот же класс n=64.
+
+**ТРИЗ:** противоречие «координация агентов ↔ отсутствие центра» разрешается принципами 5 «объединение» и 24 «посредник»: посредником выступает сам DHT (общий ресурс), а не сервис; репутация — «объединение» локально верифицируемых фактов.
+
+**Agent Card** — подписанный JSON-профиль агента в DHT:
+
+```json
+{
+  "agent_id": "ph1...",
+  "capabilities": ["translate", "crawl"],
+  "fee_schedule": [{"op": "translate", "unit": "1k_tokens", "amount": 0.003}],
+  "endpoints": {"noise": "host:port", "mcp": "https://..."},
+  "issued_at": 1765000000,
+  "expires_at": 1765086400
+}
+```
+
+- ключ публикации: `a2a/card/{agent_id}`, TTL 24 ч; смена ключа агента = новая карточка (старая истекает по TTL);
+- `A2A_DISCOVER {capability_filter, max_results}` — Kademlia-поиск; ответ: карточки + расстояние DHT.
+
+**Делегирование:**
+
+```
+A ──A2A_DELEGATE {task_spec, budget, deadline, escrow_txid}──> B
+B ──A2A_REPORT {task_id, result_hash = blake3(artifact), proof}──> A
+A ──ACP_SETTLE (хоп погашен)──> B
+```
+
+- цепочки A→B→C: каждый хоп — свой escrow; погашение строго в порядке хопов;
+- **depth ≤ 3, ацикличность графа делегирования** (AI-6): делегировать задачу, в ancestry которой ты сам стоишь, запрещено;
+- таймаут / `A2A_REJECT` на каждом шаге; escrow возвращается принципалу хопа.
+
+**Verifiable reputation:**
+- `A2A_ENDORSE {task_id, settle_txid, score}` — подпись принципала; валиден только при реальном settle (AI-7);
+- хранение: `a2a/endorse/{agent_id}/{task_id}` в DHT; агрегация локальная у опрашивающего (никакого глобального реестра);
+- EigenTrust — deferred (§9).
+
+**Лимиты:** rate limit per-peer на DISCOVER/DELEGATE; лимит открытых escrow per agent; лимит карточек per /16 (reuse L2 hardening); глубина делегирования ≤ 3.
+
+**Anti-goals:** on-chain реестр агентов/репутации (консенсус не знает про агентов); Google A2A HTTP-совместимость (deferred, §9).
+
+## 14. UI — суперсовременный интерфейс (новое в 2.1, ADR-PH-0007/0008)
+
+**Позиция:** UI — потребитель `ph_explorer`/`ph_indexer`/MCP и никогда не компонент консенсуса. Стек рендеринга — отложенное решение (ADR-PH-0008: критерии зафиксированы, выбор — на входе в Stage 4B).
+
+**Design system (ADR-PH-0007):**
+- `tools/design/tokens.toml` — единственный источник дизайн-токенов: color, typography, spacing, radius, motion, z-index, breakpoints;
+- codegen `tokens.css` (web) / `tokens.rs` (desktop-задел); ручные правки сгенерированных файлов запрещены (CI-check);
+- dark-first + light; контраст ≥ 4.5:1 (WCAG AA) во всех темах;
+- состояния данных: loading (skeleton), empty, partial, error, offline;
+- i18n en/ru/zh из одного источника.
+
+**Экраны:**
+
+| Экран | Содержание |
+|---|---|
+| Explorer | карта DHT, source chain браузер, witness-раунды, якоря BTC/ETH, tx/agent detail |
+| Agent console | ACP inspector (lifecycle), **A2A delegation graph** (интерактивный DAG: фильтры agent/capability/status, drill-down до escrow txid), escrow timeline, MCP playground |
+| Wallet | балансы, witness-fee отчёт, agent-ключи (создание/ротация) |
+| Network health | гистограммы VRF, порог с 1-й попытки, лаг якорей, концентрация /16 (§10) |
+
+**Honesty-принцип (AI-8):** недоступные данные — явный «unavailable»-бейдж; каждое значение несёт источник (txid / round / метрику). Никаких фиктивных чисел.
+
+**Интерактивность:** командная палитра (⌘K), keyboard-first навигация, live-обновления (SSE/WebSocket).
+
+**QA-гейты:** axe-core (WCAG AA) на каждый экран в CI; Lighthouse ≥ 90 (perf/a11y); скриншот-диф регрессия.
+
+## 15. Инварианты агентского стека (новое в 2.1)
+
+| # | Инвариант | Enforcement |
+|---|---|---|
+| AI-1 | MCP output — чистая функция от chain state; без local time / network jitter; источник у каждого значения | `ph_agent` (pure-core reuse); fuzz `mcp_determinism` |
+| AI-2 | MCP-ответы подписаны node_id Ed25519; клиент верифицирует | `ph_agent` |
+| AI-3 | `OperatorKeystore` ≠ `AgentKeystore`; MCP/ACP/A2A handlers не имеют доступа к операторским ключам | `ph_wallet` (compile-time type split, ADR-PH-0009) |
+| AI-4 | ACP escrow/settle txid реален и witness-подтверждён до accept | `ph_agent` (проверка `get_witness_proof`) |
+| AI-5 | ACP lifecycle: переходы только по спецификации; двойной settle → typed reject | `ph_agent` (persisted state machine) |
+| AI-6 | A2A delegation-граф ацикличен; depth ≤ 3; погашение escrow в порядке хопов | `ph_a2a` |
+| AI-7 | `A2A_ENDORSE` валиден только при реальном settle txid | `ph_a2a` |
+| AI-8 | UI: недоступные данные — явный «unavailable»; WCAG AA — CI-gate | `ph_ui`, CI |
+
+## 16. Угрозы агентского стека (дополнение STRIDE, новое в 2.1)
+
+| ID | Вектор | Митигация |
+|---|---|---|
+| V-MCP-01 | MCP tool poisoning — подмена ответов, LLM принимает ложное состояние | AI-1 (детерминизм) + AI-2 (подпись node_id) |
+| V-MCP-02 | Кража agent-ключа через stdio-пайп / remote-подключение | stdio — только локально; HTTP+SSE — Noise-XX; AI-3 (изоляция) |
+| V-ACP-01 | ACP-спам (флуд NEGOTIATE) | rate limit reuse L2; nonce-window; peer-ban |
+| V-ACP-02 | Escrow fraud (фейковый txid) | AI-4; peer-ban |
+| V-ACP-03 | Double settle / replay | AI-5 + монотонный agent_nonce |
+| V-A2A-01 | Делегационные циклы / бесконечные цепочки | AI-6: depth ≤ 3 + ацикличность |
+| V-A2A-02 | Фейковые отзывы (ENDORSE без settle) | AI-7: привязка к settle_txid |
+| V-A2A-03 | Discovery-спам, Sybil-карточки | TTL карточек, rate limit, лимит карточек per /16 |
+| V-UI-01 | A11y-регрессия | AI-8: axe-core CI-gate |
+| V-UI-02 | Фиктивные данные в UI (ложное чувство достоверности) | honesty-принцип; источники значений; ревью-чек-лист |
+
+## 17. Связь с другими документами
+
+- [ROADMAP.md](ROADMAP.md) — план v2.1: Stage 4 (детализация), Stage 4A/4B, KPI §6.1
+- [BACKLOG.md](BACKLOG.md) — сквозной бэклог: work-items по стейджам, статусы, cross-links
+- [../docs/ADR/](../docs/ADR/) — каталог решений ADR-PH-0001..0009
+- Наследие: strangecoin ADR-0028/0029/0030/0031 (agent-native, MCP, ACP, professional UI); UltraFasterCoin ADR-дисциплина
