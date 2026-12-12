@@ -1,0 +1,204 @@
+# PayHorizon — BACKLOG
+
+> Сквозной бэклог проекта. Формат — наследие strangecoin BACKLOG: у каждого work-item есть ID, приоритет, стейдж ROADMAP и cross-links на ADR/раздел ARCHITECT; **orphan-items запрещены** (item без стейджа и без ссылки на решение не принимается в работу).
+
+## Правила ведения
+
+- **ID:** `PH-S{стейдж}-{область}{нн}`; Stage 4A → `PH-S4A-`, Stage 4B → `PH-S4B-`; сквозные треки — `PH-T-{область}{нн}`.
+- **Области:** `C` crypto/consensus, `D` данные/DHT, `N` сеть/witness, `E` экономика, `A` агенты (MCP/ACP/A2A), `U` UI, `I` инфраструктура/devnet/tools, `S` security/spec, `O` operations, `G` governance.
+- **Статусы:** `Planned` → `In Progress` → `Done` | `Blocked` | `Deferred`.
+- **Приоритеты:** P0 — критический путь безопасности; P1 — критический путь продукта; P2 — продуктовые стейджи 4/4A/4B и важное; P3 — nice-to-have/отложенное.
+- **Закрытие item:** все DoD-чекбоксы пройдены + код смёржен + строка BACKLOG обновлена в том же PR (commit-linked).
+- **Честность** (наследие strangecoin): нереализованное — `Planned`; «почти готово» без ссылки на коммит запрещено.
+- **Deferred:** переносится только с критерием возврата (ROADMAP §7), статус меняется на `Deferred`.
+
+## Снимок состояния
+
+- Stage 0 — In Progress: дизайн-документы v2.1 и ADR-каталог (этот PR). Кода ещё нет.
+- Критический путь: Stage 0 → 1 → 2 → 3 → 5 → 6 → 7 (ROADMAP §4); Stage 4/4A/4B — параллельный продукт-путь.
+
+---
+
+## Stage 0 — Спека и контур (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S0-S01 | ADR-PH-0001 Horizon Consensus: математика порогов, n/t, динамический n | P0 | In Review (этот PR) | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md); ARCHITECT §1, §3 |
+| PH-S0-S02 | ADR-PH-0002 крипто-контур: BLS12-381, ECVRF, `algId`-слот | P0 | In Review (этот PR) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md); ARCHITECT §3 (L1) |
+| PH-S0-S03 | ADR-PH-0003 модель деградации G1–G10 | P0 | In Review (этот PR) | [ADR-PH-0003](../docs/ADR/ADR-PH-0003-degradation-model.md); ARCHITECT §8 |
+| PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Planned | ARCHITECT §3, §8 |
+| PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Planned | ADR-PH-0002 |
+| PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Planned | ARCHITECT §1 |
+| PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур ARCHITECT §16) | P1 | Planned | ARCHITECT §16; PH-T-SEC01 |
+| PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness | P1 | Planned | — |
+
+## Stage 1 — ph_crypto (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | Planned | ADR-PH-0001/0002; ARCHITECT §3 (L1) |
+| PH-S1-C02 | ECVRF-доказательства; бенчмарк проверки < 1 мс | P0 | Planned | ARCHITECT §7 (SLO) |
+| PH-S1-C03 | Гибридные подписи ed25519 + слот `algId` (Dilithium) | P1 | Planned | ADR-PH-0002; ТП-7 |
+| PH-S1-C04 | ECC-аккумулятор: batch non-membership proof | P0 | Planned | ARCHITECT §3 (L1) |
+| PH-S1-S05 | Property-тесты (proptest) + fuzz десериализации | P0 | Planned | PH-S0-O08 |
+| PH-S1-D06 | WASM-детерминизм: линт-правила DNA (запрет float/wall-clock/random) | P2 | Planned | ARCHITECT §3 (L2) |
+
+## Stage 2 — Данные и witness-протокол (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S2-D01 | Source chains: линейность, подписи, детекция форка (= эквивокация) | P0 | Planned | ARCHITECT §3 (L2); G3 |
+| PH-S2-D02 | DHT: Kademlia + hardening (лимит /16, redundancy 8/32) | P0 | Planned | ARCHITECT §3 (L2) |
+| PH-S2-N03 | VRF-выбор свидетелей: beacon-энтропия drand, шард-зона | P0 | Planned | ADR-PH-0001; ARCHITECT §3 (L3) |
+| PH-S2-N04 | Witness-протокол: раунды пере-выборки (до 3), `unwitnessed`, возврат fee | P0 | Planned | G2 |
+| PH-S2-N05 | Fallback beacon: пороговый BLS commit-reveal, авто-переключение по SLO | P1 | Planned | G1 |
+| PH-S2-C06 | Динамический n по формуле `n = max(16, min(64, ceil(k·√N)))` | P1 | Planned | ARCHITECT §3 (L3) |
+| PH-S2-S07 | Симуляция: 100 узлов, 20% враждебных — атака на валидацию не воспроизводится | P0 | Planned | ROADMAP §3 (Stage 2, приёмка) |
+
+## Stage 3 — Countereign и тестнет-alpha (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S3-C01 | Аккумулятор эмиссии в witness-протоколе: non-membership proof при трате | P0 | Planned | ADR-PH-0001; ARCHITECT §3 (L3) |
+| PH-S3-C02 | Ротация witness-набора, батч-аккумуляторы, контроль роста состояния | P1 | Planned | G4 |
+| PH-S3-D03 | Snapshot sync: source chain + чекпоинт аккумулятора + якорь | P1 | Planned | G5; наследие UFC ADR-0017 |
+| PH-S3-I04 | Тестнет-alpha: docker-compose devnet, faucet, базовый explorer | P1 | Planned | наследие strangecoin |
+
+## Stage 4 — Агентский слой и devnet (ROADMAP §3, детализация 2.1)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S4-A01 | MCP tools v1: `get_balance`, `get_nonce`, `get_tx`, `submit_tx`, `get_witness_proof`, `get_anchor_status`, `call_dna`, `estimate_fee` | P2 | Planned | [ADR-PH-0004](../docs/ADR/ADR-PH-0004-mcp-server.md); ARCHITECT §11 |
+| PH-S4-A02 | MCP SSE-подписки `subscribe_events` (`finalized`, `anchor`, `witness_round`) | P2 | Planned | ADR-PH-0004 |
+| PH-S4-A03 | MCP resources `chain://tip|tx|agent|anchor` | P2 | Planned | ADR-PH-0004 |
+| PH-S4-A04 | Транспорты: stdio (локально) + HTTP+SSE (Noise-XX) | P2 | Planned | ADR-PH-0004; V-MCP-02 |
+| PH-S4-A05 | Детерминизм output (AI-1) + подпись node_id (AI-2) + fuzz `mcp_determinism` | P2 | Planned | ARCHITECT §11, §15; `mcp-cli` в CI |
+| PH-S4-A06 | Pagination cursor-based + session auth (TTL 15 мин) | P2 | Planned | ADR-PH-0004 |
+| PH-S4-A07 | ACP wire-семейство + persisted lifecycle state machine (AI-5) | P2 | Planned | [ADR-PH-0005](../docs/ADR/ADR-PH-0005-acp-v2.md); ARCHITECT §12 |
+| PH-S4-A08 | Escrow класса n=64: таймаут-возврат + timeout-sweep + witness-проверка txid (AI-4) | P2 | Planned | ADR-PH-0005 |
+| PH-S4-A09 | Replay protection `agent_nonce` + rate limit + peer-ban | P2 | Planned | ADR-PH-0005; V-ACP-01/03 |
+| PH-S4-A10 | Operator/AgentKeystore split (compile-time) + session keys | P2 | Planned | [ADR-PH-0009](../docs/ADR/ADR-PH-0009-agent-key-isolation.md); AI-3 |
+| PH-S4-I11 | Кошелёк CLI, indexer (GraphQL), SDK v1 (Rust) | P2 | Planned | ARCHITECT §4 |
+| PH-S4-S12 | e2e: two-agent сессия negotiate → task → settle (replay/timeout-чеки) | P2 | Planned | ROADMAP §3 (Stage 4, приёмка) |
+
+## Stage 4A — A2A поверх ACP (ROADMAP §3, новое в 2.1)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S4A-A01 | Agent Card: формат, подпись, DHT-публикация `a2a/card/{agent_id}`, TTL 24 ч | P2 | Planned | [ADR-PH-0006](../docs/ADR/ADR-PH-0006-a2a-over-acp.md); ARCHITECT §13 |
+| PH-S4A-A02 | `A2A_DISCOVER`: Kademlia-поиск по capability-ключам | P2 | Planned | ADR-PH-0006; KPI §6.1 |
+| PH-S4A-A03 | `A2A_DELEGATE` / `A2A_REPORT` / `A2A_REJECT` | P2 | Planned | ADR-PH-0006 |
+| PH-S4A-A04 | Multi-hop escrow: погашение строго в порядке хопов | P2 | Planned | AI-6; ARCHITECT §13 |
+| PH-S4A-A05 | Depth ≤ 3 + ацикличность графа делегирования | P2 | Planned | AI-6; V-A2A-01 |
+| PH-S4A-A06 | `A2A_ENDORSE` verifiable reputation (валиден только при реальном settle) | P2 | Planned | AI-7; V-A2A-02 |
+| PH-S4A-A07 | Anti-spam: rate limits, лимит открытых escrow, лимит карточек per /16 | P2 | Planned | V-A2A-03 |
+| PH-S4A-A08 | e2e 3-агентная цепочка A→B→C + property-тесты (циклы/фейк-ENDORSE/replay → 100% reject) | P2 | Planned | ROADMAP §3 (Stage 4A, приёмка) |
+
+## Stage 4B — Суперсовременный UI (ROADMAP §3, новое в 2.1)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S4B-U01 | `tools/design/tokens.toml` + codegen `tokens.css`/`tokens.rs` + CI-check | P2 | Planned | [ADR-PH-0007](../docs/ADR/ADR-PH-0007-ui-design-system.md); ARCHITECT §14 |
+| PH-S4B-U02 | Dark-first + light; контраст ≥ 4.5:1 во всех темах | P2 | Planned | ADR-PH-0007; V-UI-01 |
+| PH-S4B-U03 | Состояния данных + unavailable-бейдж (honesty) | P2 | Planned | AI-8; V-UI-02 |
+| PH-S4B-U04 | Экран Explorer: карта DHT, source chain браузер, якоря, tx detail | P2 | Planned | ARCHITECT §14 |
+| PH-S4B-U05 | Экран Agent console: ACP inspector, A2A delegation graph (DAG), escrow timeline, MCP playground | P2 | Planned | ARCHITECT §14 |
+| PH-S4B-U06 | Экран Wallet: балансы, witness-fee отчёт, agent-ключи | P2 | Planned | ADR-PH-0009 (UX ротации) |
+| PH-S4B-U07 | Экран Network health: гистограммы VRF, лаг якорей, /16 | P2 | Planned | ARCHITECT §10 |
+| PH-S4B-U08 | Командная палитра (⌘K), keyboard-first, live-обновления SSE/WebSocket | P2 | Planned | ARCHITECT §14 |
+| PH-S4B-U09 | i18n en/ru/zh из одного источника, паритет строк — CI-gate | P2 | Planned | ADR-PH-0007 |
+| PH-S4B-S10 | QA-гейты: axe-core (WCAG AA), Lighthouse ≥ 90, screenshot-diff | P2 | Planned | AI-8; KPI §6.1 |
+| PH-S4B-U11 | ADR-PH-0008 amendment: выбор rendering-стека (триггер: закрытие 4A + tokens v1) | P1 | Planned | [ADR-PH-0008](../docs/ADR/ADR-PH-0008-ui-stack-deferred.md) |
+
+## Stage 5 — Экономика и якорный мост (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S5-E01 | Bonds/slashing: DKG bonds, авто-slashing, оспаривание | P1 | Planned | G3, G8; наследие UFC ADR-0018 |
+| PH-S5-E02 | Fee market: адаптивный fee, бесплатный коридор, fee-split 50/30/20 | P1 | Planned | G6; наследие UFC ADR-0019 |
+| PH-S5-N03 | Якорный мост: чекпоинт → BTC OP_RETURN / ETH calldata каждые 10 мин | P1 | Planned | ARCHITECT §3 (L5) |
+| PH-S5-E04 | PHP-механика: on-chain сигналинг, epoch-активация (G7) | P1 | Planned | наследие UFC ADR-0012 |
+| PH-S5-S05 | Полный цикл slashing в тесте (эквивокация → доказательство → slash) | P1 | Planned | ROADMAP §3 (Stage 5, приёмка) |
+
+## Stage 6 — Харднинг (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S6-S01 | TLA+ спека Horizon Consensus, model checking (сценарии >⅓ Sybil) | P0 | Planned | G9 |
+| PH-S6-S02 | Внешний аудит ph_crypto и ph_consensus + bug bounty | P0 | Planned | наследие UFC ADR-0024 |
+| PH-S6-O03 | Мониторинг здоровья (Prometheus): VRF-гистограммы, лаг якорей, /16 | P1 | Planned | ARCHITECT §10 |
+| PH-S6-S04 | Fuzz агентского стека: `mcp_determinism`, ACP-codec, A2A lifecycle — при закрытых 4A/4B | P2 | Planned | ROADMAP §3 (Stage 6) |
+| PH-S6-S05 | UI-audit: расширенный a11y + нагрузочное explorer backend — при закрытом 4B | P2 | Planned | ROADMAP §3 (Stage 6) |
+| PH-S6-D06 | Erasure coding DHT (критерий возврата — ROADMAP §7) | P3 | Deferred | ROADMAP §7 |
+
+## Stage 7 — Mainnet gate (ROADMAP §3)
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-S7-G01 | PHP-решение об активации mainnet (финальный аудит + регламент + план инцидентов) | P0 | Planned | G10 |
+| PH-S7-G02 | Сжигание genesis key, генезис mainnet | P0 | Planned | наследие SCIP-0001 |
+| PH-S7-G03 | Публичный отчёт готовности | P0 | Planned | ROADMAP §3 (Stage 7, приёмка) |
+
+## Сквозные треки
+
+| ID | Work item | P | Статус | Links |
+|---|---|---|---|---|
+| PH-T-SEC01 | THREAT_MODEL.md: сопровождение STRIDE + агентский контур | P1 | Planned | ARCHITECT §16; PH-S0-S07 |
+| PH-T-DOC02 | ADR-дисциплина: архитектурное решение до кода; Supersedes-цепочки | P1 | In Review (этот PR) | [docs/ADR/README.md](../docs/ADR/README.md) |
+| PH-T-OPS03 | CI/CD, reproducible builds, кроссплатформенные артефакты | P1 | Planned | PH-S0-O08 |
+| PH-T-OPS04 | Метрики Prometheus в devnet/testnet (наследие strangecoin) | P2 | Planned | ARCHITECT §10 |
+
+---
+
+## Definition of Done по стейджам (критерии приёмки из ROADMAP §3)
+
+**Stage 0:**
+- [ ] Спеки ревьюированы
+- [ ] Вероятностные оценки воспроизводимы скриптом
+- [ ] Wire-формат заморожен
+
+**Stage 1:**
+- [ ] 100% property-тесты зелёные
+- [ ] Бенчмарки уложены в SLO (ARCHITECT §7)
+- [ ] G8 (пересчёт агрегата из долей) покрыт тестом
+
+**Stage 2:**
+- [ ] Симуляция 100 узлов / 20% враждебных: атака на валидацию не воспроизводится
+- [ ] Отключение drand: горизонт свидетелей из fallback без ручного вмешательства
+
+**Stage 3:**
+- [ ] Double-spend отвергается аккумулятором в 100% симуляций
+- [ ] Snapshot sync < 60 с
+
+**Stage 4:**
+- [ ] LLM-агент: escrow → задача → settle только MCP-tools, без кастомного кода
+- [ ] MCP: 3 узла — byte-identical `get_tx`; подпись верифицируется `mcp-cli`
+- [ ] ACP: двойной settle / replay / timeout — reject по спецификации в property-тестах
+
+**Stage 4A:**
+- [ ] 3-агентная delegation-цепочка settle'ится e2e на devnet (50 узлов)
+- [ ] Discovery по capability: p50 ≤ 2 с
+- [ ] Replay / циклы / фейковые ENDORSE — reject 100%
+
+**Stage 4B:**
+- [ ] Все экраны проходят axe-core (WCAG AA); фиктивных значений нет (чек-лист AI-8)
+- [ ] Delegation graph drill-down до escrow txid
+- [ ] Lighthouse ≥ 90 (perf, a11y); i18n-паритет строк
+
+**Stage 5:**
+- [ ] Полный цикл slashing воспроизводится в тесте
+- [ ] Якорь подтверждается мостом; промах > 2 подряд — алерт
+
+**Stage 6:**
+- [ ] Отчёт аудита без critical/high в консенсус-ядре
+- [ ] TLA+: deadlock-состояний не найдено
+
+**Stage 7:**
+- [ ] Кворум PHP
+- [ ] Публичный отчёт готовности
+
+## Связь с документами
+
+- [ROADMAP.md](ROADMAP.md) — план v2.1 (стейджи, KPI §6.1, deferred §7)
+- [ARCHITECT.md](ARCHITECT.md) — архитектура v2.1 (§11–§16 — агентский стек; §15 — инварианты AI-1..AI-8)
+- [../docs/ADR/](../docs/ADR/) — каталог решений ADR-PH-0001..0009
