@@ -23,7 +23,7 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-S0-S01 | ADR-PH-0001 Horizon Consensus: математика порогов, n/t, динамический n | P0 | In Review (этот PR) | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md); ARCHITECT §1, §3 |
+| PH-S0-S01 | ADR-PH-0001 Horizon Consensus: математика порогов, n/t, динамический n | P0 | Done | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md); [review PH-S0-S01](../docs/ADR/review/ADR-PH-0001-review.md); ARCHITECT §1, §3 |
 | PH-S0-S02 | ADR-PH-0002 крипто-контур: BLS12-381, ECVRF, `algId`-слот | P0 | In Review (этот PR) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md); ARCHITECT §3 (L1) |
 | PH-S0-S03 | ADR-PH-0003 модель деградации G1–G10 | P0 | In Review (этот PR) | [ADR-PH-0003](../docs/ADR/ADR-PH-0003-degradation-model.md); ARCHITECT §8 |
 | PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Planned | ARCHITECT §3, §8 |
