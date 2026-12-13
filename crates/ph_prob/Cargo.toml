@@ -1,0 +1,9 @@
+[package]
+name = "ph_prob"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon Stage 0: reproducible probabilistic estimates of ARCHITECT §1 (PH-S0-S06)"
+
+[dependencies]
+libm = "=0.2.16"
+plotters = { version = "=0.3.7", default-features = false, features = ["bitmap_backend", "bitmap_encoder", "line_series", "ttf"] }
