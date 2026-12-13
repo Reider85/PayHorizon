@@ -14,7 +14,7 @@
 
 ## Снимок состояния
 
-- Stage 0 — In Progress: дизайн-документы v2.1 и ADR-каталог (этот PR). Кода ещё нет.
+- Stage 0 — In Progress: дизайн-документы v2.1, ADR-каталог и замороженный wire-формат v1. Первый Rust-код — эталонный кодировщик `crates/ph_chain` (PH-S0-S04); остальные крейты — по стейджам 1+.
 - Критический путь: Stage 0 → 1 → 2 → 3 → 5 → 6 → 7 (ROADMAP §4); Stage 4/4A/4B — параллельный продукт-путь.
 
 ---
@@ -26,7 +26,7 @@
 | PH-S0-S01 | ADR-PH-0001 Horizon Consensus: математика порогов, n/t, динамический n | P0 | In Review (этот PR) | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md); ARCHITECT §1, §3 |
 | PH-S0-S02 | ADR-PH-0002 крипто-контур: BLS12-381, ECVRF, `algId`-слот | P0 | In Review (этот PR) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md); ARCHITECT §3 (L1) |
 | PH-S0-S03 | ADR-PH-0003 модель деградации G1–G10 | P0 | Done | [ADR-PH-0003](../docs/ADR/ADR-PH-0003-degradation-model.md); [review PH-S0-S03](../docs/ADR/review/ADR-PH-0003-review.md); ARCHITECT §8 |
-| PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Planned | ARCHITECT §3, §8 |
+| PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Done | [wire-format-v1](../docs/SPEC/wire-format-v1.md); [тестовые векторы](../docs/SPEC/vectors/wire-format-v1.json); [эталонный Rust-кодек](../crates/ph_chain/src/wire/mod.rs); ADR-PH-0002; ARCHITECT §3, §7, §8 |
 | PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Planned | ADR-PH-0002 |
 | PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Planned | ARCHITECT §1 |
 | PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур ARCHITECT §16) | P1 | Planned | ARCHITECT §16; PH-T-SEC01 |
@@ -155,7 +155,7 @@
 **Stage 0:**
 - [ ] Спеки ревьюированы
 - [ ] Вероятностные оценки воспроизводимы скриптом
-- [ ] Wire-формат заморожен
+- [x] Wire-формат заморожен (PH-S0-S04: `docs/SPEC/wire-format-v1.md`, векторы, `crates/ph_chain`)
 
 **Stage 1:**
 - [ ] 100% property-тесты зелёные
