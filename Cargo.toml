@@ -1,3 +1,3 @@
 [workspace]
-members = ["crates/ph_crypto"]
+members = ["crates/ph_prob"]
 resolver = "2"
