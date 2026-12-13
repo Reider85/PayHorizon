@@ -1,0 +1,3 @@
+[workspace]
+members = ["crates/ph_chain"]
+resolver = "2"
