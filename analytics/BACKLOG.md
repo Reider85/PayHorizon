@@ -27,7 +27,7 @@
 | PH-S0-S02 | ADR-PH-0002 крипто-контур: BLS12-381, ECVRF, `algId`-слот | P0 | In Review (этот PR) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md); ARCHITECT §3 (L1) |
 | PH-S0-S03 | ADR-PH-0003 модель деградации G1–G10 | P0 | Done | [ADR-PH-0003](../docs/ADR/ADR-PH-0003-degradation-model.md); [review PH-S0-S03](../docs/ADR/review/ADR-PH-0003-review.md); ARCHITECT §8 |
 | PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Planned | ARCHITECT §3, §8 |
-| PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Planned | ADR-PH-0002 |
+| PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Done | [libs-selection.md](../docs/SPEC/libs-selection.md); [ADR-PH-0010](../docs/ADR/ADR-PH-0010-crypto-libraries.md) (amendment ADR-PH-0002); ARCHITECT §1, §7; [`ph_crypto`](../crates/ph_crypto) |
 | PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Planned | ARCHITECT §1 |
 | PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур ARCHITECT §16) | P1 | Planned | ARCHITECT §16; PH-T-SEC01 |
 | PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness | P1 | Planned | — |
