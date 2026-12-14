@@ -1,0 +1,10 @@
+[package]
+name = "ph_ci"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon Stage 0: валидатор инвариантов CI-контура (PH-S0-O08)"
+
+[dependencies]
+
+[dev-dependencies]
+proptest = "=1.11.0"

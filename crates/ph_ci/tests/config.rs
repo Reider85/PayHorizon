@@ -1,0 +1,91 @@
+use std::path::Path;
+
+use ph_ci::{
+    invalid_timeouts, missing_platforms, missing_required_lines, validate_spec, validate_toolchain,
+    validate_workflow, CiConfig,
+};
+
+fn root() -> &'static Path {
+    let manifest = Path::new(env!("CARGO_MANIFEST_DIR"));
+    manifest.parent().unwrap().parent().unwrap()
+}
+
+fn real_config() -> CiConfig {
+    CiConfig::load(root()).expect("реальные CI-файлы должны читаться")
+}
+
+#[test]
+fn real_ci_files_satisfy_all_invariants() {
+    let config = real_config();
+    assert!(config.validate().is_ok());
+    assert!(missing_platforms(config.workflow()).is_empty());
+    assert!(missing_required_lines(config.workflow()).is_empty());
+    assert!(invalid_timeouts(config.workflow()).is_empty());
+}
+
+#[test]
+fn matrix_requires_three_primary_platforms() {
+    let workflow = real_config()
+        .workflow()
+        .replace("macos-latest", "macos-unknown");
+    let errors = validate_workflow(&workflow);
+    assert!(errors.iter().any(|error| error.contains("macos-latest")));
+}
+
+#[test]
+fn workflow_requires_every_check_command() {
+    let workflow = real_config()
+        .workflow()
+        .replace("cargo clippy --workspace --all-targets -- -D warnings", "");
+    let errors = validate_workflow(&workflow);
+    assert!(errors.iter().any(|error| error.contains("cargo clippy")));
+}
+
+#[test]
+fn timeouts_must_be_strictly_under_fifteen_minutes() {
+    let workflow = real_config()
+        .workflow()
+        .replace("timeout-minutes: 10", "timeout-minutes: 15");
+    let errors = invalid_timeouts(&workflow);
+    assert!(!errors.is_empty());
+    assert!(errors.iter().any(|error| error.contains("вне диапазона")));
+}
+
+#[test]
+fn generated_files_check_must_diff_generated_tokens() {
+    let workflow = real_config()
+        .workflow()
+        .replace("git diff --exit-code", "# diff disabled");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("git diff --exit-code")));
+}
+
+#[test]
+fn toolchain_must_be_pinned_with_lints() {
+    let toolchain = real_config()
+        .toolchain()
+        .replace("channel = \"1.97.1\"", "channel = \"stable\"");
+    let errors = validate_toolchain(&toolchain);
+    assert!(errors.iter().any(|error| error.contains("channel")));
+}
+
+#[test]
+fn spec_must_link_cross_tracks() {
+    let spec = real_config().spec().replace("PH-T-OPS03", "PH-T-UNKNOWN");
+    let errors = validate_spec(&spec);
+    assert!(errors.iter().any(|error| error.contains("PH-T-OPS03")));
+}
+
+#[test]
+fn fuzz_skeleton_is_advisory_and_present() {
+    let config = real_config();
+    assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());
+
+    let missing_root = root().join("no_such_directory");
+    let errors = ph_ci::validate_fuzz(&missing_root, "");
+    assert!(errors.iter().any(|error| error.contains("fuzz-скелета")));
+    assert!(errors.iter().any(|error| error.contains("fuzz-check")));
+    assert!(errors.iter().any(|error| error.contains("advisory")));
+}

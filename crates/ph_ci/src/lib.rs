@@ -1,0 +1,222 @@
+#![forbid(unsafe_code)]
+
+//! PH-S0-O08 — проверка инвариантов CI-контура (`.github/workflows/ci.yml`,
+//! `rust-toolchain.toml`, `docs/SPEC/ci.md`) без генерации файлов.
+
+use std::fs;
+use std::path::{Path, PathBuf};
+
+pub const WORKFLOW_PATH: &str = ".github/workflows/ci.yml";
+pub const TOOLCHAIN_PATH: &str = "rust-toolchain.toml";
+pub const SPEC_PATH: &str = "docs/SPEC/ci.md";
+pub const FUZZ_MANIFEST_PATH: &str = "fuzz/Cargo.toml";
+pub const FUZZ_TARGET_PATH: &str = "fuzz/fuzz_targets/deserialization.rs";
+
+pub const TOOLCHAIN_CHANNEL: &str = "1.97.1";
+pub const MAX_TIMEOUT_MINUTES: u32 = 14;
+
+pub const REQUIRED_PLATFORMS: [&str; 3] = ["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest"];
+
+pub const REQUIRED_JOB_LINES: [&str; 7] = [
+    "Swatinem/rust-cache@v2",
+    "cargo fmt --all -- --check",
+    "cargo clippy --workspace --all-targets -- -D warnings",
+    "cargo build --workspace --all-targets",
+    "cargo test --workspace",
+    "git diff --exit-code",
+    "cargo check --manifest-path fuzz/Cargo.toml",
+];
+
+fn read_file(root: &Path, relative: &str, errors: &mut Vec<String>) -> String {
+    match fs::read_to_string(root.join(relative)) {
+        Ok(content) => content,
+        Err(error) => {
+            errors.push(format!("{relative}: {error}"));
+            String::new()
+        }
+    }
+}
+
+#[derive(Debug, Clone)]
+pub struct CiConfig {
+    root: PathBuf,
+    workflow: String,
+    toolchain: String,
+    spec: String,
+}
+
+impl CiConfig {
+    pub fn load(root: &Path) -> Result<Self, Vec<String>> {
+        let mut errors = Vec::new();
+        let workflow = read_file(root, WORKFLOW_PATH, &mut errors);
+        let toolchain = read_file(root, TOOLCHAIN_PATH, &mut errors);
+        let spec = read_file(root, SPEC_PATH, &mut errors);
+
+        if errors.is_empty() {
+            Ok(Self {
+                root: root.to_path_buf(),
+                workflow,
+                toolchain,
+                spec,
+            })
+        } else {
+            Err(errors)
+        }
+    }
+
+    pub fn root(&self) -> &Path {
+        &self.root
+    }
+
+    pub fn workflow(&self) -> &str {
+        &self.workflow
+    }
+
+    pub fn toolchain(&self) -> &str {
+        &self.toolchain
+    }
+
+    pub fn spec(&self) -> &str {
+        &self.spec
+    }
+
+    pub fn validate(&self) -> Result<(), Vec<String>> {
+        let mut errors = Vec::new();
+        errors.extend(validate_workflow(&self.workflow));
+        errors.extend(validate_toolchain(&self.toolchain));
+        errors.extend(validate_spec(&self.spec));
+        errors.extend(validate_fuzz(&self.root, &self.workflow));
+
+        if errors.is_empty() {
+            Ok(())
+        } else {
+            Err(errors)
+        }
+    }
+}
+
+pub fn missing_platforms(workflow: &str) -> Vec<&'static str> {
+    REQUIRED_PLATFORMS
+        .iter()
+        .copied()
+        .filter(|platform| {
+            let needle = format!("os: {platform}");
+            !workflow.contains(needle.as_str())
+        })
+        .collect()
+}
+
+pub fn missing_required_lines(workflow: &str) -> Vec<&'static str> {
+    REQUIRED_JOB_LINES
+        .iter()
+        .copied()
+        .filter(|line| !workflow.contains(*line))
+        .collect()
+}
+
+pub fn invalid_timeouts(workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let mut found = false;
+
+    for line in workflow.lines() {
+        if let Some(value) = line.trim().strip_prefix("timeout-minutes:") {
+            found = true;
+            let value = value.trim();
+            match value.parse::<u32>() {
+                Ok(minutes) if (1..=MAX_TIMEOUT_MINUTES).contains(&minutes) => {}
+                Ok(minutes) => errors.push(format!(
+                    "timeout-minutes = {minutes} вне диапазона 1..={MAX_TIMEOUT_MINUTES}"
+                )),
+                Err(_) => errors.push(format!("timeout-minutes не число: {value}")),
+            }
+        }
+    }
+
+    if !found {
+        errors.push("нет ни одной джобы с timeout-minutes".to_owned());
+    }
+
+    errors
+}
+
+pub fn validate_workflow(workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+
+    for platform in missing_platforms(workflow) {
+        errors.push(format!("матрица не содержит платформу {platform}"));
+    }
+    for line in missing_required_lines(workflow) {
+        errors.push(format!("в CI нет обязательной строки: {line}"));
+    }
+    errors.extend(invalid_timeouts(workflow));
+
+    if !workflow.contains("windows-latest") {
+        errors.push("нет windows-latest с пометкой P3".to_owned());
+    }
+    if !workflow.contains("continue-on-error: ${{ matrix.optional }}") {
+        errors.push("windows P3 не помечен как необязательный".to_owned());
+    }
+
+    for required in [
+        "generated-files-check",
+        "gen_tokens.py",
+        "tokens.css",
+        "tokens.rs",
+    ] {
+        if !workflow.contains(required) {
+            errors.push(format!("generated files check не упоминает {required}"));
+        }
+    }
+
+    errors
+}
+
+pub fn validate_toolchain(toolchain: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let pinned = format!("channel = \"{TOOLCHAIN_CHANNEL}\"");
+
+    for required in [pinned.as_str(), "rustfmt", "clippy", "minimal"] {
+        if !toolchain.contains(required) {
+            errors.push(format!("rust-toolchain.toml: нет {required}"));
+        }
+    }
+
+    errors
+}
+
+pub fn validate_spec(spec: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+
+    for required in [
+        "PH-S0-O08",
+        "PH-S0-U01",
+        "PH-S1-S05",
+        "PH-T-OPS03",
+        "блокиру",
+        "advisory",
+    ] {
+        if !spec.contains(required) {
+            errors.push(format!("docs/SPEC/ci.md: нет {required}"));
+        }
+    }
+
+    errors
+}
+
+pub fn validate_fuzz(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+
+    for path in [FUZZ_MANIFEST_PATH, FUZZ_TARGET_PATH] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет файла fuzz-скелета: {path}"));
+        }
+    }
+    if !workflow.contains("fuzz-check") {
+        errors.push("нет advisory-джобы fuzz-check".to_owned());
+    }
+    if !workflow.contains("continue-on-error: true") {
+        errors.push("fuzz-check не помечен как advisory".to_owned());
+    }
+
+    errors
+}

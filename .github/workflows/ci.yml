@@ -1,0 +1,94 @@
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  check:
+    name: check (${{ matrix.label }})
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 10
+    continue-on-error: ${{ matrix.optional }}
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest
+            label: linux-x86_64
+            optional: false
+          - os: ubuntu-24.04-arm
+            label: linux-aarch64
+            optional: false
+          - os: macos-latest
+            label: macos
+            optional: false
+          - os: windows-latest
+            label: windows-p3
+            optional: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: fmt
+        run: cargo fmt --all -- --check
+      - name: clippy
+        run: cargo clippy --workspace --all-targets -- -D warnings
+      - name: build
+        run: cargo build --workspace --all-targets
+      - name: test
+        run: cargo test --workspace
+
+  generated-files-check:
+    name: generated files check
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Regenerate design tokens (PH-S0-U01)
+        shell: bash
+        run: |
+          if [ -f scripts/design/gen_tokens.py ]; then
+            python3 scripts/design/gen_tokens.py
+          else
+            echo "SKIP: PH-S0-U01 codegen ещё не в main"
+          fi
+      - name: Diff generated files
+        shell: bash
+        run: |
+          if [ -f tools/design/tokens.css ] || [ -f tools/design/tokens.rs ]; then
+            git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs
+          else
+            echo "SKIP: токены PH-S0-U01 ещё не в main"
+          fi
+
+  fuzz-check:
+    name: fuzz skeleton (advisory)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    continue-on-error: true
+    steps:
+      - uses: actions/checkout@v4
+      - name: Toolchain (rust-toolchain.toml)
+        uses: dtolnay/rust-toolchain@master
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: fuzz target compiles
+        run: cargo check --manifest-path fuzz/Cargo.toml

@@ -1,0 +1,59 @@
+# PayHorizon — CI-контур (PH-S0-O08)
+
+> **Версия:** 1.0. **Статус:** Stage 0 — реализован (PH-S0-O08); сопровождение — PH-T-OPS03.
+> **Артефакты:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
+> [`rust-toolchain.toml`](../../rust-toolchain.toml), валидатор [`ph_ci`](../../crates/ph_ci/src/lib.rs).
+>
+> **Honesty:** локально проверены те же команды, что и в CI (`fmt`, `clippy`, `build`, `test`,
+> `cargo check` fuzz-скелета). Кроссплатформенная зелёность подтверждается только реальным
+> прогоном GitHub Actions в первом PR; до него кроссплатформенный результат не заявляется.
+
+## 1. Матрица и тулчейн
+
+| Платформа | Runner | Приоритет | Блокирует PR |
+|---|---|---|---|
+| linux x86_64 | `ubuntu-latest` | P0 | да |
+| linux aarch64 | `ubuntu-24.04-arm` | P0 | да |
+| macOS | `macos-latest` | P0 | да |
+| windows x86_64 | `windows-latest` | P3 | нет (`continue-on-error`) |
+
+Тулчейн закреплён в `rust-toolchain.toml` (`channel = "1.97.1"`, компоненты `rustfmt`/`clippy`,
+`profile = "minimal"`); джобы не задают версию вручную. Кеш Cargo — `Swatinem/rust-cache@v2`.
+Таймаут каждой джобы — 10 минут, т.е. строго < 15 минут по требованию промпта.
+
+## 2. Блокирующие джобы (Stage 0)
+
+| Джоба | Команда | Назначение |
+|---|---|---|
+| `check` (matrix) | `cargo fmt --all -- --check` | форматирование |
+| `check` (matrix) | `cargo clippy --workspace --all-targets -- -D warnings` | линты без предупреждений |
+| `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
+| `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
+| `generated-files-check` | регенерация + `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs` | запрет ручных правок сгенерированных файлов |
+
+## 3. Advisory (не блокируют PR на Stage 0)
+
+- `windows-latest` (P3) — включается в матрицу, но `continue-on-error: ${{ matrix.optional }}`.
+- `fuzz-check` — `continue-on-error: true`; проверяется только компилируемость
+  `fuzz/fuzz_targets/deserialization.rs` командой `cargo check --manifest-path fuzz/Cargo.toml`.
+  Полноценный fuzz-прогон — PH-S1-S05.
+- `generated-files-check` до появления PH-S0-U01 в `main` явным образом пропускает регенерацию
+  и diff (сообщение `SKIP`); после PH-S0-U01 становится блокирующей без правки CI.
+
+## 4. Инварианты и проверки
+
+Валидатор `ph_ci` читает три конфигурационных файла и проверяет: наличие трёх основных платформ
+и P3-пометки windows, обязательные команды и `-D warnings`, таймауты < 15 минут, наличие кеша,
+`git diff --exit-code` и упоминания `tokens.css`/`tokens.rs` в generated-files-check, pinned
+тулчейн с `rustfmt`/`clippy`, связи PH-T-OPS03 / PH-S0-U01 / PH-S1-S05 в этой спеке, наличие
+fuzz-скелета и его advisory-статуса. Тесты: `cargo test --workspace`, включая proptest-шаблон
+`crates/ph_ci/tests/property_template.rs`.
+
+Детерминизм: валидатор — чистая функция от содержимого файлов; без wall-clock, случайности и float.
+
+## 5. Связи
+
+- PH-S0-O08 — этот work-item (BACKLOG Stage 0).
+- PH-T-OPS03 — сопровождение CI/CD и reproducible builds.
+- PH-S0-U01 — источник `tokens.css`/`tokens.rs` и кодгена для generated files check.
+- PH-S1-S05 — активация proptest/fuzz после заморозки wire-формата.
