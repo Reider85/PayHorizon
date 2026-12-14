@@ -30,7 +30,7 @@
 | PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Planned | ADR-PH-0002 |
 | PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Planned | ARCHITECT §1 |
 | PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур; Rust: `ph_threat` — данные + генератор) | P1 | Done | [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat); ARCHITECT §16; PH-T-SEC01 |
-| PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness | P1 | Planned | — |
+| PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness (Rust: `ph_ci` — валидация конфигов) | P1 | Done | [`ci.yml`](../.github/workflows/ci.yml); [`rust-toolchain.toml`](../rust-toolchain.toml); [`ci.md`](../docs/SPEC/ci.md); [`ph_ci`](../crates/ph_ci); PH-T-OPS03 |
 
 ## Stage 1 — ph_crypto (ROADMAP §3)
 
@@ -145,7 +145,7 @@
 |---|---|---|---|---|
 | PH-T-SEC01 | THREAT_MODEL.md: сопровождение STRIDE + агентский контур | P1 | Planned | ARCHITECT §16; PH-S0-S07; [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat) |
 | PH-T-DOC02 | ADR-дисциплина: архитектурное решение до кода; Supersedes-цепочки | P1 | In Review (этот PR) | [docs/ADR/README.md](../docs/ADR/README.md) |
-| PH-T-OPS03 | CI/CD, reproducible builds, кроссплатформенные артефакты | P1 | Planned | PH-S0-O08 |
+| PH-T-OPS03 | CI/CD, reproducible builds, кроссплатформенные артефакты | P1 | Planned | PH-S0-O08; [`ci.yml`](../.github/workflows/ci.yml); [`ci.md`](../docs/SPEC/ci.md) |
 | PH-T-OPS04 | Метрики Prometheus в devnet/testnet (наследие strangecoin) | P2 | Planned | ARCHITECT §10 |
 
 ---
