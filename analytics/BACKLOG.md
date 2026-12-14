@@ -14,7 +14,7 @@
 
 ## Снимок состояния
 
-- Stage 0 — In Progress: дизайн-документы v2.1 и ADR-каталог (этот PR). Кода ещё нет.
+- Stage 0 — In Progress: дизайн-документы v2.1, ADR-каталог и замороженный wire-формат v1. Первый Rust-код — эталонный кодировщик `crates/ph_chain` (PH-S0-S04); остальные крейты — по стейджам 1+.
 - Критический путь: Stage 0 → 1 → 2 → 3 → 5 → 6 → 7 (ROADMAP §4); Stage 4/4A/4B — параллельный продукт-путь.
 
 ---
@@ -143,7 +143,7 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-T-SEC01 | THREAT_MODEL.md: сопровождение STRIDE + агентский контур | P1 | Planned | ARCHITECT §16; PH-S0-S07 |
+| PH-T-SEC01 | THREAT_MODEL.md: сопровождение STRIDE + агентский контур | P1 | Planned | ARCHITECT §16; PH-S0-S07; [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat) |
 | PH-T-DOC02 | ADR-дисциплина: архитектурное решение до кода; Supersedes-цепочки | P1 | In Review (этот PR) | [docs/ADR/README.md](../docs/ADR/README.md) |
 | PH-T-OPS03 | CI/CD, reproducible builds, кроссплатформенные артефакты | P1 | Planned | PH-S0-O08; [`ci.yml`](../.github/workflows/ci.yml); [`ci.md`](../docs/SPEC/ci.md) |
 | PH-T-OPS04 | Метрики Prometheus в devnet/testnet (наследие strangecoin) | P2 | Planned | ARCHITECT §10 |
@@ -155,7 +155,7 @@
 **Stage 0:**
 - [ ] Спеки ревьюированы
 - [ ] Вероятностные оценки воспроизводимы скриптом
-- [ ] Wire-формат заморожен
+- [x] Wire-формат заморожен (PH-S0-S04: `docs/SPEC/wire-format-v1.md`, векторы, `crates/ph_chain`)
 
 **Stage 1:**
 - [ ] 100% property-тесты зелёные

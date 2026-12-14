@@ -4,6 +4,7 @@
 - **Дата:** v2.0 (специфицирован в Stage 0, файл — v2.1)
 - **Область:** криптослой (L1)
 - **Связанные:** ARCHITECT.md §1, §3 (L1), §5 (ТП-7), §7, §8 (G4), §9; ROADMAP.md §3 (Stage 0–1), §7; ADR-PH-0001, ADR-PH-0009
+- **Amendment:** [ADR-PH-0010](ADR-PH-0010-crypto-libraries.md) (PH-S0-S05: выбор библиотек; уточнена кривая ECVRF — п.1)
 - **Наследие:** UltraFasterCoin ADR-0006 (BLS12-381)
 
 ## Контекст
