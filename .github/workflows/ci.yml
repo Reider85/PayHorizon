@@ -61,22 +61,13 @@ jobs:
         with:
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
-      - name: Regenerate design tokens (PH-S0-U01)
-        shell: bash
-        run: |
-          if [ -f scripts/design/gen_tokens.py ]; then
-            python3 scripts/design/gen_tokens.py
-          else
-            echo "SKIP: PH-S0-U01 codegen ещё не в main"
-          fi
+      - name: Regenerate design tokens (PH-S0-U01, ph_design)
+        run: cargo run -p ph_design --bin gen_tokens
+      - name: WCAG AA contrast gate (PH-S0-U01)
+        run: cargo run -p ph_design --bin check_contrast
       - name: Diff generated files
         shell: bash
-        run: |
-          if [ -f tools/design/tokens.css ] || [ -f tools/design/tokens.rs ]; then
-            git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs
-          else
-            echo "SKIP: токены PH-S0-U01 ещё не в main"
-          fi
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs
 
   fuzz-check:
     name: fuzz skeleton (advisory)

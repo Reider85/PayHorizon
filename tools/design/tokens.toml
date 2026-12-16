@@ -1,0 +1,330 @@
+# PayHorizon design tokens v0 — PH-S0-U01
+# Единый источник: ADR-PH-0007, ARCHITECT §14. Стек рендеринга НЕ выбран (ADR-PH-0008 отложен).
+# Палитра и метрики — proposal: конкретных чисел в ADR/ARCHITECT нет.
+# Править только этот файл; tokens.css / tokens.rs генерируются ph_design.
+# Контраст текста ≥ 4.5:1 (WCAG AA) в обеих темах, проверка:
+#   cargo run -p ph_design --bin check_contrast
+
+[meta]
+version = "0"
+palette_note = "proposal: значения не зафиксированы в ADR; правка только через tokens.toml"
+
+# Dark-first: базовая палитра и состояния данных.
+# Контраст (светлый текст на тёмном фоне): body 15.96, surface 14.44,
+# surface-alt 12.52, muted 7.78, success 9.55, warning 10.60, error 6.82,
+# info 9.79; кнопка accent_text/accent 5.92.
+[color.dark]
+bg = "#0B1020"
+surface = "#141B2E"
+surface_alt = "#1C2740"
+text = "#E6ECF7"
+text_muted = "#9AA7BD"
+border = "#2A3652"
+accent = "#5B8CFF"
+accent_text = "#081128"
+success = "#3FD08A"
+warning = "#F5B74E"
+error = "#FF6B6B"
+info = "#63C7E8"
+
+# Контраст состояний на surface: loading 8.86, empty 7.04, partial 9.59,
+# error 6.17, offline 5.55, unavailable 7.11.
+[color.dark.data_state]
+loading = "#63C7E8"
+empty = "#9AA7BD"
+partial = "#F5B74E"
+error = "#FF6B6B"
+offline = "#8A93A6"
+unavailable = "#C792EA"
+
+# Light: контраст (тёмный текст на светлом фоне): body 16.48, surface 17.37,
+# surface-alt 15.33, muted 6.61, success 5.08, warning 5.62, error 6.20,
+# info 6.93; кнопка accent_text/accent 5.47.
+[color.light]
+bg = "#F7F9FD"
+surface = "#FFFFFF"
+surface_alt = "#EDF1F8"
+text = "#131A2A"
+text_muted = "#4C5A72"
+border = "#C8D2E2"
+accent = "#2F5FE0"
+accent_text = "#FFFFFF"
+success = "#147A4B"
+warning = "#8A5A00"
+error = "#B3261E"
+info = "#0B5E75"
+
+# Контраст состояний на surface: loading 7.31, empty 6.97, partial 5.92,
+# error 6.53, offline 5.43, unavailable 7.41.
+[color.light.data_state]
+loading = "#0B5E75"
+empty = "#4C5A72"
+partial = "#8A5A00"
+error = "#B3261E"
+offline = "#5C6B7F"
+unavailable = "#6A3FA0"
+
+[typography]
+font_family = "Inter, system-ui, -apple-system, sans-serif"
+font_mono = "JetBrains Mono, ui-monospace, monospace"
+font_size_xs = "12px"
+font_size_sm = "14px"
+font_size_md = "16px"
+font_size_lg = "20px"
+font_size_xl = "28px"
+font_weight_regular = "400"
+font_weight_medium = "500"
+font_weight_bold = "700"
+line_height_normal = "1.5"
+
+[spacing]
+space_0 = "0"
+space_1 = "4px"
+space_2 = "8px"
+space_3 = "12px"
+space_4 = "16px"
+space_5 = "24px"
+space_6 = "32px"
+space_7 = "48px"
+space_8 = "64px"
+
+[radius]
+radius_none = "0"
+radius_sm = "4px"
+radius_md = "8px"
+radius_lg = "16px"
+radius_full = "9999px"
+
+[motion]
+duration_instant = "0ms"
+duration_fast = "120ms"
+duration_normal = "200ms"
+duration_slow = "320ms"
+easing_standard = "cubic-bezier(0.2, 0, 0, 1)"
+easing_enter = "cubic-bezier(0, 0, 0.2, 1)"
+easing_exit = "cubic-bezier(0.4, 0, 1, 1)"
+
+[z_index]
+z_base = "0"
+z_dropdown = "100"
+z_sticky = "200"
+z_modal = "300"
+z_toast = "400"
+z_overlay = "500"
+
+[breakpoints]
+bp_sm = "480px"
+bp_md = "768px"
+bp_lg = "1024px"
+bp_xl = "1440px"
+
+# min_centi — порог контраста в сотых долях (450 = 4.50:1); без float в модели.
+[[contrast.pairs]]
+theme = "dark"
+name = "body"
+foreground = "text"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "surface"
+foreground = "text"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "surface-alt"
+foreground = "text"
+background = "surface_alt"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "muted"
+foreground = "text_muted"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "accent"
+foreground = "accent_text"
+background = "accent"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "success"
+foreground = "success"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "warning"
+foreground = "warning"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "error"
+foreground = "error"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "info"
+foreground = "info"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-loading"
+foreground = "loading"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-empty"
+foreground = "empty"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-partial"
+foreground = "partial"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-error"
+foreground = "error"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-offline"
+foreground = "offline"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-unavailable"
+foreground = "unavailable"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "body"
+foreground = "text"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "surface"
+foreground = "text"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "surface-alt"
+foreground = "text"
+background = "surface_alt"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "muted"
+foreground = "text_muted"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "accent"
+foreground = "accent_text"
+background = "accent"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "success"
+foreground = "success"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "warning"
+foreground = "warning"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "error"
+foreground = "error"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "info"
+foreground = "info"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-loading"
+foreground = "loading"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-empty"
+foreground = "empty"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-partial"
+foreground = "partial"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-error"
+foreground = "error"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-offline"
+foreground = "offline"
+background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-unavailable"
+foreground = "unavailable"
+background = "surface"
+min_centi = 450

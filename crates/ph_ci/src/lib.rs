@@ -159,9 +159,10 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
 
     for required in [
         "generated-files-check",
-        "gen_tokens.py",
-        "tokens.css",
-        "tokens.rs",
+        "cargo run -p ph_design --bin gen_tokens",
+        "cargo run -p ph_design --bin check_contrast",
+        "tools/design/tokens.css",
+        "tools/design/tokens.rs",
     ] {
         if !workflow.contains(required) {
             errors.push(format!("generated files check не упоминает {required}"));

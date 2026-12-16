@@ -29,7 +29,7 @@
 | `check` (matrix) | `cargo clippy --workspace --all-targets -- -D warnings` | линты без предупреждений |
 | `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
 | `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
-| `generated-files-check` | регенерация + `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs` | запрет ручных правок сгенерированных файлов |
+| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs` | запрет ручных правок сгенерированных файлов и контраст ≥ 4.5:1 (PH-S0-U01) |
 
 ## 3. Advisory (не блокируют PR на Stage 0)
 
@@ -37,14 +37,14 @@
 - `fuzz-check` — `continue-on-error: true`; проверяется только компилируемость
   `fuzz/fuzz_targets/deserialization.rs` командой `cargo check --manifest-path fuzz/Cargo.toml`.
   Полноценный fuzz-прогон — PH-S1-S05.
-- `generated-files-check` до появления PH-S0-U01 в `main` явным образом пропускает регенерацию
-  и diff (сообщение `SKIP`); после PH-S0-U01 становится блокирующей без правки CI.
+- `generated-files-check` с PH-S0-U01 блокирующая: кодген `ph_design` и гейт контраста
+  запускаются на каждой PR; `SKIP`-ветки удалены.
 
 ## 4. Инварианты и проверки
 
 Валидатор `ph_ci` читает три конфигурационных файла и проверяет: наличие трёх основных платформ
 и P3-пометки windows, обязательные команды и `-D warnings`, таймауты < 15 минут, наличие кеша,
-`git diff --exit-code` и упоминания `tokens.css`/`tokens.rs` в generated-files-check, pinned
+`git diff --exit-code` и Rust-команды `ph_design` (кодген/контраст) в generated-files-check, pinned
 тулчейн с `rustfmt`/`clippy`, связи PH-T-OPS03 / PH-S0-U01 / PH-S1-S05 в этой спеке, наличие
 fuzz-скелета и его advisory-статуса. Тесты: `cargo test --workspace`, включая proptest-шаблон
 `crates/ph_ci/tests/property_template.rs`.
