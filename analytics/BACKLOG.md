@@ -29,7 +29,7 @@
 | PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Planned | ARCHITECT §3, §8 |
 | PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Planned | ADR-PH-0002 |
 | PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Planned | ARCHITECT §1 |
-| PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур; Rust: `ph_threat` — данные + генератор) | P1 | Done | [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat); ARCHITECT §16; PH-T-SEC01 |
+| PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур ARCHITECT §16) | P1 | Planned | ARCHITECT §16; PH-T-SEC01 |
 | PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness (Rust: `ph_ci` — валидация конфигов) | P1 | Done | [`ci.yml`](../.github/workflows/ci.yml); [`rust-toolchain.toml`](../rust-toolchain.toml); [`ci.md`](../docs/SPEC/ci.md); [`ph_ci`](../crates/ph_ci); PH-T-OPS03 |
 
 ## Stage 1 — ph_crypto (ROADMAP §3)
