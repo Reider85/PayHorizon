@@ -128,6 +128,29 @@ fn generated_files_check_must_gate_ui_stack_matrix() {
 }
 
 #[test]
+fn generated_files_check_must_gate_ui_qa_baseline() {
+    let workflow = real_config()
+        .workflow()
+        .replace("cargo run -p ph_ui_qa -- --check", "# gate disabled");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ph_ui_qa -- --check")));
+
+    let workflow = real_config()
+        .workflow()
+        .replace("docs/SPEC/ui-qa-baseline.md", "docs/SPEC/removed.md");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ui-qa-baseline.md")));
+
+    let spec = real_config().spec().replace("PH-S0-U05", "PH-S0-UNKNOWN");
+    let errors = validate_spec(&spec);
+    assert!(errors.iter().any(|error| error.contains("PH-S0-U05")));
+}
+
+#[test]
 fn toolchain_must_be_pinned_with_lints() {
     let toolchain = real_config()
         .toolchain()

@@ -79,9 +79,13 @@ jobs:
         run: cargo run -p ph_ui_stack
       - name: UI stack criteria matrix gate (PH-S0-U04)
         run: cargo run -p ph_ui_stack -- --check
+      - name: Regenerate UI QA baseline (PH-S0-U05, ph_ui_qa)
+        run: cargo run -p ph_ui_qa
+      - name: UI QA baseline gate (PH-S0-U05)
+        run: cargo run -p ph_ui_qa -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
 
   fuzz-check:
     name: fuzz skeleton (advisory)

@@ -35,6 +35,7 @@
 | PH-S0-U02 | Карта экранов и модель источников данных (Rust: `ph_ui_screens` — модель + генератор) | P2 | Done | ARCHITECT §14, §10; ADR-PH-0007/0008/0009; [`ph_ui_screens`](../crates/ph_ui_screens); [`ui-screens-v0.md`](../docs/SPEC/ui-screens-v0.md) |
 | PH-S0-U03 | i18n-контур en/ru/zh + Rust parity-гейт (Rust: `ph_i18n` — модели, гейт, генератор) | P2 | Done | ADR-PH-0007 §6; ARCHITECT §14; [`ph_i18n`](../crates/ph_i18n); [`i18n/`](../tools/design/i18n); [`ui-i18n-v0.md`](../docs/SPEC/ui-i18n-v0.md) |
 | PH-S0-U04 | Матрица критериев выбора rendering-стека baseline для ADR-PH-0008 (Rust: `ph_ui_stack` — модель критериев/кандидатов, генератор) | P2 | Done | [ADR-PH-0008](../docs/ADR/ADR-PH-0008-ui-stack-deferred.md); ARCHITECT §14; [`ph_ui_stack`](../crates/ph_ui_stack); [`ui-stack-criteria-matrix.md`](../docs/SPEC/ui-stack-criteria-matrix.md); PH-S4B-U11 |
+| PH-S0-U05 | QA-план и a11y/honesty baseline (Rust: `ph_ui_qa` — модель гейтов, генератор) | P2 | Done | ARCHITECT §14, §15; ADR-PH-0007 §6; ROADMAP §6.1; [`ph_ui_qa`](../crates/ph_ui_qa); [`ui-qa-baseline.md`](../docs/SPEC/ui-qa-baseline.md); PH-S4B-S10; PH-S4B-U11 |
 
 ## Stage 1 — ph_crypto (ROADMAP §3)
 
@@ -164,6 +165,7 @@
 - [x] UI-контур: карта экранов с источниками данных и состояниями (PH-S0-U02: `docs/SPEC/ui-screens-v0.md`, `crates/ph_ui_screens`)
 - [x] UI-контур: i18n en/ru/zh с паритет-гейтом (PH-S0-U03: `tools/design/i18n`, `crates/ph_i18n`, `docs/SPEC/ui-i18n-v0.md`)
 - [x] UI-контур: матрица критериев ADR-PH-0008 (PH-S0-U04: `crates/ph_ui_stack`, `docs/SPEC/ui-stack-criteria-matrix.md`)
+- [x] UI-контур: QA/a11y/honesty-базлайн и гейты (PH-S0-U05: `crates/ph_ui_qa`, `docs/SPEC/ui-qa-baseline.md`)
 
 **Stage 1:**
 - [ ] 100% property-тесты зелёные

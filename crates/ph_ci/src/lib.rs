@@ -168,11 +168,14 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         "cargo run -p ph_i18n --bin check_i18n_parity",
         "cargo run -p ph_ui_stack",
         "cargo run -p ph_ui_stack -- --check",
+        "cargo run -p ph_ui_qa",
+        "cargo run -p ph_ui_qa -- --check",
         "tools/design/tokens.css",
         "tools/design/tokens.rs",
         "docs/SPEC/ui-screens-v0.md",
         "docs/SPEC/ui-i18n-v0.md",
         "docs/SPEC/ui-stack-criteria-matrix.md",
+        "docs/SPEC/ui-qa-baseline.md",
     ] {
         if !workflow.contains(required) {
             errors.push(format!("generated files check не упоминает {required}"));
@@ -204,6 +207,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S0-U02",
         "PH-S0-U03",
         "PH-S0-U04",
+        "PH-S0-U05",
         "PH-S1-S05",
         "PH-T-OPS03",
         "блокиру",

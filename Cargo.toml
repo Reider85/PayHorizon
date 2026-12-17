@@ -6,5 +6,6 @@ members = [
     "crates/ph_ui_screens",
     "crates/ph_i18n",
     "crates/ph_ui_stack",
+    "crates/ph_ui_qa",
 ]
 resolver = "2"
