@@ -160,6 +160,44 @@ fn toolchain_must_be_pinned_with_lints() {
 }
 
 #[test]
+fn toolchain_action_must_not_use_master_without_input() {
+    let workflow = real_config()
+        .workflow()
+        .replace(
+            "dtolnay/rust-toolchain@1.97.1",
+            "dtolnay/rust-toolchain@master",
+        )
+        .replace("toolchain: \"1.97.1\"", "toolchain: \"\"");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("без входа toolchain")));
+}
+
+#[test]
+fn toolchain_action_version_must_match_rust_toolchain_toml() {
+    let workflow = real_config()
+        .workflow()
+        .replace("toolchain: \"1.97.1\"", "toolchain: \"1.90.0\"");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("rust-toolchain.toml")));
+
+    let workflow = real_config()
+        .workflow()
+        .replace(
+            "dtolnay/rust-toolchain@1.97.1",
+            "dtolnay/rust-toolchain@1.90.0",
+        )
+        .replace("toolchain: \"1.97.1\"", "toolchain: \"\"");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("не совпадает с rust-toolchain.toml")));
+}
+
+#[test]
 fn spec_must_link_cross_tracks() {
     let spec = real_config().spec().replace("PH-T-OPS03", "PH-T-UNKNOWN");
     let errors = validate_spec(&spec);

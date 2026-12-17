@@ -13,6 +13,7 @@ pub const FUZZ_MANIFEST_PATH: &str = "fuzz/Cargo.toml";
 pub const FUZZ_TARGET_PATH: &str = "fuzz/fuzz_targets/deserialization.rs";
 
 pub const TOOLCHAIN_CHANNEL: &str = "1.97.1";
+pub const TOOLCHAIN_ACTION: &str = "dtolnay/rust-toolchain@";
 pub const MAX_TIMEOUT_MINUTES: u32 = 14;
 
 pub const REQUIRED_PLATFORMS: [&str; 3] = ["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest"];
@@ -149,6 +150,7 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         errors.push(format!("в CI нет обязательной строки: {line}"));
     }
     errors.extend(invalid_timeouts(workflow));
+    errors.extend(validate_toolchain_action(workflow));
 
     if !workflow.contains("windows-latest") {
         errors.push("нет windows-latest с пометкой P3".to_owned());
@@ -192,6 +194,65 @@ pub fn validate_toolchain(toolchain: &str) -> Vec<String> {
     for required in [pinned.as_str(), "rustfmt", "clippy", "minimal"] {
         if !toolchain.contains(required) {
             errors.push(format!("rust-toolchain.toml: нет {required}"));
+        }
+    }
+
+    errors
+}
+
+pub fn validate_toolchain_action(workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let lines: Vec<&str> = workflow.lines().collect();
+
+    for (index, line) in lines.iter().enumerate() {
+        let Some(position) = line.find(TOOLCHAIN_ACTION) else {
+            continue;
+        };
+        let indent = line.len() - line.trim_start().len();
+        let reference = line[position + TOOLCHAIN_ACTION.len()..]
+            .split_whitespace()
+            .next()
+            .unwrap_or("");
+
+        let mut toolchain_input: Option<String> = None;
+        let mut cursor = index + 1;
+        while cursor < lines.len() {
+            let candidate = lines[cursor];
+            let candidate_indent = candidate.len() - candidate.trim_start().len();
+            let trimmed = candidate.trim();
+            if candidate_indent <= indent
+                && (trimmed.starts_with("- ") || trimmed.starts_with("uses:"))
+            {
+                break;
+            }
+            if let Some(value) = trimmed.strip_prefix("toolchain:") {
+                let value = value.trim().trim_matches('"');
+                if !value.is_empty() {
+                    toolchain_input = Some(value.to_owned());
+                }
+            }
+            cursor += 1;
+        }
+
+        match toolchain_input {
+            Some(value) => {
+                if value != TOOLCHAIN_CHANNEL {
+                    errors.push(format!(
+                        "dtolnay/rust-toolchain: toolchain = {value}, а rust-toolchain.toml — {TOOLCHAIN_CHANNEL}"
+                    ));
+                }
+            }
+            None => {
+                if matches!(reference, "master" | "main") {
+                    errors.push(format!(
+                        "dtolnay/rust-toolchain@{reference} без входа toolchain (действие не читает rust-toolchain.toml)"
+                    ));
+                } else if reference.contains('.') && reference != TOOLCHAIN_CHANNEL {
+                    errors.push(format!(
+                        "dtolnay/rust-toolchain@{reference} не совпадает с rust-toolchain.toml ({TOOLCHAIN_CHANNEL})"
+                    ));
+                }
+            }
         }
     }
 

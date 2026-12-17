@@ -18,7 +18,10 @@
 | windows x86_64 | `windows-latest` | P3 | нет (`continue-on-error`) |
 
 Тулчейн закреплён в `rust-toolchain.toml` (`channel = "1.97.1"`, компоненты `rustfmt`/`clippy`,
-`profile = "minimal"`); джобы не задают версию вручную. Кеш Cargo — `Swatinem/rust-cache@v2`.
+`profile = "minimal"`). Шаг `dtolnay/rust-toolchain` пиннится на тег `@1.97.1` и дублирует
+`toolchain: "1.97.1"`: действие не читает `rust-toolchain.toml`, а на floating-рефе (`@master`)
+без входа `toolchain` падает с `'toolchain' is a required input`. Валидатор `ph_ci` проверяет
+синхронность версии шага с `rust-toolchain.toml`. Кеш Cargo — `Swatinem/rust-cache@v2`.
 Таймаут каждой джобы — 10 минут, т.е. строго < 15 минут по требованию промпта.
 
 ## 2. Блокирующие джобы (Stage 0)
@@ -51,7 +54,8 @@
 `git diff --exit-code` и Rust-команды `ph_design` (кодген/контраст), `ph_ui_screens` (генератор
 карты экранов и `--check`), `ph_i18n` (генератор, `--check`, parity-гейт), `ph_ui_stack`
 (генератор матрицы критериев и `--check`) и `ph_ui_qa` (генератор QA-базлайна и `--check`)
-в generated-files-check, pinned тулчейн с `rustfmt`/`clippy`, связи PH-T-OPS03 /
+в generated-files-check, pinned тулчейн с `rustfmt`/`clippy` и синхронный с `rust-toolchain.toml`
+шаг `dtolnay/rust-toolchain`, связи PH-T-OPS03 /
 PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в этой спеке,
 наличие fuzz-скелета и его advisory-статуса.
 Тесты: `cargo test --workspace`, включая proptest-шаблон
