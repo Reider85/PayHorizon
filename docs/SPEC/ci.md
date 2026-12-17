@@ -29,7 +29,7 @@
 | `check` (matrix) | `cargo clippy --workspace --all-targets -- -D warnings` | линты без предупреждений |
 | `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
 | `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
-| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `cargo run -p ph_i18n`, `cargo run -p ph_i18n -- --check`, `cargo run -p ph_i18n --bin check_i18n_parity`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 (PH-S0-U01), карта экранов по модели (PH-S0-U02), i18n-паритет en/ru/zh (PH-S0-U03) |
+| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `cargo run -p ph_i18n`, `cargo run -p ph_i18n -- --check`, `cargo run -p ph_i18n --bin check_i18n_parity`, `cargo run -p ph_ui_stack`, `cargo run -p ph_ui_stack -- --check`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 (PH-S0-U01), карта экранов по модели (PH-S0-U02), i18n-паритет en/ru/zh (PH-S0-U03), матрица критериев стека (PH-S0-U04) |
 
 ## 3. Advisory (не блокируют PR на Stage 0)
 
@@ -37,18 +37,19 @@
 - `fuzz-check` — `continue-on-error: true`; проверяется только компилируемость
   `fuzz/fuzz_targets/deserialization.rs` командой `cargo check --manifest-path fuzz/Cargo.toml`.
   Полноценный fuzz-прогон — PH-S1-S05.
-- `generated-files-check` с PH-S0-U01/U02/U03 блокирующая: кодген `ph_design`, гейт контраста,
-  генератор карты экранов с `--check` и parity-гейт `ph_i18n` запускаются на каждой PR;
-  `SKIP`-ветки удалены.
+- `generated-files-check` с PH-S0-U01/U02/U03/U04 блокирующая: кодген `ph_design`, гейт контраста,
+  генератор карты экранов с `--check`, parity-гейт `ph_i18n` и генератор матрицы критериев
+  `ph_ui_stack` с `--check` запускаются на каждой PR; `SKIP`-ветки удалены.
 
 ## 4. Инварианты и проверки
 
 Валидатор `ph_ci` читает три конфигурационных файла и проверяет: наличие трёх основных платформ
 и P3-пометки windows, обязательные команды и `-D warnings`, таймауты < 15 минут, наличие кеша,
 `git diff --exit-code` и Rust-команды `ph_design` (кодген/контраст), `ph_ui_screens` (генератор
-карты экранов и `--check`) и `ph_i18n` (генератор, `--check`, parity-гейт) в
-generated-files-check, pinned тулчейн с `rustfmt`/`clippy`, связи PH-T-OPS03 / PH-S0-U01 /
-PH-S0-U02 / PH-S0-U03 / PH-S1-S05 в этой спеке, наличие fuzz-скелета и его advisory-статуса.
+карты экранов и `--check`), `ph_i18n` (генератор, `--check`, parity-гейт) и `ph_ui_stack`
+(генератор матрицы критериев и `--check`) в generated-files-check, pinned тулчейн с
+`rustfmt`/`clippy`, связи PH-T-OPS03 / PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 /
+PH-S1-S05 в этой спеке, наличие fuzz-скелета и его advisory-статуса.
 Тесты: `cargo test --workspace`, включая proptest-шаблон
 `crates/ph_ci/tests/property_template.rs`.
 
@@ -61,4 +62,5 @@ PH-S0-U02 / PH-S0-U03 / PH-S1-S05 в этой спеке, наличие fuzz-с
 - PH-S0-U01 — источник `tokens.css`/`tokens.rs` и кодгена для generated files check.
 - PH-S0-U02 — источник `docs/SPEC/ui-screens-v0.md` и гейта `--check` для generated files check.
 - PH-S0-U03 — источник `docs/SPEC/ui-i18n-v0.md`, parity-гейта и ключей по блокам карты экранов.
+- PH-S0-U04 — источник `docs/SPEC/ui-stack-criteria-matrix.md` и гейта `--check` (`ph_ui_stack`).
 - PH-S1-S05 — активация proptest/fuzz после заморозки wire-формата.

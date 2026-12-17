@@ -104,6 +104,30 @@ fn generated_files_check_must_gate_i18n_parity() {
 }
 
 #[test]
+fn generated_files_check_must_gate_ui_stack_matrix() {
+    let workflow = real_config()
+        .workflow()
+        .replace("cargo run -p ph_ui_stack -- --check", "# gate disabled");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ph_ui_stack -- --check")));
+
+    let workflow = real_config().workflow().replace(
+        "docs/SPEC/ui-stack-criteria-matrix.md",
+        "docs/SPEC/removed.md",
+    );
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ui-stack-criteria-matrix.md")));
+
+    let spec = real_config().spec().replace("PH-S0-U04", "PH-S0-UNKNOWN");
+    let errors = validate_spec(&spec);
+    assert!(errors.iter().any(|error| error.contains("PH-S0-U04")));
+}
+
+#[test]
 fn toolchain_must_be_pinned_with_lints() {
     let toolchain = real_config()
         .toolchain()

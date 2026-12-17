@@ -1,0 +1,8 @@
+[package]
+name = "ph_ui_stack"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon Stage 0: матрица критериев rendering-стека baseline для ADR-PH-0008 (PH-S0-U04)"
+default-run = "ph_ui_stack"
+
+[dependencies]
