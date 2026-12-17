@@ -39,6 +39,7 @@ jobs:
       - name: Toolchain (Rust 1.97.1)
         uses: dtolnay/rust-toolchain@1.97.1
         with:
+          toolchain: "1.97.1"
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: fmt
@@ -59,6 +60,7 @@ jobs:
       - name: Toolchain (Rust 1.97.1)
         uses: dtolnay/rust-toolchain@1.97.1
         with:
+          toolchain: "1.97.1"
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: Regenerate design tokens (PH-S0-U01, ph_design)
@@ -97,6 +99,7 @@ jobs:
       - name: Toolchain (Rust 1.97.1)
         uses: dtolnay/rust-toolchain@1.97.1
         with:
+          toolchain: "1.97.1"
           components: rustfmt, clippy
       - uses: Swatinem/rust-cache@v2
       - name: fuzz target compiles
