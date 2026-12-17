@@ -35,9 +35,9 @@ jobs:
             label: windows-p3
             optional: true
     steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain (rust-toolchain.toml)
-        uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1)
+        uses: dtolnay/rust-toolchain@1.97.1
         with:
           toolchain: "1.97.1"
           components: rustfmt, clippy
@@ -56,9 +56,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain (rust-toolchain.toml)
-        uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1)
+        uses: dtolnay/rust-toolchain@1.97.1
         with:
           toolchain: "1.97.1"
           components: rustfmt, clippy
@@ -95,9 +95,9 @@ jobs:
     timeout-minutes: 10
     continue-on-error: true
     steps:
-      - uses: actions/checkout@v4
-      - name: Toolchain (rust-toolchain.toml)
-        uses: dtolnay/rust-toolchain@master
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1)
+        uses: dtolnay/rust-toolchain@1.97.1
         with:
           toolchain: "1.97.1"
           components: rustfmt, clippy
