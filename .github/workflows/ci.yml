@@ -69,9 +69,15 @@ jobs:
         run: cargo run -p ph_ui_screens
       - name: UI screens spec gate (PH-S0-U02)
         run: cargo run -p ph_ui_screens -- --check
+      - name: Regenerate i18n spec (PH-S0-U03, ph_i18n)
+        run: cargo run -p ph_i18n
+      - name: i18n spec gate (PH-S0-U03)
+        run: cargo run -p ph_i18n -- --check
+      - name: i18n en/ru/zh parity gate (PH-S0-U03)
+        run: cargo run -p ph_i18n --bin check_i18n_parity
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md
 
   fuzz-check:
     name: fuzz skeleton (advisory)

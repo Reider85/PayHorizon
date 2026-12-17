@@ -1,0 +1,25 @@
+# PayHorizon i18n: ru / wallet — PH-S0-U03
+# Единый источник строк; ключи: screen.block.element.state.
+# Паритет: cargo run -p ph_i18n --bin check_i18n_parity
+
+wallet.balances.title.default = "Балансы"
+wallet.balances.message.empty = "Балансов этого агента нет"
+wallet.balances.message.error = "Не удалось загрузить балансы"
+wallet.balances.message.loading = "Загрузка балансов"
+wallet.balances.message.offline = "Офлайн — последние известные балансы"
+wallet.balances.message.partial = "Часть балансов недоступна"
+wallet.balances.message.unavailable = "Недоступно: балансы"
+wallet.witness-fee-report.title.default = "Отчёт по witness-fee"
+wallet.witness-fee-report.message.empty = "Операций с комиссией нет"
+wallet.witness-fee-report.message.error = "Не удалось загрузить отчёт по комиссии"
+wallet.witness-fee-report.message.loading = "Загрузка отчёта по комиссии"
+wallet.witness-fee-report.message.offline = "Офлайн — последний известный отчёт"
+wallet.witness-fee-report.message.partial = "Часть записей недоступна"
+wallet.witness-fee-report.message.unavailable = "Недоступно: отчёт по комиссии"
+wallet.agent-keys.title.default = "Ключи агента"
+wallet.agent-keys.message.empty = "Ключей агента нет"
+wallet.agent-keys.message.error = "Не удалось загрузить keystore"
+wallet.agent-keys.message.loading = "Загрузка ключей агента"
+wallet.agent-keys.message.offline = "Офлайн — последнее известное состояние ключей"
+wallet.agent-keys.message.partial = "Часть ключей недоступна"
+wallet.agent-keys.message.unavailable = "Недоступно: ключи агента"

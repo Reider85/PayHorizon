@@ -1,0 +1,25 @@
+# PayHorizon i18n: en / wallet — PH-S0-U03
+# Единый источник строк; ключи: screen.block.element.state.
+# Паритет: cargo run -p ph_i18n --bin check_i18n_parity
+
+wallet.balances.title.default = "Balances"
+wallet.balances.message.empty = "No balances for this agent"
+wallet.balances.message.error = "Failed to load balances"
+wallet.balances.message.loading = "Loading balances"
+wallet.balances.message.offline = "Offline — last known balances"
+wallet.balances.message.partial = "Some balances are unavailable"
+wallet.balances.message.unavailable = "Balances unavailable"
+wallet.witness-fee-report.title.default = "Witness fee report"
+wallet.witness-fee-report.message.empty = "No fee operations"
+wallet.witness-fee-report.message.error = "Failed to load fee report"
+wallet.witness-fee-report.message.loading = "Loading fee report"
+wallet.witness-fee-report.message.offline = "Offline — last known fee report"
+wallet.witness-fee-report.message.partial = "Some fee entries are unavailable"
+wallet.witness-fee-report.message.unavailable = "Fee report unavailable"
+wallet.agent-keys.title.default = "Agent keys"
+wallet.agent-keys.message.empty = "No agent keys"
+wallet.agent-keys.message.error = "Failed to load keystore"
+wallet.agent-keys.message.loading = "Loading agent keys"
+wallet.agent-keys.message.offline = "Offline — last known key state"
+wallet.agent-keys.message.partial = "Some agent keys are unavailable"
+wallet.agent-keys.message.unavailable = "Agent keys unavailable"

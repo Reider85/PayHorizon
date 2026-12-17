@@ -1,0 +1,9 @@
+[package]
+name = "ph_i18n"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon Stage 0: i18n en/ru/zh контур и parity-гейт (PH-S0-U03)"
+default-run = "ph_i18n"
+
+[dependencies]
+ph_ui_screens = { path = "../ph_ui_screens" }

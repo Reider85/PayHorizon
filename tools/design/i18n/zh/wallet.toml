@@ -1,0 +1,25 @@
+# PayHorizon i18n: zh / wallet — PH-S0-U03
+# Единый источник строк; ключи: screen.block.element.state.
+# Паритет: cargo run -p ph_i18n --bin check_i18n_parity
+
+wallet.balances.title.default = "余额"
+wallet.balances.message.empty = "此智能体没有余额"
+wallet.balances.message.error = "加载余额失败"
+wallet.balances.message.loading = "正在加载余额"
+wallet.balances.message.offline = "离线 — 显示上次已知余额"
+wallet.balances.message.partial = "部分余额不可用"
+wallet.balances.message.unavailable = "余额不可用"
+wallet.witness-fee-report.title.default = "见证人手续费报告"
+wallet.witness-fee-report.message.empty = "没有手续费操作"
+wallet.witness-fee-report.message.error = "加载手续费报告失败"
+wallet.witness-fee-report.message.loading = "正在加载手续费报告"
+wallet.witness-fee-report.message.offline = "离线 — 显示上次已知报告"
+wallet.witness-fee-report.message.partial = "部分手续费记录不可用"
+wallet.witness-fee-report.message.unavailable = "手续费报告不可用"
+wallet.agent-keys.title.default = "智能体密钥"
+wallet.agent-keys.message.empty = "没有智能体密钥"
+wallet.agent-keys.message.error = "加载密钥库失败"
+wallet.agent-keys.message.loading = "正在加载智能体密钥"
+wallet.agent-keys.message.offline = "离线 — 显示密钥的上次已知状态"
+wallet.agent-keys.message.partial = "部分密钥不可用"
+wallet.agent-keys.message.unavailable = "智能体密钥不可用"

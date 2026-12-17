@@ -119,6 +119,13 @@ name = "ph_design"
 version = "0.1.0"
 
 [[package]]
+name = "ph_i18n"
+version = "0.1.0"
+dependencies = [
+ "ph_ui_screens",
+]
+
+[[package]]
 name = "ph_threat"
 version = "0.1.0"
 

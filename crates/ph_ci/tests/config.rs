@@ -82,6 +82,28 @@ fn generated_files_check_must_gate_ui_screens_spec() {
 }
 
 #[test]
+fn generated_files_check_must_gate_i18n_parity() {
+    let workflow = real_config().workflow().replace(
+        "cargo run -p ph_i18n --bin check_i18n_parity",
+        "# gate disabled",
+    );
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ph_i18n --bin check_i18n_parity")));
+
+    let workflow = real_config()
+        .workflow()
+        .replace("docs/SPEC/ui-i18n-v0.md", "docs/SPEC/removed.md");
+    let errors = validate_workflow(&workflow);
+    assert!(errors.iter().any(|error| error.contains("ui-i18n-v0.md")));
+
+    let spec = real_config().spec().replace("PH-S0-U03", "PH-S0-UNKNOWN");
+    let errors = validate_spec(&spec);
+    assert!(errors.iter().any(|error| error.contains("PH-S0-U03")));
+}
+
+#[test]
 fn toolchain_must_be_pinned_with_lints() {
     let toolchain = real_config()
         .toolchain()
