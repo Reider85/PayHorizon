@@ -65,9 +65,13 @@ jobs:
         run: cargo run -p ph_design --bin gen_tokens
       - name: WCAG AA contrast gate (PH-S0-U01)
         run: cargo run -p ph_design --bin check_contrast
+      - name: Regenerate UI screens spec (PH-S0-U02, ph_ui_screens)
+        run: cargo run -p ph_ui_screens
+      - name: UI screens spec gate (PH-S0-U02)
+        run: cargo run -p ph_ui_screens -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md
 
   fuzz-check:
     name: fuzz skeleton (advisory)

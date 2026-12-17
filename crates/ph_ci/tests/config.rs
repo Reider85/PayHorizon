@@ -63,6 +63,25 @@ fn generated_files_check_must_diff_generated_tokens() {
 }
 
 #[test]
+fn generated_files_check_must_gate_ui_screens_spec() {
+    let workflow = real_config()
+        .workflow()
+        .replace("cargo run -p ph_ui_screens -- --check", "# gate disabled");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ph_ui_screens -- --check")));
+
+    let workflow = real_config()
+        .workflow()
+        .replace("docs/SPEC/ui-screens-v0.md", "docs/SPEC/removed.md");
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("ui-screens-v0.md")));
+}
+
+#[test]
 fn toolchain_must_be_pinned_with_lints() {
     let toolchain = real_config()
         .toolchain()

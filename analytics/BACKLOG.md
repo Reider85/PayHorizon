@@ -32,6 +32,7 @@
 | PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур; Rust: `ph_threat` — данные + генератор) | P1 | Done | [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat); ARCHITECT §16; PH-T-SEC01 |
 | PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness (Rust: `ph_ci` — валидация конфигов) | P1 | Done | [`ci.yml`](../.github/workflows/ci.yml); [`rust-toolchain.toml`](../rust-toolchain.toml); [`ci.md`](../docs/SPEC/ci.md); [`ph_ci`](../crates/ph_ci); PH-T-OPS03 |
 | PH-S0-U01 | `tools/design/tokens.toml` v0 + codegen `tokens.css`/`tokens.rs` + CI-check (Rust: `ph_design`) | P2 | Done | [ADR-PH-0007](../docs/ADR/ADR-PH-0007-ui-design-system.md); ARCHITECT §14; [`ph_design`](../crates/ph_design); [`design-system-v0.md`](../docs/SPEC/design-system-v0.md) |
+| PH-S0-U02 | Карта экранов и модель источников данных (Rust: `ph_ui_screens` — модель + генератор) | P2 | Done | ARCHITECT §14, §10; ADR-PH-0007/0008/0009; [`ph_ui_screens`](../crates/ph_ui_screens); [`ui-screens-v0.md`](../docs/SPEC/ui-screens-v0.md) |
 
 ## Stage 1 — ph_crypto (ROADMAP §3)
 
@@ -158,6 +159,7 @@
 - [ ] Вероятностные оценки воспроизводимы скриптом
 - [x] Wire-формат заморожен (PH-S0-S04: `docs/SPEC/wire-format-v1.md`, векторы, `crates/ph_chain`)
 - [x] UI-контур: `tokens.toml` v0 + идемпотентный Rust codegen + CI-гейт контраста (PH-S0-U01: `tools/design`, `crates/ph_design`)
+- [x] UI-контур: карта экранов с источниками данных и состояниями (PH-S0-U02: `docs/SPEC/ui-screens-v0.md`, `crates/ph_ui_screens`)
 
 **Stage 1:**
 - [ ] 100% property-тесты зелёные

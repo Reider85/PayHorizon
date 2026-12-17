@@ -161,8 +161,11 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         "generated-files-check",
         "cargo run -p ph_design --bin gen_tokens",
         "cargo run -p ph_design --bin check_contrast",
+        "cargo run -p ph_ui_screens",
+        "cargo run -p ph_ui_screens -- --check",
         "tools/design/tokens.css",
         "tools/design/tokens.rs",
+        "docs/SPEC/ui-screens-v0.md",
     ] {
         if !workflow.contains(required) {
             errors.push(format!("generated files check не упоминает {required}"));
@@ -191,6 +194,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
     for required in [
         "PH-S0-O08",
         "PH-S0-U01",
+        "PH-S0-U02",
         "PH-S1-S05",
         "PH-T-OPS03",
         "блокиру",

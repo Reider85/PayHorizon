@@ -1,3 +1,8 @@
 [workspace]
-members = ["crates/ph_threat", "crates/ph_ci", "crates/ph_design"]
+members = [
+    "crates/ph_threat",
+    "crates/ph_ci",
+    "crates/ph_design",
+    "crates/ph_ui_screens",
+]
 resolver = "2"

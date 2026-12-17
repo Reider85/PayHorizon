@@ -1,0 +1,7 @@
+[package]
+name = "ph_ui_screens"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon Stage 0: карта экранов и модель источников данных (PH-S0-U02)"
+
+[dependencies]

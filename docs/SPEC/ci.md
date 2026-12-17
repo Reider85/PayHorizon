@@ -29,7 +29,7 @@
 | `check` (matrix) | `cargo clippy --workspace --all-targets -- -D warnings` | линты без предупреждений |
 | `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
 | `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
-| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs` | запрет ручных правок сгенерированных файлов и контраст ≥ 4.5:1 (PH-S0-U01) |
+| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 (PH-S0-U01) и карта экранов по модели (PH-S0-U02) |
 
 ## 3. Advisory (не блокируют PR на Stage 0)
 
@@ -37,16 +37,17 @@
 - `fuzz-check` — `continue-on-error: true`; проверяется только компилируемость
   `fuzz/fuzz_targets/deserialization.rs` командой `cargo check --manifest-path fuzz/Cargo.toml`.
   Полноценный fuzz-прогон — PH-S1-S05.
-- `generated-files-check` с PH-S0-U01 блокирующая: кодген `ph_design` и гейт контраста
-  запускаются на каждой PR; `SKIP`-ветки удалены.
+- `generated-files-check` с PH-S0-U01/U02 блокирующая: кодген `ph_design`, гейт контраста и
+  генератор карты экранов с `--check` запускаются на каждой PR; `SKIP`-ветки удалены.
 
 ## 4. Инварианты и проверки
 
 Валидатор `ph_ci` читает три конфигурационных файла и проверяет: наличие трёх основных платформ
 и P3-пометки windows, обязательные команды и `-D warnings`, таймауты < 15 минут, наличие кеша,
-`git diff --exit-code` и Rust-команды `ph_design` (кодген/контраст) в generated-files-check, pinned
-тулчейн с `rustfmt`/`clippy`, связи PH-T-OPS03 / PH-S0-U01 / PH-S1-S05 в этой спеке, наличие
-fuzz-скелета и его advisory-статуса. Тесты: `cargo test --workspace`, включая proptest-шаблон
+`git diff --exit-code` и Rust-команды `ph_design` (кодген/контраст) и `ph_ui_screens` (генератор
+карты экранов и `--check`) в generated-files-check, pinned тулчейн с `rustfmt`/`clippy`, связи
+PH-T-OPS03 / PH-S0-U01 / PH-S0-U02 / PH-S1-S05 в этой спеке, наличие fuzz-скелета и его
+advisory-статуса. Тесты: `cargo test --workspace`, включая proptest-шаблон
 `crates/ph_ci/tests/property_template.rs`.
 
 Детерминизм: валидатор — чистая функция от содержимого файлов; без wall-clock, случайности и float.
@@ -56,4 +57,5 @@ fuzz-скелета и его advisory-статуса. Тесты: `cargo test -
 - PH-S0-O08 — этот work-item (BACKLOG Stage 0).
 - PH-T-OPS03 — сопровождение CI/CD и reproducible builds.
 - PH-S0-U01 — источник `tokens.css`/`tokens.rs` и кодгена для generated files check.
+- PH-S0-U02 — источник `docs/SPEC/ui-screens-v0.md` и гейта `--check` для generated files check.
 - PH-S1-S05 — активация proptest/fuzz после заморозки wire-формата.
