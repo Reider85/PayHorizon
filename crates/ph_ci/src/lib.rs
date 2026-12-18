@@ -16,7 +16,7 @@ pub const TOOLCHAIN_CHANNEL: &str = "1.97.1";
 pub const TOOLCHAIN_ACTION: &str = "dtolnay/rust-toolchain@";
 pub const MAX_TIMEOUT_MINUTES: u32 = 14;
 
-pub const REQUIRED_PLATFORMS: [&str; 3] = ["ubuntu-latest", "ubuntu-24.04-arm", "macos-latest"];
+pub const REQUIRED_PLATFORMS: [&str; 3] = ["ubuntu-latest", "ubuntu-24.04-arm", "macos-26-intel"];
 
 pub const REQUIRED_JOB_LINES: [&str; 7] = [
     "Swatinem/rust-cache@v2",

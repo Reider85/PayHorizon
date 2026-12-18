@@ -27,9 +27,9 @@ fn real_ci_files_satisfy_all_invariants() {
 fn matrix_requires_three_primary_platforms() {
     let workflow = real_config()
         .workflow()
-        .replace("macos-latest", "macos-unknown");
+        .replace("macos-26-intel", "macos-unknown");
     let errors = validate_workflow(&workflow);
-    assert!(errors.iter().any(|error| error.contains("macos-latest")));
+    assert!(errors.iter().any(|error| error.contains("macos-26-intel")));
 }
 
 #[test]

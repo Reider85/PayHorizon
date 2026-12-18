@@ -14,7 +14,7 @@
 |---|---|---|---|
 | linux x86_64 | `ubuntu-latest` | P0 | да |
 | linux aarch64 | `ubuntu-24.04-arm` | P0 | да |
-| macOS | `macos-latest` | P0 | да |
+| macOS | `macos-26-intel` | P0 | да |
 | windows x86_64 | `windows-latest` | P3 | нет (`continue-on-error`) |
 
 Тулчейн закреплён в `rust-toolchain.toml` (`channel = "1.97.1"`, компоненты `rustfmt`/`clippy`,
@@ -24,6 +24,9 @@
 валидатором `ph_ci`, который также сверяет ref шага с `rust-toolchain.toml`. Кеш Cargo —
 `Swatinem/rust-cache@v2`.
 Таймаут каждой джобы — 10 минут, т.е. строго < 15 минут по требованию промпта.
+macOS-джоба использует Intel-runner `macos-26-intel`, а не `macos-latest` (arm64): у arm64
+macOS runner'ов периодически возникает дефицит capacity, из-за чего джоба 15 минут стоит в очереди
+и отменяется с ошибкой `The job was not acquired by Runner of type hosted`.
 
 ## 2. Блокирующие джобы (Stage 0)
 

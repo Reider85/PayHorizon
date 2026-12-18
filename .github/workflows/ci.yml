@@ -28,7 +28,7 @@ jobs:
           - os: ubuntu-24.04-arm
             label: linux-aarch64
             optional: false
-          - os: macos-latest
+          - os: macos-26-intel
             label: macos
             optional: false
           - os: windows-latest
