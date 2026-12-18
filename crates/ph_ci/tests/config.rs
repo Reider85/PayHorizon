@@ -176,25 +176,35 @@ fn toolchain_action_must_not_use_master_without_input() {
 
 #[test]
 fn toolchain_action_version_must_match_rust_toolchain_toml() {
-    let workflow = real_config()
-        .workflow()
-        .replace("toolchain: \"1.97.1\"", "toolchain: \"1.90.0\"");
-    let errors = validate_workflow(&workflow);
-    assert!(errors
-        .iter()
-        .any(|error| error.contains("rust-toolchain.toml")));
-
-    let workflow = real_config()
-        .workflow()
-        .replace(
-            "dtolnay/rust-toolchain@1.97.1",
-            "dtolnay/rust-toolchain@1.90.0",
-        )
-        .replace("toolchain: \"1.97.1\"", "toolchain: \"\"");
+    let workflow = real_config().workflow().replace(
+        "dtolnay/rust-toolchain@1.97.1",
+        "dtolnay/rust-toolchain@1.90.0",
+    );
     let errors = validate_workflow(&workflow);
     assert!(errors
         .iter()
         .any(|error| error.contains("не совпадает с rust-toolchain.toml")));
+}
+
+#[test]
+fn workflow_pins_toolchain_action_without_undeclared_input() {
+    let workflow = real_config().workflow().replace(
+        "dtolnay/rust-toolchain@1.97.1",
+        "dtolnay/rust-toolchain@master",
+    );
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("dtolnay/rust-toolchain@1.97.1")));
+
+    let workflow = real_config().workflow().replace(
+        "components: rustfmt, clippy",
+        "toolchain: \"1.97.1\"\n          components: rustfmt, clippy",
+    );
+    let errors = validate_workflow(&workflow);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("input 'toolchain'")));
 }
 
 #[test]

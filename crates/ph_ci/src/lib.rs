@@ -159,6 +159,20 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         errors.push("windows P3 не помечен как необязательный".to_owned());
     }
 
+    let pinned_action = format!("dtolnay/rust-toolchain@{TOOLCHAIN_CHANNEL}");
+    if !workflow.contains(&pinned_action) {
+        errors.push(format!(
+            "тулчейн не закреплён на ветке action'а {pinned_action}"
+        ));
+    }
+    for line in workflow.lines() {
+        if line.trim().strip_prefix("toolchain:").is_some() {
+            errors.push(format!(
+                "input 'toolchain' запрещён: версия закреплена ref'ом {pinned_action}"
+            ));
+        }
+    }
+
     for required in [
         "generated-files-check",
         "cargo run -p ph_design --bin gen_tokens",
