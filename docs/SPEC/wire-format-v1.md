@@ -52,6 +52,7 @@
 | Transaction | `PHX1` (0x50 0x48 0x58 0x31) | домен подписи и `tx_id` |
 | WitnessConfirmation | `PHW1` (0x50 0x48 0x57 0x31) | домен BLS-агрегата |
 | BLS-сообщение | `PHB1` (0x50 0x48 0x42 0x31) | domain-separation для пороговой BLS-подписи |
+| ECVRF-вход | `PHV1` (0x50 0x48 0x56 0x31) | домен входа `PHV1 || tx_id || beacon_round_be` (PH-S1-C02) |
 
 ---
 
@@ -177,7 +178,7 @@
 
 - `beacon_source = 0x00` — раунд получен от drand (League of Entropies); проверка публична и локальна.
 - `beacon_source = 0x01` — fallback BLS-beacon commit-reveal (ARCHITECT §8 G1); `beacon_round` — номер fallback-раунда.
-- `vrf_proof` — доказательство `ECVRF(pk_witness, tx_id, beacon_round)`, подтверждающее, что свидетель выбран в комитет (ARCHITECT §3 L3). Проверка proof < 1 мс, размер 80 байт (ADR-PH-0002).
+- `vrf_proof` — доказательство `ECVRF(pk_witness, tx_id, beacon_round)`, подтверждающее, что свидетель выбран в комитет (ARCHITECT §3 L3). Проверка proof < 1 мс, размер 80 байт (ADR-PH-0002). Входная строка (alpha) фиксируется конструктором `ph_crypto::vrf::vrf_input` как `PHV1 || tx_id || beacon_round_be` (см. §2.2, [ADR-PH-0010-amendment-vrf](../ADR/ADR-PH-0010-amendment-vrf.md)); само поле `vrf_proof` и его размер не меняются.
 - `bls_aggregate` — агрегат ≥ t подписей (t = 11 для n=16, t = 43 для n=64) над сообщением `PHB1 || tx_id || beacon_source || beacon_round`; проверка ~1–2 мс, размер 96 байт (ADR-PH-0002). Любой узел может пересчитать агрегат из публичных долей; расхождение = доказательство equivocation → slashing (ARCHITECT §8 G8).
 - `tx_id` **MUST** совпадать с `tx_id` подтверждаемой транзакции из §3.6.
 
@@ -242,5 +243,6 @@
 | Версия | Дата | Статус | Изменение |
 |---|---|---|---|
 | 1.0 | 2026-12-13 | **FROZEN** | Первая заморозка: TX `PHX1`, WIT `PHW1`, каноническая BE-сериализация, `algId`-слот, length-prefixed подпись, отсортированные TLV-расширения, зарезервированный ZK-slot. Источники: ARCHITECT §3/§7/§8, ADR-PH-0002, ROADMAP §3/§7. |
+| 1.0.1 | 2026-12-19 | FROZEN (семантика уточнена) | Добавлен домен `PHV1` для входа ECVRF (§2.2) и сноска к `vrf_proof` (§4.3). Бинарный формат и `format_version` не меняются; изменение семантики входа через ADR-PH-0010-amendment-vrf (PH-S1-C02). |
 
 Любая правка этого файла после заморозки обязана добавить строку changelog и, при изменении формата, поднять `format_version`.

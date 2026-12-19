@@ -1,0 +1,36 @@
+{
+  "suite": "ECVRF-EDWARDS25519-SHA512-TAI",
+  "library": "vrf-rfc9381 0.0.7",
+  "domain": "PHV1",
+  "provenance": "структурные векторы, без живых ключей",
+  "note": "Сгенерированы на детерминированных фиктивных сидах в crates/ph_crypto; не являются официальными векторами RFC 9381 и не содержат живых ключей.",
+  "vectors": [
+    {
+      "name": "structural-1",
+      "seed": "1111111111111111111111111111111111111111111111111111111111111111",
+      "tx_id": "a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1",
+      "beacon_round": 1,
+      "alpha": "50485631a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a1a10000000000000001",
+      "proof": "00a7246e0c050fb9876e98c093b0a52c9c70409d68d16a5791462400bfc2e1b825fe23fa7323fd095c16d18002641cf6e3e20627adb07728d68c29e2b00abf0ab277fbcb76a44218addeae55fb0b620c",
+      "output": "47157b3c962da96a3dcac93f1ca03b7030f1ce71478b4111139d272a41c9f106ae739c0c9b2b46ee43eb6e920882464258cbb8d16db05fa88e077d255d400b3c"
+    },
+    {
+      "name": "structural-2",
+      "seed": "2222222222222222222222222222222222222222222222222222222222222222",
+      "tx_id": "b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2",
+      "beacon_round": 137,
+      "alpha": "50485631b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b2b20000000000000089",
+      "proof": "4dc6b8d5f51badb26d5012108c98791891d18c6d433253fabee955dd944635b55442c4dd89c2fdaa71b0928b00c55b2322c1637dac8afa309af3a75054e08050248fb234cdb513539f7094a7de469307",
+      "output": "c6166fdff7a1951d78d86d8b1df48da6a11cc38d50488f687c07dcdf447b4ce873c77b1a4c127ca63cad21f73ac0cf035e8e697d17c3cde121d1a9872786ff3a"
+    },
+    {
+      "name": "structural-3",
+      "seed": "3333333333333333333333333333333333333333333333333333333333333333",
+      "tx_id": "c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3",
+      "beacon_round": 18446744073709551615,
+      "alpha": "50485631c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3c3ffffffffffffffff",
+      "proof": "2d95430fb375eb9cc1d980dcb05a3ce4d0647cdefc893618aeefd478c8cd3a610cda79703e58715e9954b0c3eb1b1f7bda4012ac616e57575d4000dabee7422b4a49442bcf8c97193b15d2899a8b8f00",
+      "output": "f0c2401ea2d4eaa03665990ef8e824df8a122dc0fb0a7c3c511d41e63b14a2502b905b781a6175b8641d6a89be5e831b2e1dc72b2c607be68947751b88da0351"
+    }
+  ]
+}

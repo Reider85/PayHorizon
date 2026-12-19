@@ -42,7 +42,7 @@
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
 | PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | In Progress — код и property/G8-тесты зелёные; бенч 2.84 мс (median, локальный GNU-раннер) > цели 1–2 мс, нужен повтор на эталонном CI-раннере | ADR-PH-0001/0002, [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md); ARCHITECT §3 (L1); [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
-| PH-S1-C02 | ECVRF-доказательства; бенчмарк проверки < 1 мс | P0 | Planned | ARCHITECT §7 (SLO) |
+| PH-S1-C02 | ECVRF-доказательства; бенчмарк проверки < 1 мс | P0 | In Progress — код, property-тесты и структурные векторы зелёные; бенч 1.20–1.67 мс (median, локальный GNU-раннер) > цели < 1 мс; неизменный кейс S0-S05 тоже ушёл 0.76 → 1.48 мс (системный сдвиг раннера), нужен повтор на эталонном CI-раннере | ADR-PH-0010, [ADR-PH-0010-amendment-vrf](../docs/ADR/ADR-PH-0010-amendment-vrf.md); ARCHITECT §1/§7; wire-format-v1 §2.2; [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
 | PH-S1-C03 | Гибридные подписи ed25519 + слот `algId` (Dilithium) | P1 | Planned | ADR-PH-0002; ТП-7 |
 | PH-S1-C04 | ECC-аккумулятор: batch non-membership proof | P0 | Planned | ARCHITECT §3 (L1) |
 | PH-S1-S05 | Property-тесты (proptest) + fuzz десериализации | P0 | Planned | PH-S0-O08 |

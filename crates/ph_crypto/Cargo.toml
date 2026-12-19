@@ -15,7 +15,12 @@ sha2 = "=0.10.9"
 [dev-dependencies]
 criterion = "=0.5.1"
 proptest = "=1.11.0"
+serde_json = "=1.0.157"
 
 [[bench]]
 name = "libs_selection"
+harness = false
+
+[[bench]]
+name = "ecvrf"
 harness = false
