@@ -2,16 +2,19 @@
 name = "ph_crypto"
 version = "0.1.0"
 edition = "2021"
-description = "PayHorizon L1: BLS12-381, RFC 9381 ECVRF and drand beacon verification (PH-S0-S05)"
+description = "PayHorizon L1: BLS12-381 threshold signatures (PH-S1-C01), ECVRF and drand beacon verification"
 
 [dependencies]
 blst = "=0.3.17"
+bls12_381 = "=0.8.0"
+ph_chain = { path = "../ph_chain" }
 vrf-rfc9381 = { version = "=0.0.7", features = ["edwards25519"] }
 drand = { version = "=0.6.0", default-features = false, features = ["reqwest", "rustls"] }
 sha2 = "=0.10.9"
 
 [dev-dependencies]
 criterion = "=0.5.1"
+proptest = "=1.11.0"
 
 [[bench]]
 name = "libs_selection"

@@ -8,12 +8,17 @@
 
 pub mod beacon;
 pub mod bls;
+pub mod threshold;
 pub mod vrf;
 
 pub use beacon::{
     BeaconError, BeaconHealth, BeaconSlo, BeaconSource, DrandVerifier, BEACON_ROUND_SECONDS,
 };
 pub use bls::{AggregateSignature, BlsError, BlsKeyPair, BLS_AGGREGATE_BYTES};
+pub use threshold::{
+    compare_aggregate, recompute_aggregate, verify_threshold_aggregate, AggregateDiscrepancy,
+    CommitteeConfig, ThresholdError,
+};
 pub use vrf::{EcvrfError, EcvrfKeyPair, ECVRF_PROOF_BYTES};
 
 /// Бюджет проверки валидации на мобильном классе (ARCHITECT §7).

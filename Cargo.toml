@@ -7,5 +7,15 @@ members = [
     "crates/ph_i18n",
     "crates/ph_ui_stack",
     "crates/ph_ui_qa",
+    "crates/ph_chain",
+    "crates/ph_crypto",
 ]
 resolver = "2"
+
+# Крипто-примитивы в dev/test собираются с оптимизацией: наивный debug-режим
+# делает DKG/интерполяцию на BLS12-381 непомерно медленными (PH-S1-C01).
+[profile.dev.package.bls12_381]
+opt-level = 3
+
+[profile.dev.package.blst]
+opt-level = 3

@@ -16,6 +16,7 @@
 | [ADR-PH-0008](ADR-PH-0008-ui-stack-deferred.md) | UI rendering stack — отложенное решение с зафиксированными критериями | Deferred | v2.1 | Stage 4B | ARCHITECT §14; ROADMAP §3 (Stage 4B) |
 | [ADR-PH-0009](ADR-PH-0009-agent-key-isolation.md) | Изоляция ключей: OperatorKeystore ≠ AgentKeystore, session keys | Accepted | v2.1 | Stage 4 | ARCHITECT §15; инвариант AI-3 |
 | [ADR-PH-0010](ADR-PH-0010-crypto-libraries.md) | Криптобиблиотеки Stage 1: blst, RFC 9381 ECVRF, drand client (amendment ADR-PH-0002 п.1) | Accepted | v2.1 | Stage 0 | ARCHITECT §1, §7; ADR-PH-0002 (Supersedes частично); PH-S0-S05 |
+| [ADR-PH-0010-amendment](ADR-PH-0010-amendment-threshold-bls.md) | Пороговая BLS Stage 1: Gennaro-style DKG + bls12_381-safe-арифметика (amendment ADR-PH-0010/0002) | Accepted | v2.1 | Stage 1 | ARCHITECT §3 (L1), §5 ТП-2, §8 G8; PH-S1-C01 |
 
 ## Правила
 

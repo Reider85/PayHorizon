@@ -41,7 +41,7 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | Planned | ADR-PH-0001/0002; ARCHITECT §3 (L1) |
+| PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | In Progress — код и property/G8-тесты зелёные; бенч 2.84 мс (median, локальный GNU-раннер) > цели 1–2 мс, нужен повтор на эталонном CI-раннере | ADR-PH-0001/0002, [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md); ARCHITECT §3 (L1); [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
 | PH-S1-C02 | ECVRF-доказательства; бенчмарк проверки < 1 мс | P0 | Planned | ARCHITECT §7 (SLO) |
 | PH-S1-C03 | Гибридные подписи ed25519 + слот `algId` (Dilithium) | P1 | Planned | ADR-PH-0002; ТП-7 |
 | PH-S1-C04 | ECC-аккумулятор: batch non-membership proof | P0 | Planned | ARCHITECT §3 (L1) |
@@ -168,9 +168,9 @@
 - [x] UI-контур: QA/a11y/honesty-базлайн и гейты (PH-S0-U05: `crates/ph_ui_qa`, `docs/SPEC/ui-qa-baseline.md`)
 
 **Stage 1:**
-- [ ] 100% property-тесты зелёные
-- [ ] Бенчмарки уложены в SLO (ARCHITECT §7)
-- [ ] G8 (пересчёт агрегата из долей) покрыт тестом
+- [x] 100% property-тесты зелёные (PH-S1-C01: `crates/ph_crypto/tests/threshold_properties.rs`)
+- [ ] Бенчмарки уложены в SLO (ARCHITECT §7) — C01: локальный замер 2.84 мс > 1–2 мс, см. `docs/SPEC/bench-stage1.md`
+- [x] G8 (пересчёт агрегата из долей) покрыт тестом (PH-S1-C01: `tests/g8_aggregate_recompute.rs`)
 
 **Stage 2:**
 - [ ] Симуляция 100 узлов / 20% враждебных: атака на валидацию не воспроизводится
