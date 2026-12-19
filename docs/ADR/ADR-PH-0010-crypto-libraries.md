@@ -6,7 +6,7 @@
 - **Supersedes:** [ADR-PH-0002](ADR-PH-0002-crypto-contour.md), п.1 — **частично**, только часть про ECVRF; п.2–5 ADR-PH-0002 остаются в силе
 - **Связанные:** ARCHITECT.md §1, §3 (L1), §7; ROADMAP.md §3; ADR-PH-0001, ADR-PH-0002, ADR-PH-0003 (G1); [libs-selection.md](../SPEC/libs-selection.md)
 - **Work-item:** PH-S0-S05 (BACKLOG Stage 0, P0)
-- **Amendment:** [ADR-PH-0010-amendment](ADR-PH-0010-amendment-threshold-bls.md) (PH-S1-C01: safe-арифметика `bls12_381` для пороговой BLS; п.1 не отменяется); [ADR-PH-0010-amendment-vrf](ADR-PH-0010-amendment-vrf.md) (PH-S1-C02: домен `PHV1` для входа ECVRF; п.2 не отменяется)
+- **Amendment:** [ADR-PH-0010-amendment](ADR-PH-0010-amendment-threshold-bls.md) (PH-S1-C01: safe-арифметика `bls12_381` для пороговой BLS; п.1 не отменяется); [ADR-PH-0010-amendment-vrf](ADR-PH-0010-amendment-vrf.md) (PH-S1-C02: домен `PHV1` для входа ECVRF; п.2 не отменяется); [ADR-PH-0010-amendment-ed25519](ADR-PH-0010-amendment-ed25519.md) (PH-S1-C03: `ed25519-dalek 2.0.0` и BSD-3-Clause в лицензионном правиле п.4; п.1–3 не отменяются)
 
 ## Контекст
 

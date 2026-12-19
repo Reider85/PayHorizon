@@ -2,7 +2,12 @@
 name = "ph_crypto"
 version = "0.1.0"
 edition = "2021"
-description = "PayHorizon L1: BLS12-381 threshold signatures (PH-S1-C01), ECVRF and drand beacon verification"
+description = "PayHorizon L1: BLS12-381 threshold signatures (PH-S1-C01), ECVRF, ed25519 identity and drand beacon verification"
+
+[features]
+# Зарезервированный PQ-слот (ADR-PH-0002 п.3, ROADMAP §7): только type-level задел,
+# без живой ML-DSA-реализации. По умолчанию выключен.
+pq-reserved = []
 
 [dependencies]
 blst = "=0.3.17"
@@ -11,6 +16,8 @@ ph_chain = { path = "../ph_chain" }
 vrf-rfc9381 = { version = "=0.0.7", features = ["edwards25519"] }
 drand = { version = "=0.6.0", default-features = false, features = ["reqwest", "rustls"] }
 sha2 = "=0.10.9"
+# BSD-3-Clause — разрешено ADR-PH-0010-amendment-ed25519 (PH-S1-C03).
+ed25519-dalek = "=2.0.0"
 
 [dev-dependencies]
 criterion = "=0.5.1"

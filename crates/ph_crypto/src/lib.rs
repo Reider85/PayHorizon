@@ -2,12 +2,14 @@
 
 //! `ph_crypto` — каркас криптослоя L1 PayHorizon по ADR-PH-0010 (PH-S0-S05).
 //!
-//! Три проверки: пороговая BLS (blst, 96 байт), ECVRF RFC 9381 (80 байт) и
-//! локальная верификация раунда drand с переходом на fallback G1. Детерминизм:
+//! Четыре проверки: пороговая BLS (blst, 96 байт), ECVRF RFC 9381 (80 байт),
+//! ed25519-подпись агента с зарезервированным слотом `algId` и локальная
+//! верификация раунда drand с переходом на fallback G1. Детерминизм:
 //! без float, wall-clock и случайности в самой верификации.
 
 pub mod beacon;
 pub mod bls;
+pub mod sign;
 pub mod threshold;
 pub mod vrf;
 
@@ -15,6 +17,11 @@ pub use beacon::{
     BeaconError, BeaconHealth, BeaconSlo, BeaconSource, DrandVerifier, BEACON_ROUND_SECONDS,
 };
 pub use bls::{AggregateSignature, BlsError, BlsKeyPair, BLS_AGGREGATE_BYTES};
+pub use sign::{
+    alg_id_from_wire_bytes, sign_transaction, verify_ed25519, verify_transaction,
+    verify_transaction_bytes, AlgId, Composite, Ed25519KeyPair, Ed25519Scheme, SignError,
+    SignatureScheme, ED25519_PUBLIC_KEY_BYTES, ED25519_SIGNATURE_BYTES,
+};
 pub use threshold::{
     compare_aggregate, recompute_aggregate, verify_threshold_aggregate, AggregateDiscrepancy,
     CommitteeConfig, ThresholdError,
@@ -45,5 +52,8 @@ mod slo_tests {
         const { assert!(BLS_VERIFY_TARGET_MS + ECVRF_VERIFY_TARGET_MS <= VALIDATION_BUDGET_MS) };
         assert_eq!(BLS_SIGNATURE_BYTES, BLS_AGGREGATE_BYTES);
         assert_eq!(ECVRF_PROOF_SIZE, ECVRF_PROOF_BYTES);
+        assert_eq!(ED25519_PUBLIC_KEY_BYTES, 32);
+        assert_eq!(ED25519_SIGNATURE_BYTES, 64);
+        const { assert!(ED25519_SIGNATURE_BYTES + 2 <= TX_SIGNATURE_OVERHEAD_BYTES) };
     }
 }
