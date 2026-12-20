@@ -66,21 +66,20 @@ mod tests {
     use ph_chain::{AlgId as WireAlgId, CommitteeClass, Extension};
 
     fn sample_tx(seed: u8) -> Transaction {
-        let mut key = [0u8; ED25519_PUBLIC_KEY_BYTES];
-        key[0] = seed;
+        let mut signature_seed = [0u8; ED25519_PUBLIC_KEY_BYTES];
+        signature_seed[0] = seed;
+        let key_pair = Ed25519KeyPair::from_seed(&signature_seed);
         let mut tx = Transaction {
             committee_class: CommitteeClass::Normal,
             alg_id: WireAlgId::Ed25519,
             nonce: 42,
             fee: 0,
-            sender: key,
+            sender: key_pair.public_bytes(),
             recipient: [0xBB; 32],
             payload: b"PH-VECTOR".to_vec(),
             signature: vec![0u8; 64],
             extensions: Vec::<Extension>::new(),
         };
-        let mut signature_seed = [0u8; ED25519_PUBLIC_KEY_BYTES];
-        signature_seed[0] = seed;
         sign_transaction(&mut tx, &signature_seed).expect("sign");
         tx
     }
