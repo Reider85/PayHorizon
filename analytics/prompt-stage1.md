@@ -1,8 +1,9 @@
 # PayHorizon — Промпты Stage 1
 
 > **Файл:** готовые промпты для AI-агентов (Claude Code, Codex, Cursor и др.) на Stage 1 «ph_crypto» (ROADMAP §3, 4–6 нед) + UI-трек «Профессиональный UI клиент» (Stage 4B, запускается параллельно).
-> **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (L1 — §3, SLO — §7, G8 — §8, UI — §14, инварианты AI-1..AI-8 — §15, угрозы — §16), [ROADMAP.md](ROADMAP.md) §3 Stage 1 и Stage 4B, [BACKLOG.md](BACKLOG.md) Stage 1 + Stage 4B + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0002/0007/0008/0009, спеки Stage 0 (`docs/SPEC/wire-format-v1.md`, `docs/SPEC/design-system-v0.md`, `docs/SPEC/ui-screens-v0.md`, `docs/SPEC/ui-qa-baseline.md`).
-> **Версия:** 1.0. Статус: Stage 1 — Planned (стартует после DoD Stage 0).
+> **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (L1 — §3, SLO — §7, G8 — §8, UI — §14, инварианты AI-1..AI-8 — §15, угрозы — §16), [ROADMAP.md](ROADMAP.md) §3 Stage 1 и Stage 4B, [BACKLOG.md](BACKLOG.md) Stage 1 + Stage 4B + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0002/0007/0008/0009 + ADR-PH-0010 и amendments (threshold-bls, vrf, ed25519), спеки Stage 0 (`docs/SPEC/wire-format-v1.md`, `docs/SPEC/design-system-v0.md`, `docs/SPEC/ui-screens-v0.md`, `docs/SPEC/ui-qa-baseline.md`).
+> **Версия:** 1.1. Статус: Stage 1 — In Progress (Stage 0 закрыт; C01/C02 — In Progress, C03 — Done, C04/S05/D06 — Planned).
+> **Изменения 1.1** (выравнивание с фактом; промпты v1.0 сохранены): статусы C01/C02/C03 синхронизированы с BACKLOG; решения Stage 1 зафиксированы ADR-PH-0010 и amendments; предусловие PH-S0-S05 закрыто; несуществующие `scripts/design/*.py` заменены ссылками на фактические Rust-гейты `ph_design`/`ph_i18n`.
 > **Ключевая особенность:** UI-трек продолжается и в Stage 1 (§3) — после закрытия дизайн-контурa Stage 0 (tokens v0, карта экранов, i18n-контур, QA-базлайн) можно параллельно с крипто-ядром строить каркас профессионального UI-клиента и экраны против data-adapter'а. UI — только надстройка (принцип 6 ROADMAP §1): консенсус, wire-формат v1 и классы комитетов не затрагиваются. До готовности MCP/indexer (Stage 4) экраны работают против dev-mock адаптера, который исключён из production-сборки (honesty AI-8).
 
 ---
@@ -33,7 +34,7 @@ BLS-beacon commit-reveal), ECC-аккумулятор потраченных non
 ph_crypto/ph_dna/ph_chain/ph_dht/ph_consensus/ph_econ/ph_agent/ph_a2a/ph_ui/ph_node и др.
 
 Проект testnet-only до PHP-gate (genesis key сжигается). Правила:
-- ADR до кода (docs/ADR/, каталог ADR-PH-0001..0009).
+- ADR до кода (docs/ADR/, каталог ADR-PH-0001..0010 и amendments).
 - Детерминизм валидации: без float, wall-clock, случайности.
 - 80/20: P2/P3 не блокируют переход стейджа; всё вне ядра — deferred с критерием возврата.
 - Orphan-items запрещены: результат привязывается к строке BACKLOG.md.
@@ -54,7 +55,7 @@ analytics/BACKLOG.md (статус/ссылка) в том же PR. Не выд�
 
 Крейт `crates/ph_crypto` — крипто-ядро L1 (ARCHITECT §3): пороговая BLS, ECVRF, гибридные подписи, ECC-аккумулятор. Все API — чистые функции без float/wall-clock/random в валидационных путях (WASM-детерминизм), все бенчмарки сверяются с SLO ARCHITECT §7.
 
-### PH-S1-C01 — Пороговая BLS: DKG, агрегация, пороговая верификация (статус: Planned)
+### PH-S1-C01 — Пороговая BLS: DKG, агрегация, пороговая верификация (статус: In Progress)
 
 ```text
 Реализуй пороговую BLS-подпись (BLS12-381, библиотека blst — выбор зафиксирован
@@ -92,7 +93,9 @@ Property-тесты (proptest) обязательны:
 обновлена (Done при зелёном CI).
 ```
 
-### PH-S1-C02 — ECVRF-доказательства; бенчмарк проверки < 1 мс (статус: Planned)
+> **Примечание (1.1):** решение зафиксировано [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md): Gennaro-style DKG + safe-сериализация `bls12_381` для пороговой BLS (вместо «библиотека blst» из промпта). Статус в BACKLOG — In Progress: бенч 2.84 мс вне SLO (локальный GNU-раннер), нужен повтор на эталонном CI-раннере (`docs/SPEC/bench-stage1.md`).
+
+### PH-S1-C02 — ECVRF-доказательства; бенчмарк проверки < 1 мс (статус: In Progress)
 
 ```text
 Реализуй ECVRF по draft-irtf-cfrg-vrf в crates/ph_crypto. Требования (ADR-PH-0002,
@@ -122,7 +125,9 @@ proof/чужой pk/чужой round -> reject; malformed proof (fuzz-вход) 
 property-тесты зелёные, строка PH-S1-C02 в BACKLOG.md обновлена.
 ```
 
-### PH-S1-C03 — Гибридные подписи ed25519 + слот `algId` (Dilithium) (статус: Planned)
+> **Примечание (1.1):** отклонение по п.2 оформлено [ADR-PH-0010-amendment-vrf](../docs/ADR/ADR-PH-0010-amendment-vrf.md): ciphersuite `ECVRF-EDWARDS25519-SHA512-TAI` (curve25519, RFC 9381) вместо кривой BLS12-381 из ADR-PH-0002 §1; домен-тег `PHV1`. Статус в BACKLOG — In Progress: бенч 1.20–1.67 мс вне SLO, нужен повтор на эталонном CI-раннере.
+
+### PH-S1-C03 — Гибридные подписи ed25519 + слот `algId` (Dilithium) (статус: Done — коммиты 7e35a10, b0f4c16)
 
 ```text
 Реализуй гибридный подписной контур в crates/ph_crypto (ADR-PH-0002, ТП-7, ARCHITECT
@@ -147,6 +152,8 @@ PH-S1-S05. Кросс-проверка с тестовыми векторами 
 Артефакт: crates/ph_crypto/src/sign/ (ed25519, algId, trait), тесты. Обнови строку
 PH-S1-C03 в BACKLOG.md.
 ```
+
+> **Примечание (1.1):** реализовано (коммиты [7e35a10](https://github.com/Reider85/PayHorizon/commit/7e35a10), [b0f4c16](https://github.com/Reider85/PayHorizon/commit/b0f4c16)); библиотека — `ed25519-dalek 2.0.0` ([ADR-PH-0010-amendment-ed25519](../docs/ADR/ADR-PH-0010-amendment-ed25519.md)).
 
 ### PH-S1-C04 — ECC-аккумулятор: batch non-membership proof (статус: Planned)
 
@@ -273,7 +280,7 @@ tokens.toml v0 и codegen из Stage 0, PH-S0-U01).
 2. Codegen: tokens.css (CSS custom properties, [data-theme]) и tokens.rs — регенерация
    идемпотентна (пустой git diff), ручные правки запрещены (существующая CI-джоба
    «generated files check» должна оставаться зелёной).
-3. Контраст: scripts/design/check_contrast.py зелёный на ВСЕХ новых парах «фон/текст»
+3. Контраст: Rust-гейт контраста (`crates/ph_design`, бин `check_contrast`) зелёный на ВСЕХ новых парах «фон/текст»
    в обеих темах, включая состояния error/offline/unavailable (>= 4.5:1, WCAG AA).
 4. Обнови docs/SPEC/design-system-v0.md -> добавь раздел v1 (структура, процесс правки).
 
@@ -297,8 +304,9 @@ tokens.toml v0 и codegen из Stage 0, PH-S0-U01).
    (для disabled зафиксируй отдельное правило WCAG — не менее читаемый вариант).
 4. Скриншот-фикстуры обеих тем (базлайн для visual regression PH-S4B-S10).
 
-Артефакт: провайдер темизации + lint-правило + отчёт скрипта check_contrast.py по всем
-парам в репозитории (docs/SPEC/design-contrast-report.md, регенерируется скриптом).
+Артефакт: провайдер темизации + lint-правило + отчёт Rust-гейта контраста
+(`crates/ph_design`, бин `check_contrast`) по всем парам в репозитории
+(docs/SPEC/design-contrast-report.md, регенерируется гейтом).
 Обнови строку PH-S4B-U02 в BACKLOG.md.
 ```
 
@@ -477,7 +485,7 @@ docs/SPEC/ui-interactivity-v0.md. Обнови строку PH-S4B-U08 в BACKLO
 
 1. Все строки компонентов — ТОЛЬКО из единственного источника (ключи
    screen.block.element.state); хардкод строк запрещён — lint-правило в CI.
-2. Паритет en/ru/zh: scripts/design/check_i18n_parity.py (или Rust-гейт ph_i18n) —
+2. Паритет en/ru/zh: Rust-гейт `crates/ph_i18n` (бин `check_i18n_parity`) —
    блокирующая CI-джоба; экраны U04–U08 добавляют свои ключи во все три локали в том же PR.
 3. Терминология: ru — глоссарий PayHorizon (свидетели, якорь, source chain, witness-раунд),
    zh — корректная крипто-терминология; глоссарий заведи в спеке и ссылайся из строк.
@@ -525,7 +533,7 @@ PH-S4B-S10 в BACKLOG.md.
   C03 (ed25519/algId)  ─┤
   C04 (аккумулятор)    ─┘
   D06 (WASM-линт)       — независим, к Stage 2; P3, не блокирует Stage 1
-  Предусловие: PH-S0-S05 (выбор библиотек) — Planned; при старте Stage 1 закрыть первым.
+  Предусловие: PH-S0-S05 (выбор библиотек) — Done (ADR-PH-0010).
 
 UI-трек (полностью параллелен крипто-пути; консенсус не затрагивает):
   U11 (стек, ADR-PH-0008 amendment; проверка триггера) ─┐
@@ -545,10 +553,12 @@ UI-трек (полностью параллелен крипто-пути; ко
 ## 5. Definition of Done Stage 1 (контрольный список)
 
 Крипто-ядро (совпадает с приёмкой Stage 1 в ROADMAP §3 и BACKLOG DoD):
-- [ ] 100% property-тестов зелёные (S05)
+- [x] 100% property-тестов зелёные (C01: threshold_properties; C03: sign_properties)
 - [ ] Бенчмарки уложены в SLO ARCHITECT §7: верификация агрегата ~1–2 мс, VRF < 1 мс,
-      вклад аккумулятора в проверку валидации <= 5 мс CPU (mobile class)
-- [ ] G8 (пересчёт агрегата из долей) покрыт интеграционным тестом
+      вклад аккумулятора в проверку валидации <= 5 мс CPU (mobile class) — C01 2.84 мс,
+      C02 1.20–1.67 мс вне SLO (локальный GNU-раннер), нужен повтор на эталонном
+      CI-раннере (docs/SPEC/bench-stage1.md)
+- [x] G8 (пересчёт агрегата из долей) покрыт интеграционным тестом (tests/g8_aggregate_recompute.rs)
 - [ ] WASM-линт детерминизма готов к Stage 2 (D06; P3 — не блокирует)
 - [ ] BACKLOG.md: строки PH-S1-C01..C04, PH-S1-S05, PH-S1-D06 обновлены commit-linked
 
@@ -572,6 +582,7 @@ UI-трек (выполняется параллельно; каждый пун�
 - [BACKLOG.md](BACKLOG.md) — сквозной бэклог (Stage 1: PH-S1-*; Stage 4B: PH-S4B-U01..U11 + предлагаемый PH-S4B-U12)
 - [prompt-stage0.md](prompt-stage0.md) — UI-контур Stage 0 (tokens v0, карта экранов, i18n, QA-базлайн — вход UI-трека Stage 1)
 - [../docs/ADR/](../docs/ADR/) — ADR-PH-0002 (крипто-контур), ADR-PH-0007 (design system),
-  ADR-PH-0008 (отложенный стек → amendment U11), ADR-PH-0009 (изоляция ключей)
+  ADR-PH-0008 (отложенный стек → amendment U11), ADR-PH-0009 (изоляция ключей),
+  ADR-PH-0010 (выбор библиотек Stage 1) + amendments (threshold-bls, vrf, ed25519)
 - [../docs/SPEC/](../docs/SPEC/) — wire-format-v1.md, design-system-v0.md, ui-screens-v0.md,
   ui-i18n-v0.md, ui-qa-baseline.md, ui-stack-criteria-matrix.md

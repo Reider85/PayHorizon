@@ -1,8 +1,9 @@
 # PayHorizon — Промпты Stage 0
 
 > **Файл:** готовые промпты для AI-агентов (Claude Code, Codex, Cursor и др.) на Stage 0 «Спека и контур» (ROADMAP §3, 2–3 нед).
-> **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (слои L1–L6, инварианты AI-1..AI-8, угрозы §16), [ROADMAP.md](ROADMAP.md) §3 Stage 0, [BACKLOG.md](BACKLOG.md) Stage 0 + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0001..0009.
-> **Версия:** 1.0. Статус: Stage 0 — In Progress.
+> **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (слои L1–L6, инварианты AI-1..AI-8, угрозы §16), [ROADMAP.md](ROADMAP.md) §3 Stage 0, [BACKLOG.md](BACKLOG.md) Stage 0 + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0001..0010 и amendments (ADR-PH-0010-amendment, -vrf, -ed25519).
+> **Версия:** 1.1. Статус: Stage 0 — Done (все PH-S0-* в BACKLOG закрыты).
+> **Изменения 1.1** (выравнивание с фактом; промпты v1.0 сохранены): PH-S0-S06 реализован Rust-крейтом `crates/ph_prob` вместо Python-скрипта; UI-скрипты U01/U03 — Rust-бинарниками `ph_design`/`ph_i18n` вместо `scripts/design/*.py`; каталог ADR расширен до ADR-PH-0010 + amendments; DoD §5 отмечен по факту.
 > **Ключевая особенность:** UI-трек стартует уже в Stage 0 (§3) — дизайн-контур (tokens, карта экранов, i18n, QA-базлайн) не зависит от отложенного решения ADR-PH-0008 по стеку рендеринга, т.к. `tokens.toml` — единый источник, независимый от стека (ARCHITECT §14, ADR-PH-0007).
 
 ---
@@ -32,7 +33,7 @@ BLS-beacon commit-reveal), ECC-аккумулятор потраченных non
 ph_crypto/ph_dna/ph_chain/ph_dht/ph_consensus/ph_econ/ph_agent/ph_a2a/ph_ui/ph_node и др.
 
 Проект testnet-only до PHP-gate (genesis key сжигается). Правила:
-- ADR до кода (docs/ADR/, каталог ADR-PH-0001..0009).
+- ADR до кода (docs/ADR/, каталог ADR-PH-0001..0010 и amendments).
 - Детерминизм валидации: без float, wall-clock, случайности.
 - 80/20: P2/P3 не блокируют переход стейджа; всё вне ядра — deferred с критерием возврата.
 - Orphan-items запрещены: результат привязывается к строке BACKLOG.md.
@@ -49,7 +50,7 @@ analytics/BACKLOG.md (статус/ссылка) в том же PR. Не выд�
 
 ## 2. Промпты по work-items Stage 0 (BACKLOG Stage 0)
 
-### PH-S0-S01 — Ревью и приёмка ADR-PH-0001 Horizon Consensus (статус: In Review)
+### PH-S0-S01 — Ревью и приёмка ADR-PH-0001 Horizon Consensus (статус: Done)
 
 ```text
 Проведи техническое ревью ADR-PH-0001 (docs/ADR/ADR-PH-0001-horizon-consensus.md) против
@@ -74,7 +75,7 @@ ARCHITECT.md §1 и §3. Проверь по чек-листу:
 (In Review -> Done при отсутствии critical).
 ```
 
-### PH-S0-S02 — Ревью и приёмка ADR-PH-0002 крипто-контур (статус: In Review)
+### PH-S0-S02 — Ревью и приёмка ADR-PH-0002 крипто-контур (статус: Done)
 
 ```text
 Проведи техническое ревью ADR-PH-0002 (docs/ADR/ADR-PH-0002-crypto-contour.md) против
@@ -92,7 +93,7 @@ ARCHITECT.md §3 (L1) и ТП-7 (§5). Проверь:
 Critical-замечания закрыть правкой ADR. Обнови строку PH-S0-S02 в BACKLOG.md.
 ```
 
-### PH-S0-S03 — Ревью и приёмка ADR-PH-0003 модель деградации G1–G10 (статус: In Review)
+### PH-S0-S03 — Ревью и приёмка ADR-PH-0003 модель деградации G1–G10 (статус: Done)
 
 ```text
 Проведи техническое ревью ADR-PH-0003 (docs/ADR/ADR-PH-0003-degradation-model.md) против
@@ -181,6 +182,8 @@ ARCHITECT.md §1 (гипергеометрическая модель):
 оценки воспроизводимы скриптом».
 ```
 
+> **Примечание (1.1):** реализовано иначе, чем в промпте: Rust-крейт [`crates/ph_prob`](../crates/ph_prob) (`cargo run -p ph_prob`) вместо Python-скрипта — по решению исполнителей; контрольные числа §1 воспроизводятся, график — `analytics/tools/prob_model.png`.
+
 ### PH-S0-S07 — THREAT_MODEL.md v1 (STRIDE + агентский контур)
 
 ```text
@@ -255,6 +258,8 @@ docs/SPEC/design-system-v0.md (структура, процесс правки �
 для будущих итераций). Обнови строку PH-S0-U01 в BACKLOG.md (Done при зелёном CI).
 ```
 
+> **Примечание (1.1):** реализовано иначе: codegen и проверка контраста — Rust-бинарники [`crates/ph_design`](../crates/ph_design) (`gen_tokens`, `check_contrast`) вместо `scripts/design/*.py` (каталога `scripts/` в репозитории нет).
+
 ### PH-S0-U02 — Карта экранов и модель источников данных
 
 ```text
@@ -303,6 +308,8 @@ CI-gate).
 Артефакты: tools/design/i18n/{en,ru,zh}/… + скрипт проверки + раздел в
 docs/SPEC/ui-i18n-v0.md. Обнови строку PH-S0-U03 в BACKLOG.md.
 ```
+
+> **Примечание (1.1):** parity-гейт реализован Rust-бинарником [`crates/ph_i18n`](../crates/ph_i18n) (`check_i18n_parity`) вместо Python-скрипта.
 
 ### PH-S0-U04 — Матрица критериев выбора rendering-стека (baseline для ADR-PH-0008)
 
@@ -358,8 +365,8 @@ docs/SPEC/ui-i18n-v0.md. Обнови строку PH-S0-U03 в BACKLOG.md.
   S01 (ревью ADR-0001) ─┬─> S04 (wire-формат v1) ─┐
   S02 (ревью ADR-0002) ─┤                          ├─> Stage 1
   S03 (ревью ADR-0003) ─┴─> S07 (THREAT_MODEL)
-  S05 (выбор библиотек) — после S02
-  S06 (скрипт оценок)   — независим, ранний старт
+  S05 (выбор библиотек) — после S02; выполнен, зафиксирован в ADR-PH-0010
+  S06 (модель оценок, Rust `ph_prob`) — независим, ранний старт
   O08 (CI-контур)       — независим, ранний старт (нужен для всех остальных)
 
 UI-контур Stage 0 (полностью параллелен ядру, критический путь 0 -> 1 не затрагивает):
@@ -373,19 +380,19 @@ UI-контур Stage 0 (полностью параллелен ядру, кр�
 
 ## 5. Definition of Done Stage 0 (контрольный список)
 
-- [ ] Спеки ревьюированы (S01–S03: ADR-PH-0001..0003 без critical-замечаний)
-- [ ] Вероятностные оценки воспроизводимы скриптом (S06: контрольные числа §1 сходятся)
-- [ ] Wire-формат заморожен (S04: docs/SPEC/wire-format-v1.md + тестовые векторы)
-- [ ] THREAT_MODEL.md v1 создан (S07)
-- [ ] CI-контур зелёный на 3 платформах (O08)
-- [ ] UI-контур фазы 0: tokens.toml v0 + идемпотентный codegen + CI-check (U01); карта
+- [x] Спеки ревьюированы (S01–S03: reviews в docs/ADR/review/, critical-замечания закрыты в тех же PR)
+- [x] Вероятностные оценки воспроизводимы (S06: Rust `crates/ph_prob`, контрольные числа §1 сходятся)
+- [x] Wire-формат заморожен (S04: docs/SPEC/wire-format-v1.md + тестовые векторы, `crates/ph_chain`)
+- [x] THREAT_MODEL.md v1 создан (S07)
+- [x] CI-контур зелёный на 3 платформах (O08)
+- [x] UI-контур фазы 0: tokens.toml v0 + идемпотентный codegen + CI-check (U01); карта
       экранов с источниками данных и состояниями (U02); i18n en/ru/zh с паритет-гейтом
       (U03); матрица критериев ADR-PH-0008 (U04); QA/a11y/honesty-базлайн (U05)
-- [ ] BACKLOG.md: строки PH-S0-* обновлены commit-linked; PH-S0-U01..U05 добавлены
+- [x] BACKLOG.md: строки PH-S0-* обновлены commit-linked; PH-S0-U01..U05 добавлены
 
 ## 6. Связь с документами
 
 - [ARCHITECT.md](ARCHITECT.md) — архитектура v2.1 (§14 — UI, §15 — инварианты AI-1..AI-8, §16 — угрозы)
 - [ROADMAP.md](ROADMAP.md) — план v2.1 (§3 Stage 0, §6.1 KPI, §7 deferred-критерии)
 - [BACKLOG.md](BACKLOG.md) — сквозной бэклог (Stage 0 + предлагаемые PH-S0-U01..U05)
-- [../docs/ADR/](../docs/ADR/) — ADR-PH-0001..0009 (в т.ч. ADR-PH-0007 design system, ADR-PH-0008 отложенный стек)
+- [../docs/ADR/](../docs/ADR/) — ADR-PH-0001..0010 и amendments (в т.ч. ADR-PH-0007 design system, ADR-PH-0008 отложенный стек, ADR-PH-0010 — выбор библиотек Stage 1)
