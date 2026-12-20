@@ -9,6 +9,7 @@ members = [
     "crates/ph_ui_qa",
     "crates/ph_chain",
     "crates/ph_crypto",
+    "crates/ph_prob",
 ]
 resolver = "2"
 

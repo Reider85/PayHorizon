@@ -14,7 +14,8 @@
 
 ## Снимок состояния
 
-- Stage 0 — In Progress: дизайн-документы v2.1, ADR-каталог и замороженный wire-формат v1. Первый Rust-код — эталонный кодировщик `crates/ph_chain` (PH-S0-S04); остальные крейты — по стейджам 1+.
+- Stage 0 — Done: дизайн-документы v2.1, каталог ADR-PH-0001..0010 (с amendments), замороженный wire-формат v1 (`crates/ph_chain`), инструментальные крейты (`ph_prob`, `ph_threat`, `ph_ci`, `ph_design`, `ph_ui_screens`, `ph_i18n`, `ph_ui_stack`, `ph_ui_qa`).
+- Stage 1 — In Progress: `ph_crypto` (C01/C02 — в работе, C03 — Done; C04/S05 — Planned).
 - Критический путь: Stage 0 → 1 → 2 → 3 → 5 → 6 → 7 (ROADMAP §4); Stage 4/4A/4B — параллельный продукт-путь.
 
 ---
@@ -23,12 +24,12 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-S0-S01 | ADR-PH-0001 Horizon Consensus: математика порогов, n/t, динамический n | P0 | In Review (этот PR) | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md); ARCHITECT §1, §3 |
-| PH-S0-S02 | ADR-PH-0002 крипто-контур: BLS12-381, ECVRF, `algId`-слот | P0 | In Review (этот PR) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md); ARCHITECT §3 (L1) |
+| PH-S0-S01 | ADR-PH-0001 Horizon Consensus: математика порогов, n/t, динамический n | P0 | Done | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md); [review PH-S0-S01](../docs/ADR/review/ADR-PH-0001-review.md); ARCHITECT §1, §3 |
+| PH-S0-S02 | ADR-PH-0002 крипто-контур: BLS12-381, ECVRF, `algId`-слот | P0 | Done | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md); [review PH-S0-S02](../docs/ADR/review/ADR-PH-0002-review.md); ARCHITECT §3 (L1) |
 | PH-S0-S03 | ADR-PH-0003 модель деградации G1–G10 | P0 | Done | [ADR-PH-0003](../docs/ADR/ADR-PH-0003-degradation-model.md); [review PH-S0-S03](../docs/ADR/review/ADR-PH-0003-review.md); ARCHITECT §8 |
-| PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Planned | ARCHITECT §3, §8 |
-| PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Planned | ADR-PH-0002 |
-| PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Planned | ARCHITECT §1 |
+| PH-S0-S04 | Wire-формат транзакции и witness-подтверждения v1 — заморозка | P0 | Done | [`wire-format-v1.md`](../docs/SPEC/wire-format-v1.md); [`ph_chain`](../crates/ph_chain); ARCHITECT §3, §8 |
+| PH-S0-S05 | Выбор библиотек: `blst`, ECVRF (draft-irtf-cfrg-vrf), drand client | P0 | Done | [ADR-PH-0010](../docs/ADR/ADR-PH-0010-crypto-libraries.md); [`libs-selection.md`](../docs/SPEC/libs-selection.md); [`ph_crypto`](../crates/ph_crypto) |
+| PH-S0-S06 | Скрипт воспроизведения вероятностных оценок (гипергеометрическая модель) | P1 | Done | [`ph_prob`](../crates/ph_prob); [`prob_model.png`](tools/prob_model.png); ARCHITECT §1 |
 | PH-S0-S07 | THREAT_MODEL.md v1 (STRIDE + агентский контур; Rust: `ph_threat` — данные + генератор) | P1 | Done | [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat); ARCHITECT §16; PH-T-SEC01 |
 | PH-S0-O08 | CI-контур: 3 платформы, clippy -D warnings, proptest, fuzz-harness (Rust: `ph_ci` — валидация конфигов) | P1 | Done | [`ci.yml`](../.github/workflows/ci.yml); [`rust-toolchain.toml`](../rust-toolchain.toml); [`ci.md`](../docs/SPEC/ci.md); [`ph_ci`](../crates/ph_ci); PH-T-OPS03 |
 | PH-S0-U01 | `tools/design/tokens.toml` v0 + codegen `tokens.css`/`tokens.rs` + CI-check (Rust: `ph_design`) | P2 | Done | [ADR-PH-0007](../docs/ADR/ADR-PH-0007-ui-design-system.md); ARCHITECT §14; [`ph_design`](../crates/ph_design); [`design-system-v0.md`](../docs/SPEC/design-system-v0.md) |
@@ -43,7 +44,7 @@
 |---|---|---|---|---|
 | PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | In Progress — код и property/G8-тесты зелёные; бенч 2.84 мс (median, локальный GNU-раннер) > цели 1–2 мс, нужен повтор на эталонном CI-раннере | ADR-PH-0001/0002, [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md); ARCHITECT §3 (L1); [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
 | PH-S1-C02 | ECVRF-доказательства; бенчмарк проверки < 1 мс | P0 | In Progress — код, property-тесты и структурные векторы зелёные; бенч 1.20–1.67 мс (median, локальный GNU-раннер) > цели < 1 мс; неизменный кейс S0-S05 тоже ушёл 0.76 → 1.48 мс (системный сдвиг раннера), нужен повтор на эталонном CI-раннере | ADR-PH-0010, [ADR-PH-0010-amendment-vrf](../docs/ADR/ADR-PH-0010-amendment-vrf.md); ARCHITECT §1/§7; wire-format-v1 §2.2; [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
-| PH-S1-C03 | Гибридные подписи ed25519 + слот `algId` (Dilithium) | P1 | Done — ed25519 (32-байтовый ключ, подпись, верификация), `algId` по wire v1, типизированный reject для зарезервированных слотов, trait `SignatureScheme` + `Composite` (PQ — только слот); property-тесты и кросс-проверка векторов добавлены, fmt/clippy/check зелёные, CI-прогон тестов в этом PR; коммит [7e35a10](https://github.com/Reider85/PayHorizon/commit/7e35a10) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md), [ADR-PH-0010-amendment-ed25519](../docs/ADR/ADR-PH-0010-amendment-ed25519.md); ТП-7; `crates/ph_crypto/src/sign/` |
+| PH-S1-C03 | Гибридные подписи ed25519 + слот `algId` (Dilithium) | P1 | Done — ed25519 (32-байтовый ключ, подпись, верификация), `algId` по wire v1, типизированный reject для зарезервированных слотов, trait `SignatureScheme` + `Composite` (PQ — только слот); property-тесты и кросс-проверка векторов добавлены, fmt/clippy/check зелёные, тесты sign-модуля зелёные; коммиты [7e35a10](https://github.com/Reider85/PayHorizon/commit/7e35a10) и [b0f4c16](https://github.com/Reider85/PayHorizon/commit/b0f4c16) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md), [ADR-PH-0010-amendment-ed25519](../docs/ADR/ADR-PH-0010-amendment-ed25519.md); ТП-7; `crates/ph_crypto/src/sign/` |
 | PH-S1-C04 | ECC-аккумулятор: batch non-membership proof | P0 | Planned | ARCHITECT §3 (L1) |
 | PH-S1-S05 | Property-тесты (proptest) + fuzz десериализации | P0 | Planned | PH-S0-O08 |
 | PH-S1-D06 | WASM-детерминизм: линт-правила DNA (запрет float/wall-clock/random) | P2 | Planned | ARCHITECT §3 (L2) |
@@ -58,7 +59,7 @@
 | PH-S2-N04 | Witness-протокол: раунды пере-выборки (до 3), `unwitnessed`, возврат fee | P0 | Planned | G2 |
 | PH-S2-N05 | Fallback beacon: пороговый BLS commit-reveal, авто-переключение по SLO | P1 | Planned | G1 |
 | PH-S2-C06 | Динамический n по формуле `n = max(16, min(64, ceil(k·√N)))` | P1 | Planned | ARCHITECT §3 (L3) |
-| PH-S2-S07 | Симуляция: 100 узлов, 20% враждебных — атака на валидацию не воспроизводится | P0 | Planned | ROADMAP §3 (Stage 2, приёмка) |
+| PH-S2-S07 | Симуляция: 100 узлов, 20% враждебных — атака на валидацию не воспроизводится (масштаб симуляции; оценки ARCHITECT §1 — для N=10 000) | P0 | Planned | ROADMAP §3 (Stage 2, приёмка) |
 
 ## Stage 3 — Countereign и тестнет-alpha (ROADMAP §3)
 
@@ -75,7 +76,7 @@
 |---|---|---|---|---|
 | PH-S4-A01 | MCP tools v1: `get_balance`, `get_nonce`, `get_tx`, `submit_tx`, `get_witness_proof`, `get_anchor_status`, `call_dna`, `estimate_fee` | P2 | Planned | [ADR-PH-0004](../docs/ADR/ADR-PH-0004-mcp-server.md); ARCHITECT §11 |
 | PH-S4-A02 | MCP SSE-подписки `subscribe_events` (`finalized`, `anchor`, `witness_round`) | P2 | Planned | ADR-PH-0004 |
-| PH-S4-A03 | MCP resources `chain://tip|tx|agent|anchor` | P2 | Planned | ADR-PH-0004 |
+| PH-S4-A03 | MCP resources `chain://tip|tx|agent|anchor` (+ `chain://card/{agent_id}` с Stage 4A) | P2 | Planned | ADR-PH-0004 |
 | PH-S4-A04 | Транспорты: stdio (локально) + HTTP+SSE (Noise-XX) | P2 | Planned | ADR-PH-0004; V-MCP-02 |
 | PH-S4-A05 | Детерминизм output (AI-1) + подпись node_id (AI-2) + fuzz `mcp_determinism` | P2 | Planned | ARCHITECT §11, §15; `mcp-cli` в CI |
 | PH-S4-A06 | Pagination cursor-based + session auth (TTL 15 мин) | P2 | Planned | ADR-PH-0004 |
@@ -90,7 +91,7 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-S4A-A01 | Agent Card: формат, подпись, DHT-публикация `a2a/card/{agent_id}`, TTL 24 ч | P2 | Planned | [ADR-PH-0006](../docs/ADR/ADR-PH-0006-a2a-over-acp.md); ARCHITECT §13 |
+| PH-S4A-A01 | Agent Card: формат, подпись, DHT-публикация `a2a/card/{agent_id}`, TTL 24 ч; MCP resource `chain://card/{agent_id}` | P2 | Planned | [ADR-PH-0006](../docs/ADR/ADR-PH-0006-a2a-over-acp.md); ARCHITECT §11, §13 |
 | PH-S4A-A02 | `A2A_DISCOVER`: Kademlia-поиск по capability-ключам | P2 | Planned | ADR-PH-0006; KPI §6.1 |
 | PH-S4A-A03 | `A2A_DELEGATE` / `A2A_REPORT` / `A2A_REJECT` | P2 | Planned | ADR-PH-0006 |
 | PH-S4A-A04 | Multi-hop escrow: погашение строго в порядке хопов | P2 | Planned | AI-6; ARCHITECT §13 |
@@ -106,10 +107,10 @@
 | PH-S4B-U01 | `tools/design/tokens.toml` + codegen `tokens.css`/`tokens.rs` + CI-check | P2 | Planned | [ADR-PH-0007](../docs/ADR/ADR-PH-0007-ui-design-system.md); ARCHITECT §14 |
 | PH-S4B-U02 | Dark-first + light; контраст ≥ 4.5:1 во всех темах | P2 | Planned | ADR-PH-0007; V-UI-01 |
 | PH-S4B-U03 | Состояния данных + unavailable-бейдж (honesty) | P2 | Planned | AI-8; V-UI-02 |
-| PH-S4B-U04 | Экран Explorer: карта DHT, source chain браузер, якоря, tx detail | P2 | Planned | ARCHITECT §14 |
+| PH-S4B-U04 | Экран Explorer: карта DHT, source chain браузер, witness-раунды, якоря, tx detail | P2 | Planned | ARCHITECT §14 |
 | PH-S4B-U05 | Экран Agent console: ACP inspector, A2A delegation graph (DAG), escrow timeline, MCP playground | P2 | Planned | ARCHITECT §14 |
 | PH-S4B-U06 | Экран Wallet: балансы, witness-fee отчёт, agent-ключи | P2 | Planned | ADR-PH-0009 (UX ротации) |
-| PH-S4B-U07 | Экран Network health: гистограммы VRF, лаг якорей, /16 | P2 | Planned | ARCHITECT §10 |
+| PH-S4B-U07 | Экран Network health: гистограммы VRF, доля раундов с порогом с 1-й попытки, лаг якорей, /16 | P2 | Planned | ARCHITECT §10 |
 | PH-S4B-U08 | Командная палитра (⌘K), keyboard-first, live-обновления SSE/WebSocket | P2 | Planned | ARCHITECT §14 |
 | PH-S4B-U09 | i18n en/ru/zh из одного источника, паритет строк — CI-gate | P2 | Planned | ADR-PH-0007 |
 | PH-S4B-S10 | QA-гейты: axe-core (WCAG AA), Lighthouse ≥ 90, screenshot-diff | P2 | Planned | AI-8; KPI §6.1 |
@@ -149,7 +150,7 @@
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
 | PH-T-SEC01 | THREAT_MODEL.md: сопровождение STRIDE + агентский контур | P1 | Planned | ARCHITECT §16; PH-S0-S07; [`THREAT_MODEL.md`](THREAT_MODEL.md); [`ph_threat`](../crates/ph_threat) |
-| PH-T-DOC02 | ADR-дисциплина: архитектурное решение до кода; Supersedes-цепочки | P1 | In Review (этот PR) | [docs/ADR/README.md](../docs/ADR/README.md) |
+| PH-T-DOC02 | ADR-дисциплина: архитектурное решение до кода; Supersedes-цепочки | P1 | Done | [docs/ADR/README.md](../docs/ADR/README.md) |
 | PH-T-OPS03 | CI/CD, reproducible builds, кроссплатформенные артефакты | P1 | Planned | PH-S0-O08; [`ci.yml`](../.github/workflows/ci.yml); [`ci.md`](../docs/SPEC/ci.md) |
 | PH-T-OPS04 | Метрики Prometheus в devnet/testnet (наследие strangecoin) | P2 | Planned | ARCHITECT §10 |
 
@@ -158,8 +159,8 @@
 ## Definition of Done по стейджам (критерии приёмки из ROADMAP §3)
 
 **Stage 0:**
-- [ ] Спеки ревьюированы
-- [ ] Вероятностные оценки воспроизводимы скриптом
+- [x] Спеки ревьюированы (ADR-PH-0001/0002/0003 + reviews)
+- [x] Вероятностные оценки воспроизводимы скриптом (PH-S0-S06: `crates/ph_prob`)
 - [x] Wire-формат заморожен (PH-S0-S04: `docs/SPEC/wire-format-v1.md`, векторы, `crates/ph_chain`)
 - [x] UI-контур: `tokens.toml` v0 + идемпотентный Rust codegen + CI-гейт контраста (PH-S0-U01: `tools/design`, `crates/ph_design`)
 - [x] UI-контур: карта экранов с источниками данных и состояниями (PH-S0-U02: `docs/SPEC/ui-screens-v0.md`, `crates/ph_ui_screens`)
@@ -171,6 +172,8 @@
 - [x] 100% property-тесты зелёные (PH-S1-C01: `crates/ph_crypto/tests/threshold_properties.rs`)
 - [ ] Бенчмарки уложены в SLO (ARCHITECT §7) — C01: локальный замер 2.84 мс > 1–2 мс, см. `docs/SPEC/bench-stage1.md`
 - [x] G8 (пересчёт агрегата из долей) покрыт тестом (PH-S1-C01: `tests/g8_aggregate_recompute.rs`)
+- [ ] ECC-аккумулятор: batch non-membership proof (PH-S1-C04)
+- [ ] Fuzz десериализации (PH-S1-S05, контур CI — PH-S0-O08)
 
 **Stage 2:**
 - [ ] Симуляция 100 узлов / 20% враждебных: атака на валидацию не воспроизводится
@@ -211,4 +214,4 @@
 
 - [ROADMAP.md](ROADMAP.md) — план v2.1 (стейджи, KPI §6.1, deferred §7)
 - [ARCHITECT.md](ARCHITECT.md) — архитектура v2.1 (§11–§16 — агентский стек; §15 — инварианты AI-1..AI-8)
-- [../docs/ADR/](../docs/ADR/) — каталог решений ADR-PH-0001..0009
+- [../docs/ADR/](../docs/ADR/) — каталог решений ADR-PH-0001..0010 и amendments (ADR-PH-0010-amendment, -vrf, -ed25519)

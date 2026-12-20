@@ -64,7 +64,7 @@ impact
 - Witness-протокол: раунды пере-выборки (до 3), статус `unwitnessed`, возврат fee (G2)
 - Fallback beacon: пороговый BLS-beacon commit-reveal (G1), авто-переключение по SLO
 - Динамический n по формуле ARCHITECT.md §3
-- **Критерий приёмки:** симуляция сети 100 узлов с 20% враждебных: атака на валидацию не воспроизводится; деградация при отключении drand — горизонт свидетелей собирается из fallback без ручного вмешательства
+- **Критерий приёмки:** симуляция сети 100 узлов с 20% враждебных: атака на валидацию не воспроизводится; деградация при отключении drand — горизонт свидетелей собирается из fallback без ручного вмешательства (100 узлов — масштаб симуляции; вероятностные оценки ARCHITECT §1 даны для N=10 000)
 
 ### Stage 3 — Countereign и тестнет-alpha (6–8 нед) — P1
 - Аккумулятор эмиссии в witness-протоколе: non-membership proof при каждой трате
@@ -80,14 +80,14 @@ impact
 **MCP-сервер (`ph_agent`, ADR-PH-0004):**
 - [ ] Tools v1: `get_balance`, `get_nonce`, `get_tx`, `submit_tx`, `get_witness_proof`, `get_anchor_status`, `call_dna`, `estimate_fee`
 - [ ] Subscriptions (SSE): `subscribe_events` — события `finalized`, `anchor`, `witness_round`
-- [ ] Resources: `chain://tip`, `chain://tx/{txid}`, `chain://agent/{addr}`, `chain://anchor/{round}`
+- [ ] Resources: `chain://tip`, `chain://tx/{txid}`, `chain://agent/{addr}`, `chain://anchor/{round}` (+ `chain://card/{agent_id}` с Stage 4A)
 - [ ] Транспорты: stdio (только локально) + HTTP+SSE (remote, Noise-XX по ключу агента)
 - [ ] Детерминизм output (AI-1): чистая функция от chain state; каждое значение несёт источник (`txid` / `round`); без local time / network jitter
 - [ ] Ответы подписаны node_id Ed25519 (AI-2); версия MCP-спеки пинуется
 - [ ] Pagination cursor-based (лимит 100); session auth challenge-response, TTL 15 мин
 - [ ] Fuzz-target `mcp_determinism`: `get_tx(txid)` byte-identical на N узлах
 
-**ACP v2 (`ph_agent` + `ph_net`, ADR-PH-0005):**
+**ACP v2 (`ph_agent` + `ph_node`, ADR-PH-0005):**
 - [ ] Wire-семейство поверх Noise-P2P: `ACP_NEGOTIATE` → `ACP_TASK` → `ACP_SETTLE` / `ACP_REVOKE`
 - [ ] Lifecycle state machine (persisted): `NEGOTIATED → TASKED → SETTLED | REVOKED | TIMEOUT`; двойной settle → typed reject (AI-5)
 - [ ] Escrow — транзакция класса n=64 с таймаут-возвратом; `ACP_SETTLE` обязан ссылаться реальный txid, witness-подтверждённый до accept (AI-4)
@@ -110,7 +110,7 @@ impact
 Решение: ADR-PH-0006. Собственный agent-to-agent-слой поверх ACP/Noise-P2P: discovery, делегирование задач, multi-hop escrow, verifiable reputation. Консенсус не знает про агентов; никакого центра и внешнего HTTP-протокола. Инварианты AI-6/AI-7, угрозы V-A2A-01..03 (ARCHITECT.md §13, §15, §16).
 
 **Discovery (Kademlia, без реестра):**
-- [ ] Agent Card — подписанный JSON-профиль (`agent_id`, capabilities, fee schedule, endpoints, `issued_at`); публикация в DHT под ключом `a2a/card/{agent_id}`, TTL 24 ч
+- [ ] Agent Card — подписанный JSON-профиль (`agent_id`, capabilities, fee schedule, endpoints, `issued_at`); публикация в DHT под ключом `a2a/card/{agent_id}`, TTL 24 ч; MCP resource `chain://card/{agent_id}`
 - [ ] `A2A_DISCOVER {capability_filter, max_results}` — поиск по capability-ключам; ответ: карточки + расстояние DHT
 - [ ] Свежесть: карточка старше TTL фильтруется; смена ключа агента = новая карточка
 
@@ -271,3 +271,7 @@ Stage 4 (агентский слой) параллелится с Stage 3→5 и
   - ADR-PH-0007 — UI design system (Stage 4B)
   - ADR-PH-0008 — UI rendering stack (отложенное решение)
   - ADR-PH-0009 — изоляция ключей агентов (Stage 4)
+  - ADR-PH-0010 — выбор криптобиблиотек Stage 1 (Stage 0)
+  - ADR-PH-0010-amendment — пороговая BLS Stage 1 (Stage 1)
+  - ADR-PH-0010-amendment-vrf — домен `PHV1` для ECVRF (Stage 1)
+  - ADR-PH-0010-amendment-ed25519 — `ed25519-dalek` и `algId`-слот (Stage 1)
