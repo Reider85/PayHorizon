@@ -1,10 +1,10 @@
 # bench-stage1.md — Бенчмарки Stage 1 (PH-S1-C01..C04, PH-S1-S05)
 
-- **Статус:** C01/C02 — измерено (расхождение с SLO зафиксировано, нужен повтор на эталонном CI-раннере); C04/S05 — Planned (сводка после закрытия work-items)
+- **Статус:** C01/C02/C04 — измерено (расхождение с SLO зафиксировано, нужен повтор на эталонном CI-раннере); S05 — Planned (сводка после закрытия work-items)
 - **Основание:** [ARCHITECT.md](../../analytics/ARCHITECT.md) §1, §7 (SLO); [prompt-stage1.md](../../analytics/prompt-stage1.md) PH-S1-C01/C02/C04/S05; [libs-selection.md](libs-selection.md) §5 (формат таблицы, заморожен)
 - **Источник чисел:** SLO/цели — ARCHITECT §1/§7; ниже — **measurement** на конкретном локальном раннере, не новые SLO-факты.
 - **Раннер измерения:** Windows x86_64, GNU-цепочка (`stable-x86_64-pc-windows-gnu`, rustc 1.98.1), `blst` 0.3.17 / `bls12_381` 0.8.0, criterion 0.5.1, 10 sample, warm-up 0.5 s, measurement 1 s.
-- **Команда:** `cargo bench -p ph_crypto --bench libs_selection -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10` и `cargo bench -p ph_crypto --bench ecvrf -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10`
+- **Команда:** `cargo bench -p ph_crypto --bench libs_selection -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10`, `cargo bench -p ph_crypto --bench ecvrf -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10` и `cargo bench -p ph_crypto --bench accumulator -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10`
 
 ## PH-S1-C01 — пороговая BLS
 
@@ -37,9 +37,22 @@
 
 **Вывод:** SLO < 1 мс не пересматривается и не «подгоняется». Для пометки PH-S1-C02 `Done` по SLO требуется повторный замер верификации на эталонном CI-раннере; локальные цифры выше фиксируются как measurement с disclosure. Property-тесты и структурные векторы PH-S1-C02 зелёные.
 
+## PH-S1-C04 — ECC-аккумулятор (пороговая BLS-аттестация non-membership)
+
+Бенч `crates/ph_crypto/benches/accumulator.rs`, фикстура из 256 записей, детерминированные сиды, без сети. Схема — аутентифицированный набор с пороговыми BLS-аттестациями (`ADR-PH-0010-amendment-accumulator`). Два прогона с параметрами из шапки файла (10 samples, warm-up 0.5 s, measurement 1 s):
+
+| Метрика | Цель (ARCHITECT) | Источник | Измерение на текущем раннере (2 прогона, median) | Вердикт |
+|---|---|---|---|---|
+| `verify_non_membership_n16` (n=16/t=11) | вклад в проверку валидации ≤ 5 мс CPU | ARCHITECT §7, prompt-stage1 PH-S1-C04 п.4 | 5.2695 мс → 5.9210 мс (диапазоны 5.1154–5.4775 и 5.6221–6.2165 мс) | **расхождение зафиксировано**: выше 5 мс на этом раннере |
+| `verify_non_membership_n64` (n=64/t=43) | ≤ 5 мс CPU (та же цель) | ARCHITECT §7 | 8.4967 мс → 10.723 мс (диапазоны 8.2205–8.7366 и 9.7952–12.018 мс) | **расхождение зафиксировано**: выше 5 мс на этом раннере |
+| Длина proof | отдельной цели в ARCHITECT нет | ADR-PH-0010-amendment-accumulator | до 362 байт (n=64, 64 индекса + запись 40 + root 96 + агрегат 96) | измерено, без SLO-вердикта |
+
+Сложность верификации — O(1) от числа записей (одна проверка BLS-агрегата), но зависит от размера комитета: 11 ключей против 43. Значения выше цели объясняются тем же системным сдвигом локального раннера (GNU 1.98.1 против эталонного MSVC 1.97.1), который зафиксирован выше для C01/C02; это гипотеза, не доказанный факт. SLO ≤ 5 мс не пересматривается; для пометки C04 `Done` по SLO нужен повтор на эталонном CI-раннере. Property-тесты (6 свойств) и unit-тесты аккумулятора зелёные.
+
 ## Changelog
 
 | Версия | Дата | Изменение |
 |---|---|---|
 | 0.1 | 2026-12-19 | Добавлен раздел PH-S1-C01 с замером `threshold_aggregate_verify_n64_t43` и disclosure расхождения; C02/C04/S05 — Planned. |
 | 0.2 | 2026-12-19 | Добавлен раздел PH-S1-C02: раздельные замеры generation/verification, структурные векторы, disclosure системного сдвига раннера; SLO < 1 мс требует повтора на эталонном CI-раннере. |
+| 0.3 | 2026-12-20 | Добавлен раздел PH-S1-C04: замеры `verify_non_membership` для n=16/64, disclosure расхождения с бюджетом ≤ 5 мс; S05 остаётся Planned. |

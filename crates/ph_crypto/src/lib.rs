@@ -7,12 +7,18 @@
 //! верификация раунда drand с переходом на fallback G1. Детерминизм:
 //! без float, wall-clock и случайности в самой верификации.
 
+pub mod accumulator;
 pub mod beacon;
 pub mod bls;
 pub mod sign;
 pub mod threshold;
 pub mod vrf;
 
+pub use accumulator::{
+    compute_root, prove_non_membership, verify_non_membership, AccumulatorCommittee,
+    AccumulatorError, AccumulatorState, NonMembershipProof, NonceRecord, ACCUMULATOR_ROOT_BYTES,
+    NON_MEMBERSHIP_PROOF_BYTES, PHAC_DOMAIN_TAG,
+};
 pub use beacon::{
     BeaconError, BeaconHealth, BeaconSlo, BeaconSource, DrandVerifier, BEACON_ROUND_SECONDS,
 };

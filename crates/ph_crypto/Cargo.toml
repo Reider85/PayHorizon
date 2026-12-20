@@ -31,3 +31,7 @@ harness = false
 [[bench]]
 name = "ecvrf"
 harness = false
+
+[[bench]]
+name = "accumulator"
+harness = false

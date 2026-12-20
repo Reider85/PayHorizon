@@ -91,6 +91,12 @@ impl AggregateSignature {
         Ok(Self(aggregate.to_signature().to_bytes()))
     }
 
+    /// Разбор канонических 96 байт с проверкой точки (без паники на мусоре).
+    pub fn from_bytes(bytes: &[u8; BLS_AGGREGATE_BYTES]) -> Result<Self, BlsError> {
+        let signature = Signature::from_bytes(bytes).map_err(|_| BlsError::InvalidSignature)?;
+        Ok(Self(signature.to_bytes()))
+    }
+
     #[must_use]
     pub const fn as_bytes(&self) -> &[u8; BLS_AGGREGATE_BYTES] {
         &self.0
