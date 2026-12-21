@@ -1,6 +1,7 @@
 # PayHorizon — CI-контур (PH-S0-O08)
 
-> **Версия:** 1.0. **Статус:** Stage 0 — реализован (PH-S0-O08); сопровождение — PH-T-OPS03.
+> **Версия:** 1.1. **Статус:** Stage 0 — реализован (PH-S0-O08); fuzz-контур переведён в
+> блокирующий режим PH-S1-S05; сопровождение — PH-T-OPS03.
 > **Артефакты:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
 > [`rust-toolchain.toml`](../../rust-toolchain.toml), валидатор [`ph_ci`](../../crates/ph_ci/src/lib.rs).
 >
@@ -37,13 +38,14 @@ macOS runner'ов периодически возникает дефицит cap
 | `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
 | `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
 | `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `cargo run -p ph_i18n`, `cargo run -p ph_i18n -- --check`, `cargo run -p ph_i18n --bin check_i18n_parity`, `cargo run -p ph_ui_stack`, `cargo run -p ph_ui_stack -- --check`, `cargo run -p ph_ui_qa`, `cargo run -p ph_ui_qa -- --check`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 (PH-S0-U01), карта экранов по модели (PH-S0-U02), i18n-паритет en/ru/zh (PH-S0-U03), матрица критериев стека (PH-S0-U04), QA/a11y/honesty-базлайн (PH-S0-U05) |
+| `fuzz-check` | `cargo check --manifest-path fuzz/Cargo.toml`, `cargo fuzz build`, копирование `fuzz/seeds/<target>/` в `fuzz/corpus/<target>/`, `cargo fuzz run <target> -- -max_total_time=60` для пяти таргетов | блокирующий fuzz-прогон PH-S1-S05: десериализация wire v1 (tx + witness), algId, VRF-proof, accumulator-proof, G8-пересчёт; отслеживаемые сиды в `fuzz/seeds/<target>/` (`fuzz/corpus/` в `.gitignore`) |
 
 ## 3. Advisory (не блокируют PR на Stage 0)
 
 - `windows-latest` (P3) — включается в матрицу, но `continue-on-error: ${{ matrix.optional }}`.
-- `fuzz-check` — `continue-on-error: true`; проверяется только компилируемость
-  `fuzz/fuzz_targets/deserialization.rs` командой `cargo check --manifest-path fuzz/Cargo.toml`.
-  Полноценный fuzz-прогон — PH-S1-S05.
+- `fuzz-check` на Stage 0 был advisory (`continue-on-error: true`) и проверял только
+  компилируемость `fuzz/fuzz_targets/deserialization.rs`. PH-S1-S05 снял advisory-статус:
+  джоба блокирующая и запускает все пять таргетов с ограничением времени.
 - `generated-files-check` с PH-S0-U01/U02/U03/U04/U05 блокирующая: кодген `ph_design`, гейт контраста,
   генератор карты экранов с `--check`, parity-гейт `ph_i18n`, генератор матрицы критериев
   `ph_ui_stack` и генератор QA-базлайна `ph_ui_qa` с `--check` запускаются на каждой PR;
@@ -61,7 +63,8 @@ macOS runner'ов периодически возникает дефицит cap
 в generated-files-check, pinned тулчейн с `rustfmt`/`clippy` и закреплённый на `@1.97.1`
 шаг `dtolnay/rust-toolchain` без входа `toolchain`, связи PH-T-OPS03 /
 PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в этой спеке,
-наличие fuzz-скелета и его advisory-статуса.
+наличие fuzz-таргетов и отслеживаемого seed-набора в `fuzz/seeds/`, а также отсутствие advisory-статуса у `fuzz-check`
+(блокирующий `cargo fuzz run`).
 Тесты: `cargo test --workspace`, включая proptest-шаблон
 `crates/ph_ci/tests/property_template.rs`.
 
@@ -77,4 +80,7 @@ PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в это�
 - PH-S0-U04 — источник `docs/SPEC/ui-stack-criteria-matrix.md` и гейта `--check` (`ph_ui_stack`).
 - PH-S0-U05 — источник `docs/SPEC/ui-qa-baseline.md` и гейта `--check` (`ph_ui_qa`); гейты
   axe-core/Lighthouse/screenshot-diff переходят в блокирующие в Stage 4B (PH-S4B-S10).
-- PH-S1-S05 — активация proptest/fuzz после заморозки wire-формата.
+- PH-S1-S05 — активация proptest/fuzz после заморозки wire-формата: 6 proptest-харнессов
+  (`crates/ph_crypto/tests/*_properties.rs`, сиды в `crates/ph_crypto/regressions/`), 5
+  блокирующих fuzz-таргетов (`fuzz/fuzz_targets/`, сиды в `fuzz/seeds/`), G8-тест
+  `crates/ph_crypto/tests/g8_aggregate_recompute.rs`, SLO-сводка `docs/SPEC/bench-stage1.md`.

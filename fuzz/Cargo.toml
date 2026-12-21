@@ -12,9 +12,35 @@ cargo-fuzz = true
 
 [dependencies]
 libfuzzer-sys = "=0.4.13"
+ph_chain = { path = "../crates/ph_chain" }
+ph_crypto = { path = "../crates/ph_crypto" }
 
 [[bin]]
 name = "deserialization"
 path = "fuzz_targets/deserialization.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "alg_id_parse"
+path = "fuzz_targets/alg_id_parse.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "vrf_proof_parse"
+path = "fuzz_targets/vrf_proof_parse.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "accumulator_proof_parse"
+path = "fuzz_targets/accumulator_proof_parse.rs"
+test = false
+doc = false
+
+[[bin]]
+name = "g8_aggregate_recompute"
+path = "fuzz_targets/g8_aggregate_recompute.rs"
 test = false
 doc = false

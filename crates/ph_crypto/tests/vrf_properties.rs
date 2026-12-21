@@ -16,7 +16,13 @@ fn key_from(seed: u8) -> EcvrfKeyPair {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(32))]
+    #![proptest_config(ProptestConfig {
+        cases: 64,
+        failure_persistence: Some(Box::new(
+            proptest::test_runner::FileFailurePersistence::Direct("regressions/vrf_properties.txt"),
+        )),
+        ..ProptestConfig::default()
+    })]
 
     /// PH-S1-C02 п.4/ARCHITECT §1: proof детерминирован для одинаковых входов.
     #[test]

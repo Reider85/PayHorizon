@@ -55,7 +55,13 @@ fn shares_for(
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(32))]
+    #![proptest_config(ProptestConfig {
+        cases: 64,
+        failure_persistence: Some(Box::new(
+            proptest::test_runner::FileFailurePersistence::Direct("regressions/accumulator_properties.txt"),
+        )),
+        ..ProptestConfig::default()
+    })]
 
     /// THREAT_MODEL tampering / prompt-stage1 PH-S1-C04: повторная трата nonce — 100% reject.
     #[test]

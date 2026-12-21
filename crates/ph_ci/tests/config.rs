@@ -215,13 +215,21 @@ fn spec_must_link_cross_tracks() {
 }
 
 #[test]
-fn fuzz_skeleton_is_advisory_and_present() {
+fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());
 
     let missing_root = root().join("no_such_directory");
     let errors = ph_ci::validate_fuzz(&missing_root, "");
     assert!(errors.iter().any(|error| error.contains("fuzz-скелета")));
-    assert!(errors.iter().any(|error| error.contains("fuzz-check")));
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("нет джобы fuzz-check")));
+
+    let advisory = config.workflow().replace(
+        "name: fuzz targets (blocking, PH-S1-S05)",
+        "name: fuzz targets (blocking, PH-S1-S05)\n    continue-on-error: true",
+    );
+    let errors = ph_ci::validate_fuzz(root(), &advisory);
     assert!(errors.iter().any(|error| error.contains("advisory")));
 }

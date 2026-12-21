@@ -16,7 +16,13 @@ fn key_from(seed: u8) -> Ed25519KeyPair {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(32))]
+    #![proptest_config(ProptestConfig {
+        cases: 64,
+        failure_persistence: Some(Box::new(
+            proptest::test_runner::FileFailurePersistence::Direct("regressions/sign_properties.txt"),
+        )),
+        ..ProptestConfig::default()
+    })]
 
     /// PH-S1-C03 п.1: круговая подпись/верификация ed25519 для любого сообщения.
     #[test]

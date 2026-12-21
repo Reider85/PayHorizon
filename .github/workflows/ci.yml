@@ -91,16 +91,32 @@ jobs:
         run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
 
   fuzz-check:
-    name: fuzz skeleton (advisory)
+    name: fuzz targets (blocking, PH-S1-S05)
     runs-on: ubuntu-latest
-    timeout-minutes: 10
-    continue-on-error: true
+    timeout-minutes: 14
     steps:
       - uses: actions/checkout@v5
-      - name: Toolchain (Rust 1.97.1)
-        uses: dtolnay/rust-toolchain@1.97.1
-        with:
-          components: rustfmt, clippy
+      - name: Toolchain (nightly for cargo-fuzz)
+        uses: dtolnay/rust-toolchain@nightly
       - uses: Swatinem/rust-cache@v2
+      - name: Install cargo-fuzz
+        run: cargo install cargo-fuzz --locked
       - name: fuzz target compiles
         run: cargo check --manifest-path fuzz/Cargo.toml
+      - name: fuzz targets build
+        run: cargo fuzz build
+      - name: Prepare seed corpus
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in deserialization alg_id_parse vrf_proof_parse accumulator_proof_parse g8_aggregate_recompute; do
+            mkdir -p "fuzz/corpus/$target"
+            cp "fuzz/seeds/$target/"* "fuzz/corpus/$target/"
+          done
+      - name: Bounded fuzz run
+        shell: bash
+        run: |
+          set -euo pipefail
+          for target in deserialization alg_id_parse vrf_proof_parse accumulator_proof_parse g8_aggregate_recompute; do
+            cargo fuzz run "$target" -- -max_total_time=60 -rss_limit_mb=2048 -timeout=10
+          done

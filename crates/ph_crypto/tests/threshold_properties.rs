@@ -42,7 +42,13 @@ fn signatures(shares: &[SecretShare], message: &[u8]) -> Vec<[u8; 96]> {
 }
 
 proptest! {
-    #![proptest_config(ProptestConfig::with_cases(32))]
+    #![proptest_config(ProptestConfig {
+        cases: 64,
+        failure_persistence: Some(Box::new(
+            proptest::test_runner::FileFailurePersistence::Direct("regressions/threshold_properties.txt"),
+        )),
+        ..ProptestConfig::default()
+    })]
 
     /// ARCHITECT §1/§3 L3: любые >= t корректных долей дают байт-одинаковый агрегат.
     #[test]

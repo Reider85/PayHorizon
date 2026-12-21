@@ -11,6 +11,13 @@ pub const TOOLCHAIN_PATH: &str = "rust-toolchain.toml";
 pub const SPEC_PATH: &str = "docs/SPEC/ci.md";
 pub const FUZZ_MANIFEST_PATH: &str = "fuzz/Cargo.toml";
 pub const FUZZ_TARGET_PATH: &str = "fuzz/fuzz_targets/deserialization.rs";
+pub const FUZZ_TARGETS: [&str; 5] = [
+    "deserialization",
+    "alg_id_parse",
+    "vrf_proof_parse",
+    "accumulator_proof_parse",
+    "g8_aggregate_recompute",
+];
 
 pub const TOOLCHAIN_CHANNEL: &str = "1.97.1";
 pub const TOOLCHAIN_ACTION: &str = "dtolnay/rust-toolchain@";
@@ -304,11 +311,29 @@ pub fn validate_fuzz(root: &Path, workflow: &str) -> Vec<String> {
             errors.push(format!("нет файла fuzz-скелета: {path}"));
         }
     }
-    if !workflow.contains("fuzz-check") {
-        errors.push("нет advisory-джобы fuzz-check".to_owned());
+    let Some(start) = workflow.find("fuzz-check:") else {
+        errors.push("нет джобы fuzz-check".to_owned());
+        return errors;
+    };
+    let job = &workflow[start..];
+    if job.contains("continue-on-error: true") {
+        errors.push("fuzz-check не должен быть advisory (PH-S1-S05)".to_owned());
     }
-    if !workflow.contains("continue-on-error: true") {
-        errors.push("fuzz-check не помечен как advisory".to_owned());
+    if !job.contains("cargo fuzz run") {
+        errors.push("в fuzz-check нет блокирующего cargo fuzz run".to_owned());
+    }
+    for target in FUZZ_TARGETS {
+        if !job.contains(target) {
+            errors.push(format!("fuzz-check: нет таргета {target}"));
+        }
+        let target_path = format!("fuzz/fuzz_targets/{target}.rs");
+        if !root.join(&target_path).is_file() {
+            errors.push(format!("нет файла fuzz-таргета: {target_path}"));
+        }
+        let seeds_path = format!("fuzz/seeds/{target}");
+        if !root.join(&seeds_path).is_dir() {
+            errors.push(format!("нет seed-набора: {seeds_path}"));
+        }
     }
 
     errors
