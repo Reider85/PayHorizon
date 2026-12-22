@@ -346,6 +346,7 @@ pub fn validate_bench_stage1(workflow: &str) -> Vec<String> {
         BENCH_CRITERION_ARGS,
         "actions/upload-artifact@v4",
         "bench-stage1-results",
+        "docs/SPEC/bench-stage1-ci.json",
     ] {
         if !job.contains(required) {
             errors.push(format!("bench-stage1: нет обязательной строки: {required}"));

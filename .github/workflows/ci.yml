@@ -94,6 +94,8 @@ jobs:
     name: bench Stage 1 (reference runner, PH-S1-S05)
     runs-on: windows-latest
     timeout-minutes: 14
+    permissions:
+      contents: write
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain (Rust 1.97.1, MSVC)
@@ -115,6 +117,37 @@ jobs:
             bench-stage1-results/*.txt
             target/criterion/**/new/estimates.json
           if-no-files-found: error
+      - name: Publish median measurements
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          python - <<'PY'
+          import json, pathlib
+          root = pathlib.Path("target/criterion")
+          rows = {}
+          for path in sorted(root.glob("*/*/new/estimates.json")):
+              group = path.parents[3].name
+              bench = path.parents[2].name
+              data = json.loads(path.read_text(encoding="utf-8"))
+              rows[f"{group}/{bench}"] = round(data["median"]["point_estimate"], 3)
+          out = {
+              "runner": "windows-latest (x86_64, MSVC)",
+              "rustc": "1.97.1",
+              "criterion_args": "--warm-up-time 0.5 --measurement-time 1 --sample-size 10",
+              "median_ns": rows,
+          }
+          pathlib.Path("docs/SPEC/bench-stage1-ci.json").write_text(
+              json.dumps(out, indent=2, ensure_ascii=False) + "\n", encoding="utf-8"
+          )
+          PY
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/SPEC/bench-stage1-ci.json
+          if ! git diff --cached --quiet; then
+            git commit -m "metrics: PH-S1-S05 - медианы бенчмарков эталонного CI-раннера [skip ci]"
+            git push origin HEAD:main
+          fi
 
   fuzz-check:
     name: fuzz targets (blocking, PH-S1-S05)
