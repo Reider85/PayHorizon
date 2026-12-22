@@ -1,0 +1,12 @@
+{
+  "runner": "windows-latest (x86_64, MSVC)",
+  "rustc": "1.97.1",
+  "criterion_args": "--warm-up-time 0.5 --measurement-time 1 --sample-size 10",
+  "median_ns": {
+    "criterion/ph_crypto c02 generation": 153982.906,
+    "criterion/ph_crypto c02 verification": 173156.794,
+    "criterion/ph_crypto c04 o(1) in record count": 1333028.175,
+    "criterion/ph_crypto c04 verification": 2391703.611,
+    "criterion/ph_crypto s0-s05": 1050406.79
+  }
+}
