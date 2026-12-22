@@ -1,6 +1,7 @@
 //! G8 (ARCHITECT §8): лидер агрегации подделывает агрегат → любой узел
-//! пересчитывает его из опубликованных долей, расхождение — типизированное
-//! доказательство для будущего slashing (PH-S1-C01 п.4; вход PH-S1-S05, Stage 5).
+//! пересчитывает его из опубликованных долей, расхождение — типизированная
+//! структура с `shares_digest` SHA-256 для будущего slashing, не криптоподпись
+//! (PH-S1-C01 п.4; вход PH-S1-S05, Stage 5).
 //!
 //! Тест намеренно отделён от `threshold_end_to_end.rs`: это пункт DoD Stage 1
 //! (ROADMAP §3) и мишень fuzz-харнеса `g8_aggregate_recompute` в PH-S1-S05.
@@ -38,7 +39,7 @@ fn foreign_node_recomputes_identical_aggregate() {
 }
 
 #[test]
-fn leader_forgery_produces_typed_discrepancy_proof() {
+fn leader_forgery_produces_typed_discrepancy() {
     let config = CommitteeConfig::normal();
     let fixture = setup(config);
     let message = b"PH-S1-C01 G8: forged leader aggregate";
@@ -54,13 +55,13 @@ fn leader_forgery_produces_typed_discrepancy_proof() {
     claimed[0] ^= 0x01;
 
     match compare_aggregate(config, &indices, &shares, &claimed) {
-        Err(ThresholdError::AggregateMismatch(proof)) => {
-            assert_eq!(proof.claimed, claimed);
-            assert_eq!(proof.recomputed, genuine);
-            assert_eq!(proof.indices, indices);
-            assert_eq!(proof.config, config);
-            assert_eq!(proof.shares_digest.len(), 32);
+        Err(ThresholdError::AggregateMismatch(discrepancy)) => {
+            assert_eq!(discrepancy.claimed, claimed);
+            assert_eq!(discrepancy.recomputed, genuine);
+            assert_eq!(discrepancy.indices, indices);
+            assert_eq!(discrepancy.config, config);
+            assert_eq!(discrepancy.shares_digest.len(), 32);
         }
-        other => panic!("expected typed G8 proof, got {other:?}"),
+        other => panic!("expected typed G8 discrepancy, got {other:?}"),
     }
 }

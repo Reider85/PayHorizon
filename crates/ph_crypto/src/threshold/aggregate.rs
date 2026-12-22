@@ -1,5 +1,7 @@
-//! Интерполяция Лагранжа ≥t долей в 96-байтную пороговую подпись (PH-S1-C01, п.2)
+//! Интерполяция Лагранжа ровно `t` долей в 96-байтную пороговую подпись (PH-S1-C01, п.2)
 //! и публичный пересчёт агрегата для G8 (ARCHITECT §8).
+//!
+//! Лидер протокола собирает ≥t долей; `recompute_aggregate` принимает ровно `t`.
 //!
 //! Обе функции чистые: на входе только байты, номера участников и конфигурация
 //! комитета; на выходе — канонические байты `blst` или типизированная ошибка.
@@ -11,8 +13,10 @@ pub use crate::bls::BLS_AGGREGATE_BYTES;
 
 use super::{lagrange_coefficients, CommitteeConfig, ThresholdError};
 
-/// Типизированное доказательство расхождения агрегатов лидера и узла (G8).
-/// Результат — вход будущего slashing (Stage 5), сам slashing здесь не выполняется.
+/// Типизированное значение расхождения агрегатов лидера и узла (G8).
+/// Это структура с дайджестом набора долей, а не криптоподпись и не доказательство
+/// equivocation; результат — вход будущего slashing (Stage 5), сам slashing здесь
+/// не выполняется.
 #[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AggregateDiscrepancy {
     pub config: CommitteeConfig,
@@ -50,6 +54,8 @@ pub fn shares_digest(indices: &[u32], shares: &[[u8; BLS_AGGREGATE_BYTES]]) -> [
 }
 
 /// Пересобрать 96-байтный агрегат из ровно `t` долей (G8: любой узел).
+/// При любом несовпадении числа долей или индексов с `t` (меньше или больше)
+/// возвращается `ThresholdError::InsufficientShares`.
 pub fn recompute_aggregate(
     config: CommitteeConfig,
     indices: &[u32],

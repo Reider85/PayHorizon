@@ -3,6 +3,8 @@
 //! Каждое свойство содержит ссылку на источник требования в docstring.
 //! Схема фиксируется через `crates/ph_crypto/src/threshold/mod.rs` и
 //! ADR-PH-0010-amendment; харнесс будет систематизирован в PH-S1-S05.
+//! Харнесс работает на малом комитете n=4/t=3; классы 16/11 и 64/43 покрыты
+//! unit-тестом конфигурации и criterion-бенчем.
 
 use ph_crypto::threshold::{
     combine_all_shares, generate_contribution, master_public_key, recompute_aggregate,
@@ -50,7 +52,7 @@ proptest! {
         ..ProptestConfig::default()
     })]
 
-    /// ARCHITECT §1/§3 L3: любые >= t корректных долей дают байт-одинаковый агрегат.
+    /// ARCHITECT §1/§3 L3: любые подмножества ровно t корректных долей дают байт-одинаковый агрегат (n=4/t=3).
     #[test]
     fn any_threshold_subset_is_byte_identical(nonce in any::<u8>(), offset in 0usize..4) {
         let (shares, master) = seeded_shares(nonce);

@@ -15,7 +15,7 @@
 ## Снимок состояния
 
 - Stage 0 — Done: дизайн-документы v2.1, каталог ADR-PH-0001..0010 (с amendments), замороженный wire-формат v1 (`crates/ph_chain`), инструментальные крейты (`ph_prob`, `ph_threat`, `ph_ci`, `ph_design`, `ph_ui_screens`, `ph_i18n`, `ph_ui_stack`, `ph_ui_qa`).
-- Stage 1 — In Progress: `ph_crypto` (C01/C02 — в работе, C03 — Done; C04/S05 — Planned).
+- Stage 1 — In Progress: `ph_crypto` (C01/C03 — Done, C02/C04/S05 — In Progress, D06 — Planned).
 - Критический путь: Stage 0 → 1 → 2 → 3 → 5 → 6 → 7 (ROADMAP §4); Stage 4/4A/4B — параллельный продукт-путь.
 
 ---
@@ -42,7 +42,7 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | In Progress — код и property/G8-тесты зелёные; бенч 2.84 мс (median, локальный GNU-раннер) > цели 1–2 мс, нужен повтор на эталонном CI-раннере | ADR-PH-0001/0002, [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md); ARCHITECT §3 (L1); [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
+| PH-S1-C01 | Пороговая BLS: DKG, агрегация, пороговая верификация | P0 | Done — код, property (n=4/t=3) и G8-тесты зелёные; латентность не тестовый гейт (константа SLO ARCHITECT §1/§7 + criterion-бенч), бенч 2.84 мс (median, локальный GNU-раннер) > цели 1–2 мс зафиксирован как measurement, повтор на эталонном CI-раннере — follow-up PH-S1-S05 | ADR-PH-0001/0002, [ADR-PH-0010-amendment v2.2](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md); ARCHITECT §3 (L1); [bench-stage1.md v0.5](../docs/SPEC/bench-stage1.md); [prompt-stage1.md v1.2](../analytics/prompt-stage1.md) |
 | PH-S1-C02 | ECVRF-доказательства; бенчмарк проверки < 1 мс | P0 | In Progress — код, property-тесты и структурные векторы зелёные; бенч 1.20–1.67 мс (median, локальный GNU-раннер) > цели < 1 мс; неизменный кейс S0-S05 тоже ушёл 0.76 → 1.48 мс (системный сдвиг раннера), нужен повтор на эталонном CI-раннере | ADR-PH-0010, [ADR-PH-0010-amendment-vrf](../docs/ADR/ADR-PH-0010-amendment-vrf.md); ARCHITECT §1/§7; wire-format-v1 §2.2; [bench-stage1.md](../docs/SPEC/bench-stage1.md) |
 | PH-S1-C03 | Гибридные подписи ed25519 + слот `algId` (Dilithium) | P1 | Done — ed25519 (32-байтовый ключ, подпись, верификация), `algId` по wire v1, типизированный reject для зарезервированных слотов, trait `SignatureScheme` + `Composite` (PQ — только слот); property-тесты и кросс-проверка векторов добавлены, fmt/clippy/check зелёные, тесты sign-модуля зелёные; коммиты [7e35a10](https://github.com/Reider85/PayHorizon/commit/7e35a10) и [b0f4c16](https://github.com/Reider85/PayHorizon/commit/b0f4c16) | [ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md), [ADR-PH-0010-amendment-ed25519](../docs/ADR/ADR-PH-0010-amendment-ed25519.md); ТП-7; `crates/ph_crypto/src/sign/` |
 | PH-S1-C04 | ECC-аккумулятор: batch non-membership proof | P0 | In Progress — модуль `accumulator/` (канонический набор, корень, slice-корни G4, `prove_non_membership`/`verify_non_membership`), 7 unit + 6 property-тестов зелёные; бенч `verify_non_membership` 5.27–5.92 мс (n=16) и 8.50–10.72 мс (n=64, median, локальный GNU-раннер) > цели ≤ 5 мс ARCHITECT §7, нужен повтор на эталонном CI-раннере | [ADR-PH-0001](../docs/ADR/ADR-PH-0001-horizon-consensus.md)/[ADR-PH-0002](../docs/ADR/ADR-PH-0002-crypto-contour.md), [ADR-PH-0010-amendment-accumulator](../docs/ADR/ADR-PH-0010-amendment-accumulator.md); ARCHITECT §3 (L1), §7, §8 (G4/G5); wire-format-v1 §2.2; [bench-stage1.md](../docs/SPEC/bench-stage1.md); `crates/ph_crypto/src/accumulator/` |
@@ -170,7 +170,7 @@
 
 **Stage 1:**
 - [x] 100% property-тесты зелёные (PH-S1-C01: `crates/ph_crypto/tests/threshold_properties.rs`)
-- [ ] Бенчмарки уложены в SLO (ARCHITECT §7) — C01: локальный замер 2.84 мс > 1–2 мс, см. `docs/SPEC/bench-stage1.md`
+- [ ] Бенчмарки уложены в SLO (ARCHITECT §7) — C01: локальный замер 2.84 мс > 1–2 мс (латентность не тестовый гейт, только константа + criterion; повтор на эталонном CI-раннере — follow-up S05), см. `docs/SPEC/bench-stage1.md`
 - [x] G8 (пересчёт агрегата из долей) покрыт тестом (PH-S1-C01: `tests/g8_aggregate_recompute.rs`)
 - [ ] ECC-аккумулятор: batch non-membership proof (PH-S1-C04)
 - [ ] Fuzz десериализации (PH-S1-S05, контур CI — PH-S0-O08)
