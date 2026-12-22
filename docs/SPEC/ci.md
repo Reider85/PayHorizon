@@ -25,6 +25,9 @@
 валидатором `ph_ci`, который также сверяет ref шага с `rust-toolchain.toml`. Кеш Cargo —
 `Swatinem/rust-cache@v2`.
 Таймаут каждой джобы — 10 минут, т.е. строго < 15 минут по требованию промпта.
+Для джобы `fuzz-check` задаётся `env: RUSTUP_TOOLCHAIN: nightly`: `cargo-fuzz` собирает
+таргеты с `-Zsanitizer=address`, что требует nightly и переопределяет `rust-toolchain.toml`;
+остальные джобы работают на закреплённом 1.97.1.
 macOS-джоба использует Intel-runner `macos-26-intel`, а не `macos-latest` (arm64): у arm64
 macOS runner'ов периодически возникает дефицит capacity, из-за чего джоба 15 минут стоит в очереди
 и отменяется с ошибкой `The job was not acquired by Runner of type hosted`.

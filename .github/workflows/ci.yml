@@ -94,6 +94,8 @@ jobs:
     name: fuzz targets (blocking, PH-S1-S05)
     runs-on: ubuntu-latest
     timeout-minutes: 14
+    env:
+      RUSTUP_TOOLCHAIN: nightly
     steps:
       - uses: actions/checkout@v5
       - name: Toolchain (nightly for cargo-fuzz)
