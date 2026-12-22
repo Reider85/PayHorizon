@@ -17,10 +17,19 @@ pub const ROOT_SUBDOMAIN: &[u8] = b"ROOT";
 pub const SLICE_SUBDOMAIN: &[u8] = b"SLICE";
 /// Поддомен аттестации отсутствия nonce.
 pub const NONMEMBER_SUBDOMAIN: &[u8] = b"NONMEMBER";
+/// Поддомен BLS-аттестации Merkle-корня slice'ов (чекпоинт, G4/G5).
+pub const CHECKPOINT_SUBDOMAIN: &[u8] = b"CHECKPOINT";
 /// Размер сжатой G2-точки — корень аккумулятора и BLS-агрегат.
 pub const ACCUMULATOR_ROOT_BYTES: usize = BLS_AGGREGATE_BYTES;
 /// Размер записи: публичный ключ отправителя (32) + nonce big-endian (8).
 pub const NONCE_RECORD_BYTES: usize = 40;
+/// Размер Merkle-корня slice-корней (SHA-256, ARCHITECT §3 L5).
+pub const MERKLE_ROOT_BYTES: usize = 32;
+/// Размер номера эпохи чекпоинта.
+pub const CHECKPOINT_EPOCH_BYTES: usize = 8;
+/// Размер сообщения BLS-аттестации чекпоинта.
+pub const CHECKPOINT_MESSAGE_BYTES: usize =
+    PHAC_DOMAIN_TAG.len() + CHECKPOINT_SUBDOMAIN.len() + CHECKPOINT_EPOCH_BYTES + MERKLE_ROOT_BYTES;
 /// Максимальный размер комитета (класс n=64, ARCHITECT §3 L3).
 pub const MAX_COMMITTEE_SIZE: usize = 64;
 
@@ -193,22 +202,47 @@ pub fn non_membership_message(
     message
 }
 
-/// Проверка набора индексов подписавших: уникальность, границы `n`, порог `t`.
-pub fn validate_signers(config: &CommitteeConfig, signers: &[u16]) -> Result<(), AccumulatorError> {
+/// Сообщение BLS-аттестации чекпоинта:
+/// `PHAC || CHECKPOINT || epoch_be(8) || merkle_root(32)`.
+#[must_use]
+pub fn checkpoint_message(
+    epoch: u64,
+    merkle_root: &[u8; MERKLE_ROOT_BYTES],
+) -> [u8; CHECKPOINT_MESSAGE_BYTES] {
+    let mut message = [0u8; CHECKPOINT_MESSAGE_BYTES];
+    let mut offset = 0;
+    message[offset..offset + PHAC_DOMAIN_TAG.len()].copy_from_slice(PHAC_DOMAIN_TAG);
+    offset += PHAC_DOMAIN_TAG.len();
+    message[offset..offset + CHECKPOINT_SUBDOMAIN.len()].copy_from_slice(CHECKPOINT_SUBDOMAIN);
+    offset += CHECKPOINT_SUBDOMAIN.len();
+    message[offset..offset + CHECKPOINT_EPOCH_BYTES].copy_from_slice(&epoch.to_be_bytes());
+    offset += CHECKPOINT_EPOCH_BYTES;
+    message[offset..].copy_from_slice(merkle_root);
+    message
+}
+
+/// Проверка уникальности и границ индексов подписавших без проверки порога.
+pub fn validate_signer_indices(signers: &[u16], n: usize) -> Result<(), AccumulatorError> {
     if signers.len() > MAX_COMMITTEE_SIZE {
         return Err(AccumulatorError::InvalidSignerList { got: signers.len() });
     }
     let mut seen = [false; MAX_COMMITTEE_SIZE];
     for &index in signers {
         let position = usize::from(index);
-        if position >= config.n {
-            return Err(AccumulatorError::InvalidSignerIndex { index, n: config.n });
+        if position >= n {
+            return Err(AccumulatorError::InvalidSignerIndex { index, n });
         }
         if seen[position] {
             return Err(AccumulatorError::DuplicateSigner { index });
         }
         seen[position] = true;
     }
+    Ok(())
+}
+
+/// Проверка набора индексов подписавших: уникальность, границы `n`, порог `t`.
+pub fn validate_signers(config: &CommitteeConfig, signers: &[u16]) -> Result<(), AccumulatorError> {
+    validate_signer_indices(signers, config.n)?;
     if signers.len() < config.t {
         return Err(AccumulatorError::NotEnoughShares {
             got: signers.len(),
@@ -232,6 +266,10 @@ pub fn aggregate_shares(
         });
     }
     check_threshold(config.n, shares.len())?;
+    for (index, share) in shares.iter().enumerate() {
+        AggregateSignature::from_bytes(share)
+            .map_err(|_| AccumulatorError::InvalidShare { index })?;
+    }
     let aggregate = AggregateSignature::from_shares(shares).map_err(AccumulatorError::Bls)?;
     Ok(*aggregate.as_bytes())
 }

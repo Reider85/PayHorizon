@@ -4,8 +4,10 @@
 //! Харнесс будет систематизирован в PH-S1-S05 (fuzz аккумуляторных proof'ов).
 
 use ph_crypto::accumulator::{
-    attestation_share, compute_root, prove_non_membership, root_share, AccumulatorCommittee,
-    AccumulatorError, AccumulatorState, NonMembershipProof, NonceRecord,
+    attestation_share, checkpoint_share, compute_root, merkle_slice_roots, prove_checkpoint,
+    prove_non_membership, root_share, slice_root, slice_share, verify_checkpoint,
+    AccumulatorCheckpoint, AccumulatorCommittee, AccumulatorError, AccumulatorState,
+    NonMembershipProof, NonceRecord, SliceRoot, ACCUMULATOR_ROOT_BYTES, MAX_CHECKPOINT_BYTES,
     NON_MEMBERSHIP_PROOF_BYTES,
 };
 use ph_crypto::bls::BlsKeyPair;
@@ -161,7 +163,7 @@ proptest! {
                 let parsed = NonMembershipProof::from_bytes(&proof.to_bytes()).expect("parse");
                 prop_assert!(verifier.verify_non_membership(&root, &parsed).is_err());
             }
-            Err(AccumulatorError::Bls(_)) => {}
+            Err(AccumulatorError::InvalidShare { .. }) | Err(AccumulatorError::Bls(_)) => {}
             Err(other) => prop_assert!(false, "unexpected error: {other}"),
         }
     }
@@ -178,6 +180,110 @@ proptest! {
             Err(AccumulatorError::InvalidProofLength { .. })
             | Err(AccumulatorError::InvalidSignerList { .. })
             | Err(AccumulatorError::InvalidRecordLength { .. }) => {}
+            Err(other) => prop_assert!(false, "unexpected error: {other}"),
+        }
+    }
+
+    /// ARCHITECT §8 G4 / prompt-stage1 PH-S1-C04 п.3 / ADR-PH-0010-amendment-accumulator v2.2:
+    /// slice_root не зависит от порядка добавления записей и привязан к индексу slice'а.
+    #[test]
+    fn slice_root_is_canonical_and_bound_to_index(
+        first in any::<u64>(),
+        second in any::<u64>(),
+        index in any::<u32>()
+    ) {
+        let (_, keys) = committee(0x46);
+        let indices = signers();
+        let a = NonceRecord::new([1; 32], first);
+        let b = NonceRecord::new([2; 32], second);
+        let mut left = AccumulatorState::new();
+        left.add_batch(&[a, b]).expect("left batch");
+        let mut right = AccumulatorState::new();
+        right.add(b).expect("right b");
+        right.add(a).expect("right a");
+        let left_shares: Vec<[u8; 96]> = indices
+            .iter()
+            .map(|&i| slice_share(&keys[usize::from(i)], index, &left).expect("share"))
+            .collect();
+        let right_shares: Vec<[u8; 96]> = indices
+            .iter()
+            .map(|&i| slice_share(&keys[usize::from(i)], index, &right).expect("share"))
+            .collect();
+        let other_shares: Vec<[u8; 96]> = indices
+            .iter()
+            .map(|&i| slice_share(&keys[usize::from(i)], index.wrapping_add(1), &left).expect("share"))
+            .collect();
+        let left_root = slice_root(&CONFIG, &indices, &left_shares).expect("left root");
+        prop_assert_eq!(
+            left_root,
+            slice_root(&CONFIG, &indices, &right_shares).expect("right root")
+        );
+        prop_assert_ne!(
+            left_root,
+            slice_root(&CONFIG, &indices, &other_shares).expect("other root")
+        );
+    }
+
+    /// ARCHITECT §3 L5, §8 G4/G5 / prompt-stage1 PH-S1-C04 п.3 / amendment v2.2:
+    /// чекпоинт (Merkle-корень slice'ов + BLS-аттестация) детерминированно сериализуется,
+    /// круговая разборка и верификация проходят, подмена эпохи отклоняется.
+    #[test]
+    fn checkpoint_roundtrip_and_verification(
+        epoch in any::<u64>(),
+        first_index in any::<u32>(),
+        second_index in any::<u32>(),
+        first_root in any::<[u8; ACCUMULATOR_ROOT_BYTES]>(),
+        second_root in any::<[u8; ACCUMULATOR_ROOT_BYTES]>()
+    ) {
+        let (a, b) = if first_index <= second_index {
+            (first_index, second_index)
+        } else {
+            (second_index, first_index)
+        };
+        let slice_roots = if a == b {
+            vec![SliceRoot::new(a, first_root)]
+        } else {
+            vec![SliceRoot::new(a, first_root), SliceRoot::new(b, second_root)]
+        };
+        let (verifier, keys) = committee(0x47);
+        let indices = signers();
+        let merkle_root = merkle_slice_roots(&slice_roots).expect("merkle");
+        let shares: Vec<[u8; 96]> = indices
+            .iter()
+            .map(|&i| checkpoint_share(&keys[usize::from(i)], epoch, &merkle_root).expect("share"))
+            .collect();
+        let checkpoint = prove_checkpoint(epoch, slice_roots, &CONFIG, &indices, &shares)
+            .expect("checkpoint");
+        let parsed = AccumulatorCheckpoint::from_bytes(&checkpoint.to_bytes()).expect("parse");
+        prop_assert_eq!(&parsed, &checkpoint);
+        verify_checkpoint(&verifier, &parsed).expect("verify");
+        let other_epoch = AccumulatorCheckpoint::from_bytes(&{
+            let mut bytes = checkpoint.to_bytes();
+            let changed = epoch.wrapping_add(1).to_be_bytes();
+            bytes[..8].copy_from_slice(&changed);
+            bytes
+        })
+        .expect("parse other epoch");
+        prop_assert!(verify_checkpoint(&verifier, &other_epoch).is_err());
+    }
+
+    /// Инвариант PH-S1-S05 / amendment v2.2: произвольные байты чекпоинта →
+    /// типизированная ошибка или успех, никогда паника.
+    #[test]
+    fn arbitrary_checkpoint_bytes_never_panic(
+        bytes in prop::collection::vec(any::<u8>(), 0..=MAX_CHECKPOINT_BYTES + 2)
+    ) {
+        match AccumulatorCheckpoint::from_bytes(&bytes) {
+            Ok(checkpoint) => {
+                let (verifier, _) = committee(0x48);
+                let _ = verify_checkpoint(&verifier, &checkpoint);
+            }
+            Err(AccumulatorError::InvalidCheckpointLength { .. })
+            | Err(AccumulatorError::InvalidSignerList { .. })
+            | Err(AccumulatorError::TooManySlices { .. })
+            | Err(AccumulatorError::DuplicateSliceIndex { .. })
+            | Err(AccumulatorError::UnsortedSliceIndex { .. })
+            | Err(AccumulatorError::MerkleRootMismatch) => {}
             Err(other) => prop_assert!(false, "unexpected error: {other}"),
         }
     }

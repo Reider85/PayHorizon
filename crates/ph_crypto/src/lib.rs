@@ -15,9 +15,10 @@ pub mod threshold;
 pub mod vrf;
 
 pub use accumulator::{
-    compute_root, prove_non_membership, verify_non_membership, AccumulatorCommittee,
-    AccumulatorError, AccumulatorState, NonMembershipProof, NonceRecord, ACCUMULATOR_ROOT_BYTES,
-    NON_MEMBERSHIP_PROOF_BYTES, PHAC_DOMAIN_TAG,
+    compute_root, merkle_slice_roots, prove_checkpoint, prove_non_membership, slice_root,
+    verify_checkpoint, verify_non_membership, AccumulatorCheckpoint, AccumulatorCommittee,
+    AccumulatorError, AccumulatorState, NonMembershipProof, NonceRecord, SliceRoot,
+    ACCUMULATOR_ROOT_BYTES, MERKLE_ROOT_BYTES, NON_MEMBERSHIP_PROOF_BYTES, PHAC_DOMAIN_TAG,
 };
 pub use beacon::{
     BeaconError, BeaconHealth, BeaconSlo, BeaconSource, DrandVerifier, BEACON_ROUND_SECONDS,

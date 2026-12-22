@@ -19,7 +19,7 @@
 | [ADR-PH-0010-amendment](ADR-PH-0010-amendment-threshold-bls.md) | Пороговая BLS Stage 1: Gennaro-style DKG + bls12_381-safe-арифметика (amendment ADR-PH-0010/0002) | Accepted | v2.1 | Stage 1 | ARCHITECT §3 (L1), §5 ТП-2, §8 G8; PH-S1-C01 |
 | [ADR-PH-0010-amendment-vrf](ADR-PH-0010-amendment-vrf.md) | ECVRF Stage 1: доменный разделитель `PHV1` для входа `PHV1‖tx_id‖round` (amendment ADR-PH-0010 п.2) | Accepted | v2.1 | Stage 1 | ARCHITECT §1, §3 (L1/L3), §7; wire-format-v1 §2.2/§4.3; PH-S1-C02 |
 | [ADR-PH-0010-amendment-ed25519](ADR-PH-0010-amendment-ed25519.md) | ed25519 Stage 1: `ed25519-dalek 2.0.0` и лицензия BSD-3-Clause для `algId`-слота (amendment ADR-PH-0010 п.4) | Accepted | v2.1 | Stage 1 | ADR-PH-0002 п.2/п.3; ARCHITECT §3 (L1), §5 ТП-7; wire-format-v1 §3.3; PH-S1-C03 |
-| [ADR-PH-0010-amendment-accumulator](ADR-PH-0010-amendment-accumulator.md) | ECC-аккумулятор nonce: аутентифицированный набор с пороговыми BLS-аттестациями (amendment ADR-PH-0010/0002) | Accepted | v2.1 | Stage 1 | ARCHITECT §3 (L1), §7, §8 (G4/G5); ADR-PH-0001 п.3/п.4; wire-format-v1 §2.2; PH-S1-C04 |
+| [ADR-PH-0010-amendment-accumulator](ADR-PH-0010-amendment-accumulator.md) | ECC-аккумулятор nonce: аутентифицированный набор с пороговыми BLS-аттестациями, slice-корни и Merkle-чекпоинт (amendment ADR-PH-0010/0002) | Accepted | v2.2 | Stage 1 | ARCHITECT §3 (L1/L5), §7, §8 (G4/G5); ADR-PH-0001 п.3/п.4; wire-format-v1 §2.2; PH-S1-C04 |
 
 ## Правила
 

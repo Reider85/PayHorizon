@@ -26,6 +26,7 @@ fn committee(n: usize) -> (AccumulatorCommittee, Vec<BlsKeyPair>) {
 
 fn fixture(
     n: usize,
+    record_count: usize,
 ) -> (
     AccumulatorCommittee,
     [u8; 96],
@@ -36,7 +37,7 @@ fn fixture(
     let signers: Vec<u16> = (0..config.t as u16).collect();
 
     let mut state = AccumulatorState::new();
-    for index in 0..256u64 {
+    for index in 0..record_count as u64 {
         state.add(NonceRecord::new([0x5A; 32], index)).expect("add");
     }
 
@@ -68,7 +69,7 @@ fn fixture(
 fn verification(c: &mut Criterion) {
     let mut group = c.benchmark_group("ph_crypto C04 verification");
     for n in [16, 64] {
-        let (verifier, root, proof) = fixture(n);
+        let (verifier, root, proof) = fixture(n, 256);
         group.bench_function(format!("verify_non_membership_n{n}"), |b| {
             b.iter(|| {
                 verifier
@@ -78,6 +79,22 @@ fn verification(c: &mut Criterion) {
         });
     }
     group.finish();
+
+    let mut records = c.benchmark_group("ph_crypto C04 O(1) in record count");
+    for record_count in [16, 256, 4096] {
+        let (verifier, root, proof) = fixture(16, record_count);
+        records.bench_function(
+            format!("verify_non_membership_records_{record_count}"),
+            |b| {
+                b.iter(|| {
+                    verifier
+                        .verify_non_membership(black_box(&root), black_box(&proof))
+                        .expect("verify")
+                });
+            },
+        );
+    }
+    records.finish();
 }
 
 criterion_group!(benches, verification);

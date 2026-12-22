@@ -3,7 +3,9 @@
 use std::sync::OnceLock;
 
 use libfuzzer_sys::fuzz_target;
-use ph_crypto::accumulator::{AccumulatorCommittee, NonMembershipProof};
+use ph_crypto::accumulator::{
+    verify_checkpoint, AccumulatorCheckpoint, AccumulatorCommittee, NonMembershipProof,
+};
 use ph_crypto::bls::BlsKeyPair;
 use ph_crypto::threshold::CommitteeConfig;
 
@@ -25,10 +27,13 @@ fn committee() -> &'static AccumulatorCommittee {
     })
 }
 
-/// PH-S1-C04 / PH-S1-S05: разбор non-membership proof и его верификация.
+/// PH-S1-C04 / PH-S1-S05: разбор non-membership proof и чекпоинта с верификацией.
 /// Инвариант: произвольные байты -> типизированная ошибка или успех, никогда паника.
 fuzz_target!(|data: &[u8]| {
     if let Ok(proof) = NonMembershipProof::from_bytes(data) {
         let _ = committee().verify_non_membership(proof.root(), &proof);
+    }
+    if let Ok(checkpoint) = AccumulatorCheckpoint::from_bytes(data) {
+        let _ = verify_checkpoint(committee(), &checkpoint);
     }
 });

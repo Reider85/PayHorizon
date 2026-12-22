@@ -62,6 +62,26 @@ pub enum AccumulatorError {
     RootMismatch,
     /// Attestation не прошла проверку BLS-агрегата.
     InvalidAttestation,
+    /// Неверная длина сериализованного чекпоинта.
+    InvalidCheckpointLength {
+        got: usize,
+    },
+    /// Индекс slice'а повторяется в чекпоинте.
+    DuplicateSliceIndex {
+        index: u32,
+    },
+    /// Индексы slice'ов в чекпоинте не отсортированы по возрастанию.
+    UnsortedSliceIndex {
+        index: u32,
+    },
+    /// Число slice-корней в чекпоинте превышает предел.
+    TooManySlices {
+        got: usize,
+    },
+    /// Merkle-корень в чекпоинте не совпадает с пересчитанным по slice-корням.
+    MerkleRootMismatch,
+    /// BLS-аттестация чекпоинта не прошла проверку.
+    InvalidCheckpointAttestation,
     Bls(BlsError),
 }
 
@@ -88,6 +108,12 @@ impl core::fmt::Display for AccumulatorError {
             Self::InvalidCommittee(error) => write!(f, "invalid committee: {error}"),
             Self::RootMismatch => f.write_str("proof root does not match accumulator root"),
             Self::InvalidAttestation => f.write_str("non-membership attestation rejected"),
+            Self::InvalidCheckpointLength { got } => write!(f, "invalid checkpoint length: {got}"),
+            Self::DuplicateSliceIndex { index } => write!(f, "duplicate slice index {index}"),
+            Self::UnsortedSliceIndex { index } => write!(f, "unsorted slice index {index}"),
+            Self::TooManySlices { got } => write!(f, "too many slices: {got}"),
+            Self::MerkleRootMismatch => f.write_str("checkpoint merkle root mismatch"),
+            Self::InvalidCheckpointAttestation => f.write_str("checkpoint attestation rejected"),
             Self::Bls(error) => write!(f, "blst: {error}"),
         }
     }

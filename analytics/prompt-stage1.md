@@ -1,10 +1,11 @@
 # PayHorizon — Промпты Stage 1
 
 > **Файл:** готовые промпты для AI-агентов (Claude Code, Codex, Cursor и др.) на Stage 1 «ph_crypto» (ROADMAP §3, 4–6 нед) + UI-трек «Профессиональный UI клиент» (Stage 4B, запускается параллельно).
-> **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (L1 — §3, SLO — §7, G8 — §8, UI — §14, инварианты AI-1..AI-8 — §15, угрозы — §16), [ROADMAP.md](ROADMAP.md) §3 Stage 1 и Stage 4B, [BACKLOG.md](BACKLOG.md) Stage 1 + Stage 4B + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0002/0007/0008/0009 + ADR-PH-0010 и amendments (threshold-bls, vrf, ed25519), спеки Stage 0 (`docs/SPEC/wire-format-v1.md`, `docs/SPEC/design-system-v0.md`, `docs/SPEC/ui-screens-v0.md`, `docs/SPEC/ui-qa-baseline.md`).
-> **Версия:** 1.2. Статус: Stage 1 — In Progress (Stage 0 закрыт; C01/C03 — Done, C02/C04/S05 — In Progress, D06 — Planned).
+> **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (L1 — §3, SLO — §7, G8 — §8, UI — §14, инварианты AI-1..AI-8 — §15, угрозы — §16), [ROADMAP.md](ROADMAP.md) §3 Stage 1 и Stage 4B, [BACKLOG.md](BACKLOG.md) Stage 1 + Stage 4B + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0002/0007/0008/0009 + ADR-PH-0010 и amendments (threshold-bls, vrf, ed25519, accumulator v2.2), спеки Stage 0 (`docs/SPEC/wire-format-v1.md`, `docs/SPEC/design-system-v0.md`, `docs/SPEC/ui-screens-v0.md`, `docs/SPEC/ui-qa-baseline.md`).
+> **Версия:** 1.3. Статус: Stage 1 — In Progress (Stage 0 закрыт; C01/C03/C04 — Done, C02/S05 — In Progress, D06 — Planned).
 > **Изменения 1.1** (выравнивание с фактом; промпты v1.0 сохранены): статусы C01/C02/C03 синхронизированы с BACKLOG; решения Stage 1 зафиксированы ADR-PH-0010 и amendments; предусловие PH-S0-S05 закрыто; несуществующие `scripts/design/*.py` заменены ссылками на фактические Rust-гейты `ph_design`/`ph_i18n`.
 > **Изменения 1.2** (закрытие PH-S1-C01 по факту): `recompute_aggregate` принимает ровно `t`, изоляция энтропии — только соглашение модулей, G8-расхождение — структура + SHA-256, латентность — константа SLO + criterion-бенч (не тестовый гейт), property-тесты на n=4/t=3; DoD C01 переформулирован, повтор замера на эталонном CI-раннере — follow-up PH-S1-S05.
+> **Изменения 1.3** (закрытие PH-S1-C04 по факту): п.1 промпта («аккумулятор на билинейных парах») заменён фактической схемой ADR-PH-0010-amendment-accumulator v2.2 — аутентифицированный набор с пороговыми BLS-аттестациями; добавлены `slice_root`, Merkle-чекпоинт slice-корней + BLS-аттестация (`PHAC‖CHECKPOINT`), детерминированная сериализация чекпоинта; O(1) подтверждён criterion-бенчем по размеру набора и структурным инвариантом (O(1) от записей, O(t) от подписавших); все ветви `AccumulatorError` покрыты тестами.
 > **Ключевая особенность:** UI-трек продолжается и в Stage 1 (§3) — после закрытия дизайн-контурa Stage 0 (tokens v0, карта экранов, i18n-контур, QA-базлайн) можно параллельно с крипто-ядром строить каркас профессионального UI-клиента и экраны против data-adapter'а. UI — только надстройка (принцип 6 ROADMAP §1): консенсус, wire-формат v1 и классы комитетов не затрагиваются. До готовности MCP/indexer (Stage 4) экраны работают против dev-mock адаптера, который исключён из production-сборки (honesty AI-8).
 
 ---
@@ -159,33 +160,40 @@ PH-S1-C03 в BACKLOG.md.
 
 > **Примечание (1.1):** реализовано (коммиты [7e35a10](https://github.com/Reider85/PayHorizon/commit/7e35a10), [b0f4c16](https://github.com/Reider85/PayHorizon/commit/b0f4c16)); библиотека — `ed25519-dalek 2.0.0` ([ADR-PH-0010-amendment-ed25519](../docs/ADR/ADR-PH-0010-amendment-ed25519.md)).
 
-### PH-S1-C04 — ECC-аккумулятор: batch non-membership proof (статус: Planned)
+### PH-S1-C04 — ECC-аккумулятор: batch non-membership proof (статус: Done)
 
 ```text
-Реализуй ECC-аккумулятор потраченных nonce (countereign) в crates/ph_crypto (ADR-PH-0001/
-0002, ARCHITECT §1, §3 L1, §8 G4). Требования:
+Реализуй аккумулятор потраченных nonce (countereign) в crates/ph_crypto (ADR-PH-0001/
+0002, ADR-PH-0010-amendment-accumulator v2.2, ARCHITECT §1, §3 L1/L5, §8 G4). Требования:
 
-1. Аккумулятор на билинейных парах: накопление множества nonce (add, batch-add),
-  membership/non-membership witness, proof O(1) для проверяющего (вместо списка O(n)).
+1. Аутентифицированный набор с пороговыми BLS-аттестациями (без билинейной ECC-алгебры,
+   зафиксировано amendment v2.2): накопление канонически отсортированного множества nonce
+   (add, batch-add), корень и non-membership proof O(1) для проверяющего (вместо списка O(n)).
+   Сложность: O(1) от числа записей набора, O(t) от числа подписавших комитета.
 2. Ключевая операция witness-валидации: batch non-membership proof — транзакция тратит
    nonce только если доказано отсутствие в аккумуляторе. API: prove_non_membership(set_delta,
-   nonce) / verify_non_membership(acc_root, proof) — обе чистые, детерминированные.
+   nonce, ...) / verify_non_membership(acc_root, proof) — обе чистые, детерминированные.
 3. Задел G4 (рост состояния): структура поддерживает батч-аккумуляторы и ротацию
-   witness-набора (slice'ы с собственным корнем); snapshot несёт чекпоинт корня
-   (сериализация корня — детерминированная, совместима с будущим snapshot sync Stage 3).
+   witness-набора (slice'ы с собственным корнем `slice_root`); snapshot несёт чекпоинт корня
+   (`AccumulatorCheckpoint`: Merkle-корень slice-корней + пороговая BLS-аттестация над
+   `PHAC‖CHECKPOINT‖epoch_be‖merkle_root`), сериализация чекпоинта детерминированная,
+   length-prefixed, совместима с будущим snapshot sync Stage 3.
 4. Контроль стоимости: бенчмарк verify_non_membership — вклад в общий бюджет проверки
-   валидации <= 5 мс CPU на мобильном классе (SLO §7); зафиксируй фактическую цифру в
-   docs/SPEC/bench-stage1.md.
+   валидации <= 5 мс CPU на мобильном классе (SLO §7); фактическая цифра и замер O(1) по
+   размеру набора зафиксированы в docs/SPEC/bench-stage1.md.
 
 Property-тесты (это ядро анти-double-spend, приёмка Stage 3): повторная трата nonce,
 уже присутствующего в аккумуляторе -> non-membership proof не генерируется / не
 верифицируется, 100% reject; независимые аккумуляторы не «просачиваются» друг в друга;
-порядок добавления не влияет на корень (коммутативность) либо порядок зафиксирован
-детерминированно — выбери одно и задокументируй.
+порядок добавления не влияет на корень (коммутативность, зафиксировано); roundtrip
+slice-корней и чекпоинта, произвольные байты -> типизированная ошибка без паники;
+все ветви AccumulatorError покрыты тестами.
 
-Артефакт: crates/ph_crypto/src/accumulator/, benches/, тесты. Обнови строку PH-S1-C04
-в BACKLOG.md.
+Артефакт: crates/ph_crypto/src/accumulator/ (state, proof, checkpoint, error), benches/,
+тесты. Обнови строку PH-S1-C04 в BACKLOG.md.
 ```
+
+> **Примечание (1.3):** решение зафиксировано [ADR-PH-0010-amendment-accumulator v2.2](../docs/ADR/ADR-PH-0010-amendment-accumulator.md): буквальное требование п.1 «аккумулятор на билинейных парах» **не реализовано** — билинейный non-membership proof в prime-order группе несостоятелен, поэтому используется аутентифицированный набор с пороговыми BLS-аттестациями (доверие к комитету, testnet-only до аудита Stage 6). Статус в BACKLOG — Done по артефактам и зелёному CI; расхождение локального бенча с целью ≤ 5 мс зафиксировано как measurement, повтор на эталонном CI-раннере — follow-up PH-S1-S05 (`docs/SPEC/bench-stage1.md v0.6`).
 
 ### PH-S1-S05 — Property-тесты (proptest) + fuzz десериализации (статус: Planned)
 

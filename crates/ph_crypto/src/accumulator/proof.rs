@@ -11,8 +11,9 @@ use crate::threshold::CommitteeConfig;
 
 use super::error::AccumulatorError;
 use super::state::{
-    aggregate_shares, compute_root, non_membership_message, validate_signers, AccumulatorState,
-    NonceRecord, ACCUMULATOR_ROOT_BYTES, MAX_COMMITTEE_SIZE, NONCE_RECORD_BYTES,
+    aggregate_shares, compute_root, non_membership_message, slice_message, validate_signer_indices,
+    validate_signers, AccumulatorState, NonceRecord, ACCUMULATOR_ROOT_BYTES, MAX_COMMITTEE_SIZE,
+    NONCE_RECORD_BYTES,
 };
 
 /// Верхняя граница сериализованного proof (комитет n=64).
@@ -110,6 +111,25 @@ pub fn root_share(
     Ok(key.sign(&super::state::root_message(&state.canonical_bytes()))?)
 }
 
+/// Доля корня slice'а: вызывающий подписывает
+/// `slice_message(index, &state.canonical_bytes())` (индекс входит ровно один раз).
+pub fn slice_share(
+    key: &BlsKeyPair,
+    index: u32,
+    state: &AccumulatorState,
+) -> Result<[u8; 96], AccumulatorError> {
+    Ok(key.sign(&slice_message(index, &state.canonical_bytes()))?)
+}
+
+/// Корень slice'а: агрегат долей над `slice_message(index, canonical_set)`.
+pub fn slice_root(
+    config: &CommitteeConfig,
+    signers: &[u16],
+    shares: &[[u8; BLS_AGGREGATE_BYTES]],
+) -> Result<[u8; ACCUMULATOR_ROOT_BYTES], AccumulatorError> {
+    aggregate_shares(config, signers, shares)
+}
+
 /// Доля аттестации отсутствия: подпись над `non_membership_message(root, record)`.
 pub fn attestation_share(
     key: &BlsKeyPair,
@@ -142,11 +162,28 @@ pub fn prove_non_membership(
     })
 }
 
+/// Проверка индексов подписавших и разбор их публичных ключей из комитета.
+pub(crate) fn signer_public_keys(
+    public_keys: &[[u8; BLS_PUBLIC_KEY_BYTES]],
+    signers: &[u16],
+) -> Result<Vec<[u8; BLS_PUBLIC_KEY_BYTES]>, AccumulatorError> {
+    validate_signer_indices(signers, public_keys.len())?;
+    let mut keys = Vec::with_capacity(signers.len());
+    for (position, &index) in signers.iter().enumerate() {
+        let bytes = &public_keys[usize::from(index)];
+        if PublicKey::from_bytes(bytes).is_err() {
+            return Err(AccumulatorError::InvalidPublicKey { index: position });
+        }
+        keys.push(*bytes);
+    }
+    Ok(keys)
+}
+
 /// Комитет, относительно которого проверяются аккумуляторные proof'ы.
-#[derive(Clone, Debug)]
+#[derive(Clone, Debug, PartialEq, Eq)]
 pub struct AccumulatorCommittee {
-    config: CommitteeConfig,
-    public_keys: Vec<[u8; BLS_PUBLIC_KEY_BYTES]>,
+    pub(crate) config: CommitteeConfig,
+    pub(crate) public_keys: Vec<[u8; BLS_PUBLIC_KEY_BYTES]>,
 }
 
 impl AccumulatorCommittee {
@@ -154,6 +191,8 @@ impl AccumulatorCommittee {
         config: CommitteeConfig,
         public_keys: Vec<[u8; BLS_PUBLIC_KEY_BYTES]>,
     ) -> Result<Self, AccumulatorError> {
+        let config = CommitteeConfig::checked(config.n, config.t)
+            .map_err(AccumulatorError::InvalidCommittee)?;
         if public_keys.len() != config.n {
             return Err(AccumulatorError::CommitteeSize {
                 expected: config.n,
@@ -181,14 +220,7 @@ impl AccumulatorCommittee {
             return Err(AccumulatorError::RootMismatch);
         }
         validate_signers(&self.config, &proof.signers)?;
-        let mut keys = Vec::with_capacity(proof.signers.len());
-        for (position, &index) in proof.signers.iter().enumerate() {
-            let bytes = &self.public_keys[usize::from(index)];
-            if PublicKey::from_bytes(bytes).is_err() {
-                return Err(AccumulatorError::InvalidPublicKey { index: position });
-            }
-            keys.push(*bytes);
-        }
+        let keys = signer_public_keys(&self.public_keys, &proof.signers)?;
         let message = non_membership_message(acc_root, &proof.record);
         let signature = AggregateSignature::from_bytes(&proof.aggregate)?;
         if signature.verify(&message, &keys).unwrap_or(false) {
@@ -199,7 +231,7 @@ impl AccumulatorCommittee {
     }
 }
 
-/// Свобобная обёртка над методом комитета (сигнатура `verify_non_membership(root, proof)`).
+/// Свободная обёртка над методом комитета (сигнатура `verify_non_membership(root, proof)`).
 pub fn verify_non_membership(
     committee: &AccumulatorCommittee,
     acc_root: &[u8; ACCUMULATOR_ROOT_BYTES],
