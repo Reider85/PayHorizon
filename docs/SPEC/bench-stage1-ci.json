@@ -3,10 +3,16 @@
   "rustc": "1.97.1",
   "criterion_args": "--warm-up-time 0.5 --measurement-time 1 --sample-size 10",
   "median_ns": {
-    "criterion/ph_crypto c02 generation": 153982.906,
-    "criterion/ph_crypto c02 verification": 173156.794,
-    "criterion/ph_crypto c04 o(1) in record count": 1333028.175,
-    "criterion/ph_crypto c04 verification": 2391703.611,
-    "criterion/ph_crypto s0-s05": 1050406.79
+    "ph_crypto c02 generation/ecvrf_proof_generation_edwards25519_sha512_tai": 106531.45,
+    "ph_crypto c02 verification/ecvrf_verification_80_bytes": 122473.356,
+    "ph_crypto c04 o(1) in record count/verify_non_membership_records_16": 870122.292,
+    "ph_crypto c04 o(1) in record count/verify_non_membership_records_256": 850969.907,
+    "ph_crypto c04 o(1) in record count/verify_non_membership_records_4096": 905382.257,
+    "ph_crypto c04 verification/verify_non_membership_n16": 887251.587,
+    "ph_crypto c04 verification/verify_non_membership_n64": 1560259.722,
+    "ph_crypto s0-s05/bls_aggregate_verify_n64_t43": 1068863.725,
+    "ph_crypto s0-s05/drand_round_verify_local": 676803.009,
+    "ph_crypto s0-s05/ecvrf_proof_verify_80_bytes": 127448.73,
+    "ph_crypto s0-s05/threshold_aggregate_verify_n64_t43": 682983.214
   }
 }
