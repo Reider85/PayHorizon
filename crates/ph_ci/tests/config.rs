@@ -1,8 +1,8 @@
 use std::path::Path;
 
 use ph_ci::{
-    invalid_timeouts, missing_platforms, missing_required_lines, validate_spec, validate_toolchain,
-    validate_workflow, CiConfig,
+    invalid_timeouts, missing_platforms, missing_required_lines, validate_bench_stage1,
+    validate_spec, validate_toolchain, validate_workflow, CiConfig,
 };
 
 fn root() -> &'static Path {
@@ -212,6 +212,26 @@ fn spec_must_link_cross_tracks() {
     let spec = real_config().spec().replace("PH-T-OPS03", "PH-T-UNKNOWN");
     let errors = validate_spec(&spec);
     assert!(errors.iter().any(|error| error.contains("PH-T-OPS03")));
+}
+
+#[test]
+fn bench_stage1_reference_runner_is_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(validate_bench_stage1(workflow).is_empty());
+
+    let missing = workflow.replace("--bench ecvrf", "# bench disabled");
+    assert!(validate_bench_stage1(&missing)
+        .iter()
+        .any(|error| error.contains("нет бенча ecvrf")));
+
+    let advisory = workflow.replace(
+        "name: bench Stage 1 (reference runner, PH-S1-S05)",
+        "name: bench Stage 1 (reference runner, PH-S1-S05)\n    continue-on-error: true",
+    );
+    assert!(validate_bench_stage1(&advisory)
+        .iter()
+        .any(|error| error.contains("advisory")));
 }
 
 #[test]

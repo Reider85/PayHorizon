@@ -90,6 +90,32 @@ jobs:
         shell: bash
         run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
 
+  bench-stage1:
+    name: bench Stage 1 (reference runner, PH-S1-S05)
+    runs-on: windows-latest
+    timeout-minutes: 14
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1, MSVC)
+        uses: dtolnay/rust-toolchain@1.97.1
+      - uses: Swatinem/rust-cache@v2
+      - name: Criterion benchmarks (C01-C04)
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir -p bench-stage1-results
+          cargo bench -p ph_crypto --bench libs_selection -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10 | tee bench-stage1-results/libs_selection.txt
+          cargo bench -p ph_crypto --bench ecvrf -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10 | tee bench-stage1-results/ecvrf.txt
+          cargo bench -p ph_crypto --bench accumulator -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10 | tee bench-stage1-results/accumulator.txt
+      - name: Upload measurement artifact
+        uses: actions/upload-artifact@v4
+        with:
+          name: bench-stage1-results
+          path: |
+            bench-stage1-results/*.txt
+            target/criterion/**/new/estimates.json
+          if-no-files-found: error
+
   fuzz-check:
     name: fuzz targets (blocking, PH-S1-S05)
     runs-on: ubuntu-latest

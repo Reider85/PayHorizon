@@ -19,6 +19,10 @@ pub const FUZZ_TARGETS: [&str; 5] = [
     "g8_aggregate_recompute",
 ];
 
+pub const BENCH_JOB_MARKER: &str = "bench-stage1:";
+pub const BENCH_CRITERION_ARGS: &str = "--warm-up-time 0.5 --measurement-time 1 --sample-size 10";
+pub const BENCH_TARGETS: [&str; 3] = ["libs_selection", "ecvrf", "accumulator"];
+
 pub const TOOLCHAIN_CHANNEL: &str = "1.97.1";
 pub const TOOLCHAIN_ACTION: &str = "dtolnay/rust-toolchain@";
 pub const MAX_TIMEOUT_MINUTES: u32 = 14;
@@ -93,6 +97,7 @@ impl CiConfig {
         errors.extend(validate_workflow(&self.workflow));
         errors.extend(validate_toolchain(&self.toolchain));
         errors.extend(validate_spec(&self.spec));
+        errors.extend(validate_bench_stage1(&self.workflow));
         errors.extend(validate_fuzz(&self.root, &self.workflow));
 
         if errors.is_empty() {
@@ -298,6 +303,62 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         if !spec.contains(required) {
             errors.push(format!("docs/SPEC/ci.md: нет {required}"));
         }
+    }
+
+    errors
+}
+
+fn job_slice<'a>(workflow: &'a str, marker: &str) -> Option<&'a str> {
+    let start = workflow.find(marker)?;
+    let rest = &workflow[start + marker.len()..];
+    let end = rest
+        .lines()
+        .position(|line| {
+            let indent = line.len() - line.trim_start().len();
+            let trimmed = line.trim();
+            indent == 2 && trimmed.ends_with(':') && !trimmed.starts_with('-')
+        })
+        .map(|offset| {
+            let mut index = 0;
+            for (current, line) in rest.lines().enumerate() {
+                if current == offset {
+                    return index;
+                }
+                index += line.len() + 1;
+            }
+            index
+        })
+        .unwrap_or(rest.len());
+    Some(&workflow[start..start + marker.len() + end])
+}
+
+pub fn validate_bench_stage1(workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    let Some(job) = job_slice(workflow, BENCH_JOB_MARKER) else {
+        errors.push("нет джобы bench-stage1 (эталонный раннер PH-S1-S05)".to_owned());
+        return errors;
+    };
+
+    for required in [
+        "runs-on: windows-latest",
+        "dtolnay/rust-toolchain@1.97.1",
+        "Swatinem/rust-cache@v2",
+        BENCH_CRITERION_ARGS,
+        "actions/upload-artifact@v4",
+        "bench-stage1-results",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!("bench-stage1: нет обязательной строки: {required}"));
+        }
+    }
+    for target in BENCH_TARGETS {
+        let needle = format!("--bench {target}");
+        if !job.contains(&needle) {
+            errors.push(format!("bench-stage1: нет бенча {target}"));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("bench-stage1 не должен быть advisory".to_owned());
     }
 
     errors
