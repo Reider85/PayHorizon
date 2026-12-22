@@ -2,9 +2,10 @@
 
 > **Файл:** готовые промпты для AI-агентов (Claude Code, Codex, Cursor и др.) на Stage 1 «ph_crypto» (ROADMAP §3, 4–6 нед) + UI-трек «Профессиональный UI клиент» (Stage 4B, запускается параллельно).
 > **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (L1 — §3, SLO — §7, G8 — §8, UI — §14, инварианты AI-1..AI-8 — §15, угрозы — §16), [ROADMAP.md](ROADMAP.md) §3 Stage 1 и Stage 4B, [BACKLOG.md](BACKLOG.md) Stage 1 + Stage 4B + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0002/0007/0008/0009 + ADR-PH-0010 и amendments (threshold-bls, vrf, ed25519, accumulator v2.2), спеки Stage 0 (`docs/SPEC/wire-format-v1.md`, `docs/SPEC/design-system-v0.md`, `docs/SPEC/ui-screens-v0.md`, `docs/SPEC/ui-qa-baseline.md`).
-> **Версия:** 1.3. Статус: Stage 1 — In Progress (Stage 0 закрыт; C01/C03/C04 — Done, C02/S05 — In Progress, D06 — Planned).
+> **Версия:** 1.4. Статус: Stage 1 — P0/P1 закрыты (Stage 0 закрыт; C01/C02/C03/C04/S05 — Done, SLO ARCHITECT §1/§7 подтверждён на эталонном CI-раннере; D06 — Planned, P3 не блокирует).
 > **Изменения 1.1** (выравнивание с фактом; промпты v1.0 сохранены): статусы C01/C02/C03 синхронизированы с BACKLOG; решения Stage 1 зафиксированы ADR-PH-0010 и amendments; предусловие PH-S0-S05 закрыто; несуществующие `scripts/design/*.py` заменены ссылками на фактические Rust-гейты `ph_design`/`ph_i18n`.
 > **Изменения 1.2** (закрытие PH-S1-C01 по факту): `recompute_aggregate` принимает ровно `t`, изоляция энтропии — только соглашение модулей, G8-расхождение — структура + SHA-256, латентность — константа SLO + criterion-бенч (не тестовый гейт), property-тесты на n=4/t=3; DoD C01 переформулирован, повтор замера на эталонном CI-раннере — follow-up PH-S1-S05.
+> **Изменения 1.4** (закрытие PH-S1-S05 по факту): в `.github/workflows/ci.yml` добавлена джоба `bench-stage1` на эталонном `windows-latest` (MSVC, Rust 1.97.1), публикующая медианы C01–C04 в `docs/SPEC/bench-stage1-ci.json`; повтор замеров закрыл все цели SLO ARCHITECT §1/§7 (C01 0.6830 мс, C02 0.1225 мс, C04 n=16 0.8873 мс / n=64 1.5603 мс; O(1) по записям 0.8701→0.8510→0.9054 мс). PH-S1-S05 и PH-S1-C02 переведены в `Done`, чекбокс бенчмарков в DoD Stage 1 закрыт (`bench-stage1.md` v0.7).
 > **Изменения 1.3** (закрытие PH-S1-C04 по факту): п.1 промпта («аккумулятор на билинейных парах») заменён фактической схемой ADR-PH-0010-amendment-accumulator v2.2 — аутентифицированный набор с пороговыми BLS-аттестациями; добавлены `slice_root`, Merkle-чекпоинт slice-корней + BLS-аттестация (`PHAC‖CHECKPOINT`), детерминированная сериализация чекпоинта; O(1) подтверждён criterion-бенчем по размеру набора и структурным инвариантом (O(1) от записей, O(t) от подписавших); все ветви `AccumulatorError` покрыты тестами.
 > **Ключевая особенность:** UI-трек продолжается и в Stage 1 (§3) — после закрытия дизайн-контурa Stage 0 (tokens v0, карта экранов, i18n-контур, QA-базлайн) можно параллельно с крипто-ядром строить каркас профессионального UI-клиента и экраны против data-adapter'а. UI — только надстройка (принцип 6 ROADMAP §1): консенсус, wire-формат v1 и классы комитетов не затрагиваются. До готовности MCP/indexer (Stage 4) экраны работают против dev-mock адаптера, который исключён из production-сборки (honesty AI-8).
 
@@ -98,9 +99,9 @@ Property-тесты (proptest) обязательны (на малом коми�
 SLO + criterion), строка PH-S1-C01 в BACKLOG.md обновлена: Done при зелёном CI.
 ```
 
-> **Примечание (1.2):** решение зафиксировано [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md) v2.2: Gennaro-style DKG + safe-сериализация `bls12_381` для пороговой BLS (вместо «библиотека blst» из промпта). Статус в BACKLOG — Done по артефактам и зелёному CI; расхождение локального бенча 2.84 мс с целью 1–2 мс (GNU-раннер) зафиксировано как measurement, повтор на эталонном CI-раннере — follow-up PH-S1-S05 (`docs/SPEC/bench-stage1.md`). G8-расхождение (`AggregateDiscrepancy`) — типизированная структура с `shares_digest` SHA-256, не криптоподпись.
+> **Примечание (1.2):** решение зафиксировано [ADR-PH-0010-amendment](../docs/ADR/ADR-PH-0010-amendment-threshold-bls.md) v2.2: Gennaro-style DKG + safe-сериализация `bls12_381` для пороговой BLS (вместо «библиотека blst» из промпта). Статус в BACKLOG — Done по артефактам и зелёному CI; расхождение локального бенча 2.84 мс с целью 1–2 мс (GNU-раннер) зафиксировано как measurement; повтор на эталонном CI-раннере выполнен в PH-S1-S05 — 0.6830 мс (`docs/SPEC/bench-stage1.md` v0.7). G8-расхождение (`AggregateDiscrepancy`) — типизированная структура с `shares_digest` SHA-256, не криптоподпись.
 
-### PH-S1-C02 — ECVRF-доказательства; бенчмарк проверки < 1 мс (статус: In Progress)
+### PH-S1-C02 — ECVRF-доказательства; бенчмарк проверки < 1 мс (статус: Done)
 
 ```text
 Реализуй ECVRF по draft-irtf-cfrg-vrf в crates/ph_crypto. Требования (ADR-PH-0002,
@@ -130,7 +131,7 @@ proof/чужой pk/чужой round -> reject; malformed proof (fuzz-вход) 
 property-тесты зелёные, строка PH-S1-C02 в BACKLOG.md обновлена.
 ```
 
-> **Примечание (1.1):** отклонение по п.2 оформлено [ADR-PH-0010-amendment-vrf](../docs/ADR/ADR-PH-0010-amendment-vrf.md): ciphersuite `ECVRF-EDWARDS25519-SHA512-TAI` (curve25519, RFC 9381) вместо кривой BLS12-381 из ADR-PH-0002 §1; домен-тег `PHV1`. Статус в BACKLOG — In Progress: бенч 1.20–1.67 мс вне SLO, нужен повтор на эталонном CI-раннере.
+> **Примечание (1.1, обновлено 1.4):** отклонение по п.2 оформлено [ADR-PH-0010-amendment-vrf](../docs/ADR/ADR-PH-0010-amendment-vrf.md): ciphersuite `ECVRF-EDWARDS25519-SHA512-TAI` (curve25519, RFC 9381) вместо кривой BLS12-381 из ADR-PH-0002 §1; домен-тег `PHV1`. Локальный GNU-бенч 1.20–1.67 мс раскрыт как системный сдвиг раннера; повтор на эталонном CI-раннере в PH-S1-S05 — 0.1225 мс (< 1 мс), статус в BACKLOG — Done.
 
 ### PH-S1-C03 — Гибридные подписи ed25519 + слот `algId` (Dilithium) (статус: Done — коммиты 7e35a10, b0f4c16)
 
@@ -193,9 +194,9 @@ slice-корней и чекпоинта, произвольные байты ->
 тесты. Обнови строку PH-S1-C04 в BACKLOG.md.
 ```
 
-> **Примечание (1.3):** решение зафиксировано [ADR-PH-0010-amendment-accumulator v2.2](../docs/ADR/ADR-PH-0010-amendment-accumulator.md): буквальное требование п.1 «аккумулятор на билинейных парах» **не реализовано** — билинейный non-membership proof в prime-order группе несостоятелен, поэтому используется аутентифицированный набор с пороговыми BLS-аттестациями (доверие к комитету, testnet-only до аудита Stage 6). Статус в BACKLOG — Done по артефактам и зелёному CI; расхождение локального бенча с целью ≤ 5 мс зафиксировано как measurement, повтор на эталонном CI-раннере — follow-up PH-S1-S05 (`docs/SPEC/bench-stage1.md v0.6`).
+> **Примечание (1.3):** решение зафиксировано [ADR-PH-0010-amendment-accumulator v2.2](../docs/ADR/ADR-PH-0010-amendment-accumulator.md): буквальное требование п.1 «аккумулятор на билинейных парах» **не реализовано** — билинейный non-membership proof в prime-order группе несостоятелен, поэтому используется аутентифицированный набор с пороговыми BLS-аттестациями (доверие к комитету, testnet-only до аудита Stage 6). Статус в BACKLOG — Done по артефактам и зелёному CI; расхождение локального бенча с целью ≤ 5 мс зафиксировано как measurement; повтор на эталонном CI-раннере выполнен в PH-S1-S05 — n=16 0.8873 мс / n=64 1.5603 мс (`docs/SPEC/bench-stage1.md` v0.7).
 
-### PH-S1-S05 — Property-тесты (proptest) + fuzz десериализации (статус: Planned)
+### PH-S1-S05 — Property-тесты (proptest) + fuzz десериализации (статус: Done)
 
 ```text
 Сведи тестовый контур Stage 1 в систематический набор (наследие PH-S0-O08: каркасы
@@ -219,6 +220,8 @@ proptest и fuzz уже в репозитории). Требования:
 DoD (совпадает с приёмкой Stage 1 в ROADMAP §3): 100% property-тестов зелёные;
 бенчмарки уложены в SLO §7; G8 покрыт тестом. Обнови строку PH-S1-S05 в BACKLOG.md.
 ```
+
+> **Примечание (1.4):** закрыт по факту — 6 proptest-харнессов (36 свойств, 64 cases, сиды в `crates/ph_crypto/regressions/`), 5 блокирующих fuzz-таргетов с отслеживаемыми сидами, `tests/g8_aggregate_recompute.rs`; джоба `bench-stage1` на эталонном `windows-latest` (MSVC 1.97.1) публикует медианы C01–C04 в `docs/SPEC/bench-stage1-ci.json` — все цели SLO ARCHITECT §1/§7 уложены (`docs/SPEC/bench-stage1.md` v0.7).
 
 ### PH-S1-D06 — WASM-детерминизм: линт-правила DNA (статус: Planned)
 
@@ -566,10 +569,10 @@ UI-трек (полностью параллелен крипто-пути; ко
 
 Крипто-ядро (совпадает с приёмкой Stage 1 в ROADMAP §3 и BACKLOG DoD):
 - [x] 100% property-тестов зелёные (C01: threshold_properties; C03: sign_properties)
-- [ ] Бенчмарки уложены в SLO ARCHITECT §7: верификация агрегата ~1–2 мс, VRF < 1 мс,
-      вклад аккумулятора в проверку валидации <= 5 мс CPU (mobile class) — C01 2.84 мс,
-      C02 1.20–1.67 мс вне SLO (локальный GNU-раннер), нужен повтор на эталонном
-      CI-раннере (docs/SPEC/bench-stage1.md)
+- [x] Бенчмарки уложены в SLO ARCHITECT §7 на эталонном CI-раннере (`windows-latest`, MSVC 1.97.1,
+      джоба `bench-stage1`): верификация агрегата 0.6830 мс (~1–2 мс), VRF 0.1225 мс (< 1 мс),
+      аккумулятор n=16 0.8873 мс / n=64 1.5603 мс (<= 5 мс CPU), O(1) по записям
+      (docs/SPEC/bench-stage1.md v0.7, docs/SPEC/bench-stage1-ci.json)
 - [x] G8 (пересчёт агрегата из долей) покрыт интеграционным тестом (tests/g8_aggregate_recompute.rs)
 - [ ] WASM-линт детерминизма готов к Stage 2 (D06; P3 — не блокирует)
 - [ ] BACKLOG.md: строки PH-S1-C01..C04, PH-S1-S05, PH-S1-D06 обновлены commit-linked
