@@ -127,8 +127,8 @@ jobs:
           root = pathlib.Path("target/criterion")
           rows = {}
           for path in sorted(root.glob("*/*/new/estimates.json")):
-              group = path.parents[3].name
-              bench = path.parents[2].name
+              group = path.parents[2].name
+              bench = path.parents[1].name
               data = json.loads(path.read_text(encoding="utf-8"))
               rows[f"{group}/{bench}"] = round(data["median"]["point_estimate"], 3)
           out = {
