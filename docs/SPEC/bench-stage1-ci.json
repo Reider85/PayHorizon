@@ -3,16 +3,16 @@
   "rustc": "1.97.1",
   "criterion_args": "--warm-up-time 0.5 --measurement-time 1 --sample-size 10",
   "median_ns": {
-    "ph_crypto c02 generation/ecvrf_proof_generation_edwards25519_sha512_tai": 106531.45,
-    "ph_crypto c02 verification/ecvrf_verification_80_bytes": 122473.356,
-    "ph_crypto c04 o(1) in record count/verify_non_membership_records_16": 870122.292,
-    "ph_crypto c04 o(1) in record count/verify_non_membership_records_256": 850969.907,
-    "ph_crypto c04 o(1) in record count/verify_non_membership_records_4096": 905382.257,
-    "ph_crypto c04 verification/verify_non_membership_n16": 887251.587,
-    "ph_crypto c04 verification/verify_non_membership_n64": 1560259.722,
-    "ph_crypto s0-s05/bls_aggregate_verify_n64_t43": 1068863.725,
-    "ph_crypto s0-s05/drand_round_verify_local": 676803.009,
-    "ph_crypto s0-s05/ecvrf_proof_verify_80_bytes": 127448.73,
-    "ph_crypto s0-s05/threshold_aggregate_verify_n64_t43": 682983.214
+    "ph_crypto c02 generation/ecvrf_proof_generation_edwards25519_sha512_tai": 165122.171,
+    "ph_crypto c02 verification/ecvrf_verification_80_bytes": 185446.134,
+    "ph_crypto c04 o(1) in record count/verify_non_membership_records_16": 1487631.41,
+    "ph_crypto c04 o(1) in record count/verify_non_membership_records_256": 1493842.308,
+    "ph_crypto c04 o(1) in record count/verify_non_membership_records_4096": 1501146.154,
+    "ph_crypto c04 verification/verify_non_membership_n16": 1510550.0,
+    "ph_crypto c04 verification/verify_non_membership_n64": 2658696.429,
+    "ph_crypto s0-s05/bls_aggregate_verify_n64_t43": 1930480.0,
+    "ph_crypto s0-s05/drand_round_verify_local": 1161889.732,
+    "ph_crypto s0-s05/ecvrf_proof_verify_80_bytes": 183380.261,
+    "ph_crypto s0-s05/threshold_aggregate_verify_n64_t43": 1151305.729
   }
 }
