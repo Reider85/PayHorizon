@@ -118,7 +118,7 @@ jobs:
             target/criterion/**/new/estimates.json
           if-no-files-found: error
       - name: Publish median measurements
-        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main' && hashFiles('docs/SPEC/bench-stage1-ci.json') == ''
         shell: bash
         run: |
           set -euo pipefail
