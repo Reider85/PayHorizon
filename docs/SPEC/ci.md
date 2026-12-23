@@ -1,8 +1,8 @@
 # PayHorizon — CI-контур (PH-S0-O08)
 
-> **Версия:** 1.2. **Статус:** Stage 0 — реализован (PH-S0-O08); fuzz-контур переведён в
+> **Версия:** 1.3. **Статус:** Stage 0 — реализован (PH-S0-O08); fuzz-контур переведён в
 > блокирующий режим PH-S1-S05; добавлен эталонный раннер бенчмарков C01–C04 (PH-S1-S05);
-> сопровождение — PH-T-OPS03.
+> добавлен блокирующий гейт детерминизма WASM DNA (PH-S1-D06); сопровождение — PH-T-OPS03.
 > **Артефакты:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
 > [`rust-toolchain.toml`](../../rust-toolchain.toml), валидатор [`ph_ci`](../../crates/ph_ci/src/lib.rs).
 >
@@ -45,6 +45,7 @@ criterion 0.5.1; параметры `--warm-up-time 0.5 --measurement-time 1 --s
 | `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
 | `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
 | `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `cargo run -p ph_i18n`, `cargo run -p ph_i18n -- --check`, `cargo run -p ph_i18n --bin check_i18n_parity`, `cargo run -p ph_ui_stack`, `cargo run -p ph_ui_stack -- --check`, `cargo run -p ph_ui_qa`, `cargo run -p ph_ui_qa -- --check`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 (PH-S0-U01), карта экранов по модели (PH-S0-U02), i18n-паритет en/ru/zh (PH-S0-U03), матрица критериев стека (PH-S0-U04), QA/a11y/honesty-базлайн (PH-S0-U05) |
+| `dna-determinism-check` | `cargo test -p ph_dna`, `cargo run -p ph_dna --bin dna_lint -- --check docs/SPEC/vectors/dna-determinism-lint.json` | блокирующий гейт PH-S1-D06: golden-векторы статического линта (`wasmparser`) и политики `wasmi`, ADR-PH-0011, `docs/SPEC/dna-determinism-lint.md` |
 | `bench-stage1` | `cargo bench -p ph_crypto --bench libs_selection\|ecvrf\|accumulator -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10`, загрузка артефакта `bench-stage1-results` (`*.txt` + `target/criterion/**/new/estimates.json`), однократная публикация медиан в `docs/SPEC/bench-stage1-ci.json` (если файл отсутствует, `[skip ci]`) | measurement C01–C04 на эталонном `windows-latest` (MSVC 1.97.1) для сверки с SLO ARCHITECT §7; латентность не тестовый гейт, пороговых assert'ов нет |
 | `fuzz-check` | `cargo check --manifest-path fuzz/Cargo.toml`, `cargo fuzz build`, копирование `fuzz/seeds/<target>/` в `fuzz/corpus/<target>/`, `cargo fuzz run <target> -- -max_total_time=60` для пяти таргетов | блокирующий fuzz-прогон PH-S1-S05: десериализация wire v1 (tx + witness), algId, VRF-proof, accumulator-proof, G8-пересчёт; отслеживаемые сиды в `fuzz/seeds/<target>/` (`fuzz/corpus/` в `.gitignore`) |
 
@@ -72,7 +73,7 @@ criterion 0.5.1; параметры `--warm-up-time 0.5 --measurement-time 1 --s
 шаг `dtolnay/rust-toolchain` без входа `toolchain`, связи PH-T-OPS03 /
 PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в этой спеке,
 наличие fuzz-таргетов и отслеживаемого seed-набора в `fuzz/seeds/`, отсутствие advisory-статуса у `fuzz-check`
-(блокирующий `cargo fuzz run`), а также полноту джобы `bench-stage1` (`validate_bench_stage1`:
+(блокирующий `cargo fuzz run`), наличие крейта `ph_dna`, golden-векторов и полноту джобы `dna-determinism-check` (`validate_dna_lint`: pinned 1.97.1, кеш, `cargo test -p ph_dna`, `dna_lint --check`, без advisory), а также полноту джобы `bench-stage1` (`validate_bench_stage1`:
 эталонный `windows-latest`, pinned 1.97.1, кеш, три criterion-бенча с фиксированными параметрами и артефакт замеров).
 Тесты: `cargo test --workspace`, включая proptest-шаблон
 `crates/ph_ci/tests/property_template.rs`.
@@ -94,3 +95,6 @@ PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в это�
   блокирующих fuzz-таргетов (`fuzz/fuzz_targets/`, сиды в `fuzz/seeds/`), G8-тест
    `crates/ph_crypto/tests/g8_aggregate_recompute.rs`, SLO-сводка `docs/SPEC/bench-stage1.md`
    (медианы с эталонного CI-раннера `bench-stage1`, артефакт `bench-stage1-results`).
+- PH-S1-D06 — блокирующий гейт `dna-determinism-check` (`crates/ph_dna`, CLI `dna_lint`,
+   `docs/SPEC/vectors/dna-determinism-lint.json`); решение — [ADR-PH-0011](../ADR/ADR-PH-0011-wasm-dna-determinism.md),
+   спецификация — [dna-determinism-lint.md](dna-determinism-lint.md).

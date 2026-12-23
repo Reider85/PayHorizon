@@ -2,10 +2,11 @@
 
 > **Файл:** готовые промпты для AI-агентов (Claude Code, Codex, Cursor и др.) на Stage 1 «ph_crypto» (ROADMAP §3, 4–6 нед) + UI-трек «Профессиональный UI клиент» (Stage 4B, запускается параллельно).
 > **Основание:** [ARCHITECT.md](ARCHITECT.md) v2.1 (L1 — §3, SLO — §7, G8 — §8, UI — §14, инварианты AI-1..AI-8 — §15, угрозы — §16), [ROADMAP.md](ROADMAP.md) §3 Stage 1 и Stage 4B, [BACKLOG.md](BACKLOG.md) Stage 1 + Stage 4B + сквозные треки, [docs/ADR/](../docs/ADR/) ADR-PH-0002/0007/0008/0009 + ADR-PH-0010 и amendments (threshold-bls, vrf, ed25519, accumulator v2.2), спеки Stage 0 (`docs/SPEC/wire-format-v1.md`, `docs/SPEC/design-system-v0.md`, `docs/SPEC/ui-screens-v0.md`, `docs/SPEC/ui-qa-baseline.md`).
-> **Версия:** 1.4. Статус: Stage 1 — P0/P1 закрыты (Stage 0 закрыт; C01/C02/C03/C04/S05 — Done, SLO ARCHITECT §1/§7 подтверждён на эталонном CI-раннере; D06 — Planned, P3 не блокирует).
+> **Версия:** 1.5. Статус: Stage 1 — P0/P1 закрыты (Stage 0 закрыт; C01/C02/C03/C04/S05 — Done, SLO ARCHITECT §1/§7 подтверждён на эталонном CI-раннере; D06 — Done: ADR-PH-0011, `crates/ph_dna`, блокирующий CI-гейт).
 > **Изменения 1.1** (выравнивание с фактом; промпты v1.0 сохранены): статусы C01/C02/C03 синхронизированы с BACKLOG; решения Stage 1 зафиксированы ADR-PH-0010 и amendments; предусловие PH-S0-S05 закрыто; несуществующие `scripts/design/*.py` заменены ссылками на фактические Rust-гейты `ph_design`/`ph_i18n`.
 > **Изменения 1.2** (закрытие PH-S1-C01 по факту): `recompute_aggregate` принимает ровно `t`, изоляция энтропии — только соглашение модулей, G8-расхождение — структура + SHA-256, латентность — константа SLO + criterion-бенч (не тестовый гейт), property-тесты на n=4/t=3; DoD C01 переформулирован, повтор замера на эталонном CI-раннере — follow-up PH-S1-S05.
 > **Изменения 1.4** (закрытие PH-S1-S05 по факту): в `.github/workflows/ci.yml` добавлена джоба `bench-stage1` на эталонном `windows-latest` (MSVC, Rust 1.97.1), зафиксировавшая медианы C01–C04 в `docs/SPEC/bench-stage1-ci.json`; повтор замеров закрыл все цели SLO ARCHITECT §1/§7 (в зафиксированном прогоне C01 1.1513 мс, C02 0.1854 мс, C04 n=16 1.5106 мс / n=64 2.6587 мс; O(1) по записям 1.4876→1.4938→1.5011 мс; первый прогон дал 0.6830 / 0.1225 / 0.8873 / 1.5603 мс — раскрыт разброс хостингового раннера). PH-S1-S05 и PH-S1-C02 переведены в `Done`, чекбокс бенчмарков в DoD Stage 1 закрыт (`bench-stage1.md` v0.8).
+> **Изменения 1.5** (закрытие PH-S1-D06 по факту): ADR-PH-0011 до кода зафиксировал fail-closed критерий разделения экспортов, полный набор float-опкодов (шире `0x92..0xA6`), замкнутый allowlist `ph_host` и политику `wasmi` (`floats(false)`, `consume_fuel`, без wall-clock); реализован крейт `crates/ph_dna` (`wasmparser` + `wasmi`), goldens `docs/SPEC/vectors/dna-determinism-lint.json`, блокирующий джоб `dna-determinism-check` и валидатор `ph_ci`. `wasmparser 0.264.0` и `wasmi 2.0.6` установлены, `Cargo.lock` обновлён; `ph_dna` проверен локально на rustc 1.97.1 (`build`/`test`/`clippy -D warnings`, golden-CLI), полный workspace на MSVC — в CI; приоритет `P2` по BACKLOG (в ARCHITECT §7 / шапке промпта — `P3`).
 > **Изменения 1.3** (закрытие PH-S1-C04 по факту): п.1 промпта («аккумулятор на билинейных парах») заменён фактической схемой ADR-PH-0010-amendment-accumulator v2.2 — аутентифицированный набор с пороговыми BLS-аттестациями; добавлены `slice_root`, Merkle-чекпоинт slice-корней + BLS-аттестация (`PHAC‖CHECKPOINT`), детерминированная сериализация чекпоинта; O(1) подтверждён criterion-бенчем по размеру набора и структурным инвариантом (O(1) от записей, O(t) от подписавших); все ветви `AccumulatorError` покрыты тестами.
 > **Ключевая особенность:** UI-трек продолжается и в Stage 1 (§3) — после закрытия дизайн-контурa Stage 0 (tokens v0, карта экранов, i18n-контур, QA-базлайн) можно параллельно с крипто-ядром строить каркас профессионального UI-клиента и экраны против data-adapter'а. UI — только надстройка (принцип 6 ROADMAP §1): консенсус, wire-формат v1 и классы комитетов не затрагиваются. До готовности MCP/indexer (Stage 4) экраны работают против dev-mock адаптера, который исключён из production-сборки (honesty AI-8).
 
@@ -84,7 +85,7 @@ PH-S0-S05 / ADR-PH-0002) в crates/ph_crypto. Требования (ARCHITECT §
 6. Требования детерминизма: в валидационных путях никаких float, wall-clock, random;
    DKG/подпись (пути с энтропией) изолированы от верификации (чистые функции) на уровне
    модулей — это соглашение модулей, не crate/feature-граница; правило будет проверяться
-   линтом PH-S1-D06 (Planned).
+   линтом PH-S1-D06 (`crates/ph_dna`, ADR-PH-0011).
 
 Property-тесты (proptest) обязательны (на малом комитете n=4/t=3):
 - любые подмножества ровно t корректных долей дают байт-одинаковый агрегат;
@@ -223,7 +224,7 @@ DoD (совпадает с приёмкой Stage 1 в ROADMAP §3): 100% proper
 
 > **Примечание (1.4):** закрыт по факту — 6 proptest-харнессов (36 свойств, 64 cases, сиды в `crates/ph_crypto/regressions/`), 5 блокирующих fuzz-таргетов с отслеживаемыми сидами, `tests/g8_aggregate_recompute.rs`; джоба `bench-stage1` на эталонном `windows-latest` (MSVC 1.97.1) зафиксировала медианы C01–C04 в `docs/SPEC/bench-stage1-ci.json` — все цели SLO ARCHITECT §1/§7 уложены (`docs/SPEC/bench-stage1.md` v0.8).
 
-### PH-S1-D06 — WASM-детерминизм: линт-правила DNA (статус: Planned)
+### PH-S1-D06 — WASM-детерминизм: линт-правила DNA (статус: Done — ADR-PH-0011, crates/ph_dna)
 
 ```text
 Реализуй линт детерминизма WASM-модулей DNA (ARCHITECT §3 L2, приоритет P3 — не
@@ -574,8 +575,8 @@ UI-трек (полностью параллелен крипто-пути; ко
       аккумулятор n=16 1.5106 мс / n=64 2.6587 мс (<= 5 мс CPU), O(1) по записям
       1.4876→1.4938→1.5011 мс (docs/SPEC/bench-stage1.md v0.8, docs/SPEC/bench-stage1-ci.json)
 - [x] G8 (пересчёт агрегата из долей) покрыт интеграционным тестом (tests/g8_aggregate_recompute.rs)
-- [ ] WASM-линт детерминизма готов к Stage 2 (D06; P3 — не блокирует)
-- [ ] BACKLOG.md: строки PH-S1-C01..C04, PH-S1-S05, PH-S1-D06 обновлены commit-linked
+- [x] WASM-линт детерминизма готов к Stage 2 (D06: ADR-PH-0011, `crates/ph_dna`, `dna-determinism-check` блокирующий)
+- [x] BACKLOG.md: строки PH-S1-C01..C04, PH-S1-S05, PH-S1-D06 обновлены commit-linked
 
 UI-трек (выполняется параллельно; каждый пункт — при закрытии соответствующего промпта):
 - [ ] Стек рендеринга выбран по триггеру и зафиксирован ADR-PH-0008 amendment (U11)

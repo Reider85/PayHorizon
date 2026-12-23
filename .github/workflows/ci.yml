@@ -90,6 +90,22 @@ jobs:
         shell: bash
         run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
 
+  dna-determinism-check:
+    name: WASM DNA determinism lint (blocking, PH-S1-D06)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1)
+        uses: dtolnay/rust-toolchain@1.97.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Golden tests (ph_dna)
+        run: cargo test -p ph_dna
+      - name: Golden vectors gate (PH-S1-D06)
+        run: cargo run -p ph_dna --bin dna_lint -- --check docs/SPEC/vectors/dna-determinism-lint.json
+
   bench-stage1:
     name: bench Stage 1 (reference runner, PH-S1-S05)
     runs-on: windows-latest

@@ -235,6 +235,32 @@ fn bench_stage1_reference_runner_is_complete() {
 }
 
 #[test]
+fn dna_determinism_lint_job_is_blocking_and_complete() {
+    let config = real_config();
+    assert!(ph_ci::validate_dna_lint(root(), config.workflow()).is_empty());
+
+    let missing = config
+        .workflow()
+        .replace("cargo test -p ph_dna", "# test disabled");
+    assert!(ph_ci::validate_dna_lint(root(), &missing)
+        .iter()
+        .any(|error| error.contains("cargo test -p ph_dna")));
+
+    let advisory = config.workflow().replace(
+        "name: WASM DNA determinism lint (blocking, PH-S1-D06)",
+        "name: WASM DNA determinism lint (blocking, PH-S1-D06)\n    continue-on-error: true",
+    );
+    assert!(ph_ci::validate_dna_lint(root(), &advisory)
+        .iter()
+        .any(|error| error.contains("advisory")));
+
+    let spec = config.spec().replace("PH-S1-D06", "PH-S1-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S1-D06")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());

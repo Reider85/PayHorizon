@@ -1,0 +1,87 @@
+{
+  "format": "PH dna-determinism-lint-v1",
+  "format_version": 1,
+  "note": "Минимальные core WASM-модули, детерминированно собранные из примитивов; без живых ключей.",
+  "vectors": [
+    {
+      "name": "valid_deterministic",
+      "wasm_hex": "0061736d0100000001070160027f7f017f0216010770685f686f73740a626c616b65335f323536000003020100070f010b76616c69646174655f747800010a0d010b00410141026a410310000b",
+      "auxiliary_exports": [],
+      "expect": "pass",
+      "error_variant": null,
+      "runtime_check": "instantiate"
+    },
+    {
+      "name": "float_const_and_group",
+      "wasm_hex": "0061736d0100000001040160000003020100070f010b76616c69646174655f747800000a11010f0041002a02001a430000803f921a0b",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "FloatInstruction",
+      "runtime_check": null
+    },
+    {
+      "name": "random_import",
+      "wasm_hex": "0061736d0100000001040160000002120103656e760a72616e646f6d5f6765740000070f010b76616c69646174655f74780000",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "DisallowedImport",
+      "runtime_check": null
+    },
+    {
+      "name": "clock_import",
+      "wasm_hex": "0061736d01000000010401600000020b0103656e76036e6f770000070f010b76616c69646174655f74780000",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "DisallowedImport",
+      "runtime_check": null
+    },
+    {
+      "name": "malformed_wasm",
+      "wasm_hex": "0061736d",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "MalformedWasm",
+      "runtime_check": null
+    },
+    {
+      "name": "auxiliary_float_warn",
+      "wasm_hex": "0061736d0100000001040160000003020100070e010a6175785f68656c70657200000a0e010c0044000000000000f03f1a0b",
+      "auxiliary_exports": ["aux_helper"],
+      "expect": "warn",
+      "error_variant": null,
+      "runtime_check": null
+    },
+    {
+      "name": "auxiliary_float_hidden_in_strict",
+      "wasm_hex": "0061736d010000000104016000000303020000071c020b76616c69646174655f747800010a6175785f68656c70657200020a0f02040010020b0800430000803f1a0b",
+      "auxiliary_exports": ["aux_helper"],
+      "expect": "reject",
+      "error_variant": "FloatInstruction",
+      "runtime_check": null
+    },
+    {
+      "name": "component_encoding_rejected",
+      "wasm_hex": "0061736d0d000100",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "MalformedWasm",
+      "runtime_check": null
+    },
+    {
+      "name": "float_type_signature",
+      "wasm_hex": "0061736d010000000105016000017d03020100070f010b76616c69646174655f747800000a09010700430000803f0b",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "FloatInstruction",
+      "runtime_check": null
+    },
+    {
+      "name": "unknown_host_import",
+      "wasm_hex": "0061736d0100000001070160027f7f017f021a010770685f686f73740e6765745f77616c6c5f636c6f636b0000070f010b76616c69646174655f74780000",
+      "auxiliary_exports": [],
+      "expect": "reject",
+      "error_variant": "DisallowedImport",
+      "runtime_check": "reject_imports"
+    }
+  ]
+}

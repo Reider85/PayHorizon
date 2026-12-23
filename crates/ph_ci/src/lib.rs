@@ -19,6 +19,9 @@ pub const FUZZ_TARGETS: [&str; 5] = [
     "g8_aggregate_recompute",
 ];
 
+pub const DNA_LINT_JOB_MARKER: &str = "dna-determinism-check:";
+pub const DNA_LINT_VECTORS: &str = "docs/SPEC/vectors/dna-determinism-lint.json";
+
 pub const BENCH_JOB_MARKER: &str = "bench-stage1:";
 pub const BENCH_CRITERION_ARGS: &str = "--warm-up-time 0.5 --measurement-time 1 --sample-size 10";
 pub const BENCH_TARGETS: [&str; 3] = ["libs_selection", "ecvrf", "accumulator"];
@@ -98,6 +101,7 @@ impl CiConfig {
         errors.extend(validate_toolchain(&self.toolchain));
         errors.extend(validate_spec(&self.spec));
         errors.extend(validate_bench_stage1(&self.workflow));
+        errors.extend(validate_dna_lint(&self.root, &self.workflow));
         errors.extend(validate_fuzz(&self.root, &self.workflow));
 
         if errors.is_empty() {
@@ -296,6 +300,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S0-U04",
         "PH-S0-U05",
         "PH-S1-S05",
+        "PH-S1-D06",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -360,6 +365,40 @@ pub fn validate_bench_stage1(workflow: &str) -> Vec<String> {
     }
     if job.contains("continue-on-error: true") {
         errors.push("bench-stage1 не должен быть advisory".to_owned());
+    }
+
+    errors
+}
+
+pub fn validate_dna_lint(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    if !root.join(DNA_LINT_VECTORS).is_file() {
+        errors.push(format!("нет golden-векторов линта: {DNA_LINT_VECTORS}"));
+    }
+    if !root.join("crates/ph_dna/src/lib.rs").is_file() {
+        errors.push("нет крейта ph_dna (PH-S1-D06)".to_owned());
+    }
+    let Some(job) = job_slice(workflow, DNA_LINT_JOB_MARKER) else {
+        errors.push("нет джобы dna-determinism-check (блокирующий гейт PH-S1-D06)".to_owned());
+        return errors;
+    };
+
+    for required in [
+        "runs-on: ubuntu-latest",
+        "dtolnay/rust-toolchain@1.97.1",
+        "Swatinem/rust-cache@v2",
+        "cargo test -p ph_dna",
+        "cargo run -p ph_dna --bin dna_lint -- --check",
+        DNA_LINT_VECTORS,
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "dna-determinism-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("dna-determinism-check не должен быть advisory".to_owned());
     }
 
     errors

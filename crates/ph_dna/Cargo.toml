@@ -1,0 +1,12 @@
+[package]
+name = "ph_dna"
+version = "0.1.0"
+edition = "2021"
+license = "Apache-2.0"
+description = "PH-S1-D06: WASM DNA determinism lint and wasmi runtime policy"
+
+[dependencies]
+serde = { version = "=1.0.230", features = ["derive"] }
+serde_json = "=1.0.157"
+wasmparser = "=0.264.0"
+wasmi = { version = "=2.0.6", default-features = false, features = ["std", "validate", "deterministic"] }
