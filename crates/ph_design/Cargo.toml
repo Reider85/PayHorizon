@@ -2,6 +2,6 @@
 name = "ph_design"
 version = "0.1.0"
 edition = "2021"
-description = "PayHorizon Stage 0: design tokens v0, Rust codegen и контраст-гейт (PH-S0-U01)"
+description = "PayHorizon: design tokens v1, Rust codegen и контраст-гейт (PH-S0-U01, PH-S4B-U01)"
 
 [dependencies]

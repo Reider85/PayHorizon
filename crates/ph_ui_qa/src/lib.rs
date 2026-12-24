@@ -129,7 +129,7 @@ pub const GATES: [Gate; 6] = [
     Gate {
         id: "contrast",
         title: "Контраст ≥ 4.5:1 в dark и light",
-        requirement: "все пары «фон/текст» обеих тем ≥ 4.5:1 (30 пар в tokens.toml)",
+        requirement: "все пары «фон/текст» обеих тем ≥ 4.5:1 (число пар — из tools/design/tokens.toml)",
         enforcement: "`cargo run -p ph_design --bin check_contrast` — блокирующий CI-гейт Stage 0",
         source: "ADR-PH-0007; ARCHITECT §15 (AI-8); PH-S0-U01; crates/ph_design",
         status: GateStatus::Implemented,
@@ -288,6 +288,13 @@ pub fn min_contrast_text() -> String {
 
 pub fn workspace_root() -> PathBuf {
     Path::new(env!("CARGO_MANIFEST_DIR")).join("../..")
+}
+
+/// Фактическое число контрастных пар в едином источнике (PH-S0-U01/PH-S4B-U01).
+pub fn contrast_pair_count() -> usize {
+    ph_design::load(&workspace_root())
+        .map(|tokens| tokens.pairs.len())
+        .unwrap_or(0)
 }
 
 pub fn gate(id: &str) -> Option<&'static Gate> {
@@ -529,8 +536,9 @@ pub fn format_ui_qa_baseline() -> String {
     );
     let _ = writeln!(
         out,
-        "- `contrast`: порог ≥ {}:1 в обеих темах (dark-first + light); единственный действующий гейт Stage 0 — `cargo run -p ph_design --bin check_contrast` из PH-S0-U01, 30 пар «фон/текст» в `tools/design/tokens.toml`.",
-        min_contrast_text()
+        "- `contrast`: порог ≥ {}:1 в обеих темах (dark-first + light); единственный действующий гейт Stage 0 — `cargo run -p ph_design --bin check_contrast` из PH-S0-U01/PH-S4B-U01, {} пар «фон/текст» в `tools/design/tokens.toml`.",
+        min_contrast_text(),
+        contrast_pair_count()
     );
     let _ = writeln!(
         out,

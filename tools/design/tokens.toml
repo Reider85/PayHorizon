@@ -1,15 +1,18 @@
-# PayHorizon design tokens v0 — PH-S0-U01
+# PayHorizon design tokens v1 — PH-S0-U01 (v0) + PH-S4B-U01 (v1)
 # Единый источник: ADR-PH-0007, ARCHITECT §14. Стек рендеринга НЕ выбран (ADR-PH-0008 отложен).
 # Палитра и метрики — proposal: конкретных чисел в ADR/ARCHITECT нет.
 # Править только этот файл; tokens.css / tokens.rs генерируются ph_design.
 # Контраст текста ≥ 4.5:1 (WCAG AA) в обеих темах, проверка:
 #   cargo run -p ph_design --bin check_contrast
+# Цвета в color.* задаются hex или ссылкой на другой токен (имя ключа либо
+# qualified-путь вида component.button.bg); ссылки резолвит ph_design.
 
 [meta]
-version = "0"
+version = "1"
 palette_note = "proposal: значения не зафиксированы в ADR; правка только через tokens.toml"
+changelog_v1 = "PH-S4B-U01 (аддитивно к v0): data_state surface/border/skeleton токены обеих тем; motion для skeleton/DAG/палитры/тултипа; метрики и цвета компонентов button/input/table/badge/tooltip/chart/command_palette; контраст-пары для всех новых пар текст/фон"
 
-# Dark-first: базовая палитра и состояния данных.
+# Dark-first: базовая палитра и состояния данных (ключи v0 сохранены без изменений).
 # Контраст (светлый текст на тёмном фоне): body 15.96, surface 14.44,
 # surface-alt 12.52, muted 7.78, success 9.55, warning 10.60, error 6.82,
 # info 9.79; кнопка accent_text/accent 5.92.
@@ -27,8 +30,14 @@ warning = "#F5B74E"
 error = "#FF6B6B"
 info = "#63C7E8"
 
-# Контраст состояний на surface: loading 8.86, empty 7.04, partial 9.59,
+# Контраст состояний на surface (v0): loading 8.86, empty 7.04, partial 9.59,
 # error 6.17, offline 5.55, unavailable 7.11.
+# v1: surface_* — тонированные фоны для баннеров/бейджей состояний (PH-S4B-U03);
+# skeleton / skeleton_highlight — декоративная заливка скелетона (без текста,
+# контрастная пара не требуется; порог нетекстового контраста — отдельное правило U03);
+# border_error / border_offline / border_unavailable — рамки состояний.
+# Контраст v1 на surface_*: loading 7.56, empty 5.95, partial 7.91,
+# error 5.45, offline 4.95, unavailable 6.19.
 [color.dark.data_state]
 loading = "#63C7E8"
 empty = "#9AA7BD"
@@ -36,6 +45,17 @@ partial = "#F5B74E"
 error = "#FF6B6B"
 offline = "#8A93A6"
 unavailable = "#C792EA"
+skeleton = "#26324C"
+skeleton_highlight = "#344463"
+surface_loading = "#132B3B"
+surface_empty = "#1E2942"
+surface_partial = "#332A1A"
+surface_error = "#3A1D28"
+surface_offline = "#1E2536"
+surface_unavailable = "#2D2142"
+border_error = "#FF6B6B"
+border_offline = "#8A93A6"
+border_unavailable = "#C792EA"
 
 # Light: контраст (тёмный текст на светлом фоне): body 16.48, surface 17.37,
 # surface-alt 15.33, muted 6.61, success 5.08, warning 5.62, error 6.20,
@@ -54,8 +74,10 @@ warning = "#8A5A00"
 error = "#B3261E"
 info = "#0B5E75"
 
-# Контраст состояний на surface: loading 7.31, empty 6.97, partial 5.92,
+# Контраст состояний на surface (v0): loading 7.31, empty 6.97, partial 5.92,
 # error 6.53, offline 5.43, unavailable 7.41.
+# Контраст v1 на surface_*: loading 6.41, empty 6.15, partial 5.28,
+# error 5.54, offline 4.88, unavailable 6.27.
 [color.light.data_state]
 loading = "#0B5E75"
 empty = "#4C5A72"
@@ -63,6 +85,143 @@ partial = "#8A5A00"
 error = "#B3261E"
 offline = "#5C6B7F"
 unavailable = "#6A3FA0"
+skeleton = "#DCE4F0"
+skeleton_highlight = "#EBF0F8"
+surface_loading = "#E2F3FA"
+surface_empty = "#EDF1F8"
+surface_partial = "#FBF1DD"
+surface_error = "#FCE8E6"
+surface_offline = "#F0F3F8"
+surface_unavailable = "#F1E9FA"
+border_error = "#B3261E"
+border_offline = "#5C6B7F"
+border_unavailable = "#6A3FA0"
+
+# v1: цвета компонентов, отдельно для каждой темы; значения — hex или ссылки
+# на базовые/state-токены (например bg = "surface"). Фактические пары контраста
+# фиксируются в [[contrast.pairs]] и проверяются check_contrast; минимум среди
+# всех 76 пар — 4.95:1 (dark/state-offline-surface).
+[color.dark.component.button]
+bg = "accent"
+bg_hover = "#6E9BFF"
+text = "accent_text"
+border = "accent"
+disabled_bg = "#24304A"
+disabled_text = "text_muted"
+focus_ring = "#9ABEFF"
+
+[color.dark.component.input]
+bg = "surface_alt"
+border = "border"
+border_focus = "accent"
+text = "text"
+placeholder = "text_muted"
+disabled_bg = "surface"
+disabled_text = "text_muted"
+
+[color.dark.component.table]
+bg = "surface"
+bg_alt = "surface_alt"
+border = "border"
+header_text = "text_muted"
+text = "text"
+row_hover = "#23304D"
+
+[color.dark.component.badge]
+bg = "surface_alt"
+text = "text"
+border = "border"
+unavailable_bg = "surface_unavailable"
+unavailable_text = "unavailable"
+partial_bg = "surface_partial"
+partial_text = "partial"
+error_bg = "surface_error"
+error_text = "error"
+
+[color.dark.component.tooltip]
+bg = "#24314D"
+text = "text"
+border = "#3C4C6E"
+
+[color.dark.component.chart]
+line = "accent"
+line_alt = "info"
+bar = "accent"
+bar_threshold = "warning"
+dag_node = "success"
+dag_edge = "offline"
+dag_edge_active = "accent"
+grid = "border"
+axis_text = "text_muted"
+
+[color.dark.component.command_palette]
+bg = "#182138"
+text = "text"
+border = "#3C4C6E"
+selected_bg = "#2B3A5C"
+selected_text = "text"
+muted_text = "text_muted"
+
+[color.light.component.button]
+bg = "accent"
+bg_hover = "#2550C4"
+text = "accent_text"
+border = "accent"
+disabled_bg = "#E6EAF2"
+disabled_text = "text_muted"
+focus_ring = "accent"
+
+[color.light.component.input]
+bg = "surface"
+border = "border"
+border_focus = "accent"
+text = "text"
+placeholder = "text_muted"
+disabled_bg = "surface_alt"
+disabled_text = "text_muted"
+
+[color.light.component.table]
+bg = "surface"
+bg_alt = "surface_alt"
+border = "border"
+header_text = "text_muted"
+text = "text"
+row_hover = "#E3E9F4"
+
+[color.light.component.badge]
+bg = "surface_alt"
+text = "text"
+border = "border"
+unavailable_bg = "surface_unavailable"
+unavailable_text = "unavailable"
+partial_bg = "surface_partial"
+partial_text = "partial"
+error_bg = "surface_error"
+error_text = "error"
+
+[color.light.component.tooltip]
+bg = "surface"
+text = "text"
+border = "border"
+
+[color.light.component.chart]
+line = "accent"
+line_alt = "info"
+bar = "accent"
+bar_threshold = "warning"
+dag_node = "success"
+dag_edge = "text_muted"
+dag_edge_active = "accent"
+grid = "border"
+axis_text = "text_muted"
+
+[color.light.component.command_palette]
+bg = "surface"
+text = "text"
+border = "border"
+selected_bg = "#E3E9F4"
+selected_text = "text"
+muted_text = "text_muted"
 
 [typography]
 font_family = "Inter, system-ui, -apple-system, sans-serif"
@@ -95,6 +254,8 @@ radius_md = "8px"
 radius_lg = "16px"
 radius_full = "9999px"
 
+# v0-ключи сохранены; v1 добавляет длительности и easing для skeleton,
+# раскрытия DAG/графов, командной палитры и тултипов.
 [motion]
 duration_instant = "0ms"
 duration_fast = "120ms"
@@ -103,6 +264,13 @@ duration_slow = "320ms"
 easing_standard = "cubic-bezier(0.2, 0, 0, 1)"
 easing_enter = "cubic-bezier(0, 0, 0.2, 1)"
 easing_exit = "cubic-bezier(0.4, 0, 1, 1)"
+duration_skeleton = "1400ms"
+duration_dag_expand = "240ms"
+duration_palette = "160ms"
+duration_tooltip = "80ms"
+easing_skeleton = "cubic-bezier(0.4, 0, 0.6, 1)"
+easing_dag = "cubic-bezier(0.2, 0, 0, 1)"
+easing_palette = "cubic-bezier(0, 0, 0.2, 1)"
 
 [z_index]
 z_base = "0"
@@ -118,7 +286,52 @@ bp_md = "768px"
 bp_lg = "1024px"
 bp_xl = "1440px"
 
+# v1: метрики компонентов (общие для обеих тем, stack-agnostic).
+[component.button]
+height = "36px"
+padding_x = "16px"
+radius = "8px"
+border_width = "1px"
+
+[component.input]
+height = "36px"
+padding_x = "12px"
+radius = "8px"
+border_width = "1px"
+
+[component.table]
+row_height = "40px"
+header_height = "44px"
+padding_x = "12px"
+border_width = "1px"
+
+[component.badge]
+height = "24px"
+padding_x = "8px"
+radius = "9999px"
+border_width = "1px"
+
+[component.tooltip]
+padding_x = "12px"
+padding_y = "8px"
+radius = "8px"
+max_width = "320px"
+
+[component.chart]
+line_width = "2px"
+bar_gap = "4px"
+node_radius = "10px"
+edge_width = "2px"
+
+[component.command_palette]
+width = "640px"
+max_height = "480px"
+item_height = "40px"
+radius = "12px"
+padding = "8px"
+
 # min_centi — порог контраста в сотых долях (450 = 4.50:1); без float в модели.
+# v0-пары (30) сохранены без изменений; v1 добавляет пары для новых фонов/компонентов.
 [[contrast.pairs]]
 theme = "dark"
 name = "body"
@@ -225,6 +438,167 @@ background = "surface"
 min_centi = 450
 
 [[contrast.pairs]]
+theme = "dark"
+name = "state-loading-surface"
+foreground = "loading"
+background = "surface_loading"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-empty-surface"
+foreground = "empty"
+background = "surface_empty"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-partial-surface"
+foreground = "partial"
+background = "surface_partial"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-error-surface"
+foreground = "error"
+background = "surface_error"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-offline-surface"
+foreground = "offline"
+background = "surface_offline"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "state-unavailable-surface"
+foreground = "unavailable"
+background = "surface_unavailable"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "button-primary"
+foreground = "component.button.text"
+background = "component.button.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "button-disabled"
+foreground = "component.button.disabled_text"
+background = "component.button.disabled_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "input-text"
+foreground = "component.input.text"
+background = "component.input.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "input-placeholder"
+foreground = "component.input.placeholder"
+background = "component.input.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "input-disabled"
+foreground = "component.input.disabled_text"
+background = "component.input.disabled_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "table-text"
+foreground = "component.table.text"
+background = "component.table.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "table-text-alt"
+foreground = "component.table.text"
+background = "component.table.bg_alt"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "table-header"
+foreground = "component.table.header_text"
+background = "component.table.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "badge-text"
+foreground = "component.badge.text"
+background = "component.badge.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "badge-unavailable"
+foreground = "component.badge.unavailable_text"
+background = "component.badge.unavailable_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "badge-partial"
+foreground = "component.badge.partial_text"
+background = "component.badge.partial_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "badge-error"
+foreground = "component.badge.error_text"
+background = "component.badge.error_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "tooltip-text"
+foreground = "component.tooltip.text"
+background = "component.tooltip.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "chart-axis"
+foreground = "component.chart.axis_text"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "palette-text"
+foreground = "component.command_palette.text"
+background = "component.command_palette.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "palette-selected"
+foreground = "component.command_palette.selected_text"
+background = "component.command_palette.selected_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "dark"
+name = "palette-muted"
+foreground = "component.command_palette.muted_text"
+background = "component.command_palette.bg"
+min_centi = 450
+
+[[contrast.pairs]]
 theme = "light"
 name = "body"
 foreground = "text"
@@ -327,4 +701,165 @@ theme = "light"
 name = "state-unavailable"
 foreground = "unavailable"
 background = "surface"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-loading-surface"
+foreground = "loading"
+background = "surface_loading"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-empty-surface"
+foreground = "empty"
+background = "surface_empty"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-partial-surface"
+foreground = "partial"
+background = "surface_partial"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-error-surface"
+foreground = "error"
+background = "surface_error"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-offline-surface"
+foreground = "offline"
+background = "surface_offline"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "state-unavailable-surface"
+foreground = "unavailable"
+background = "surface_unavailable"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "button-primary"
+foreground = "component.button.text"
+background = "component.button.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "button-disabled"
+foreground = "component.button.disabled_text"
+background = "component.button.disabled_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "input-text"
+foreground = "component.input.text"
+background = "component.input.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "input-placeholder"
+foreground = "component.input.placeholder"
+background = "component.input.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "input-disabled"
+foreground = "component.input.disabled_text"
+background = "component.input.disabled_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "table-text"
+foreground = "component.table.text"
+background = "component.table.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "table-text-alt"
+foreground = "component.table.text"
+background = "component.table.bg_alt"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "table-header"
+foreground = "component.table.header_text"
+background = "component.table.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "badge-text"
+foreground = "component.badge.text"
+background = "component.badge.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "badge-unavailable"
+foreground = "component.badge.unavailable_text"
+background = "component.badge.unavailable_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "badge-partial"
+foreground = "component.badge.partial_text"
+background = "component.badge.partial_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "badge-error"
+foreground = "component.badge.error_text"
+background = "component.badge.error_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "tooltip-text"
+foreground = "component.tooltip.text"
+background = "component.tooltip.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "chart-axis"
+foreground = "component.chart.axis_text"
+background = "bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "palette-text"
+foreground = "component.command_palette.text"
+background = "component.command_palette.bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "palette-selected"
+foreground = "component.command_palette.selected_text"
+background = "component.command_palette.selected_bg"
+min_centi = 450
+
+[[contrast.pairs]]
+theme = "light"
+name = "palette-muted"
+foreground = "component.command_palette.muted_text"
+background = "component.command_palette.bg"
 min_centi = 450

@@ -6,7 +6,7 @@ use std::process::ExitCode;
 use ph_design::{render_css, render_rs, workspace_root, CSS_PATH, RS_PATH};
 
 fn usage() -> String {
-    "PH-S0-U01 — Rust codegen дизайн-токенов\n\
+    "PH-S4B-U01 — Rust codegen дизайн-токенов v1 (PH-S0-U01: v0)\n\
          \n\
          Использование: cargo run -p ph_design --bin gen_tokens -- [ОПЦИИ]\n\
          \n\

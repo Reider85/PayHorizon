@@ -5,7 +5,7 @@ use std::process::ExitCode;
 use ph_design::{contrast_report, workspace_root};
 
 fn usage() -> String {
-    "PH-S0-U01 — WCAG AA гейт контраста текста (≥ 4.5:1)\n\
+    "PH-S4B-U01 — WCAG AA гейт контраста текста v1 (≥ 4.5:1; PH-S0-U01: v0)\n\
          \n\
          Использование: cargo run -p ph_design --bin check_contrast -- [ОПЦИИ]\n\
          \n\

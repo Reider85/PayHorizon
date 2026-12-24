@@ -1,6 +1,6 @@
-# PayHorizon — Design system v0 (PH-S0-U01)
+# PayHorizon — Design system v0 / v1 (PH-S0-U01, PH-S4B-U01)
 
-> **Версия:** 0. **Статус:** Stage 0 — реализовано (PH-S0-U01).
+> **Версия:** 0 (§1–§5, реализовано в PH-S0-U01) + 1 (§6, реализовано в PH-S4B-U01). **Статус:** `tokens.toml` v1 — реализовано (PH-S4B-U01); стек рендеринга по-прежнему не выбран.
 > **Основание:** [ADR-PH-0007](../../docs/ADR/ADR-PH-0007-ui-design-system.md), ARCHITECT §14, AI-8.
 > **Honesty:** стек рендеринга не выбран (ADR-PH-0008 отложен); конкретные значения палитры и
 > метрик — **proposal**, т.к. в ADR/ARCHITECT чисел нет. Контраст посчитан `ph_design` и
@@ -65,4 +65,72 @@
 
 - PH-S0-U01 — этот work-item; PH-S0-O08 — CI-джоба `generated-files-check`.
 - PH-S0-U02..U05 — карта экранов, i18n, матрица стека, QA-базлайн (используют v0 как вход).
-- PH-S4B-U01/U02 — будущие tokens v1 и экранная интеграция после выбора стека (ADR-PH-0008).
+- PH-S4B-U01/U02 — tokens v1 (§6, закрыт) и экранная интеграция после выбора стека (ADR-PH-0008).
+
+---
+
+## 6. Design system v1 (PH-S4B-U01)
+
+> **Основание:** [ADR-PH-0007](../../docs/ADR/ADR-PH-0007-ui-design-system.md), ARCHITECT §14, AI-8.
+> **Honesty:** все новые значения палитры и метрик — **proposal** (в ADR/ARCHITECT чисел нет);
+> стек рендеринга не выбран (ADR-PH-0008 отложен); `tokens.toml` v1 — аддитивное расширение v0,
+> ни один ключ, CSS-переменная или константа v0 не переименована и не удалена.
+
+### 6.1 Changelog v0 → v1
+
+| Область | Изменение (только добавление) | Потребитель |
+|---|---|---|
+| `meta` | `version = "1"`, `changelog_v1` | `ph_design` |
+| `color.{dark,light}.data_state` | `skeleton`, `skeleton_highlight` (декоративная заливка скелетона, без текста), `surface_{loading,empty,partial,error,offline,unavailable}` (тонированные фоны), `border_{error,offline,unavailable}` | PH-S4B-U02, PH-S4B-U03 |
+| `motion` | `duration_{skeleton,dag_expand,palette,tooltip}`, `easing_{skeleton,dag,palette}` | PH-S4B-U03 (скелетоны), PH-S4B-U05 (DAG), PH-S4B-U08 (палитра) |
+| `component.{button,input,table,badge,tooltip,chart,command_palette}` | метрики: высоты, отступы, радиусы, толщины линий/гистограмм/DAG-рёбер | PH-S4B-U03..U08 |
+| `color.{dark,light}.component.*` | цвета тех же 7 компонентов отдельно для dark и light | PH-S4B-U02..U08 |
+| `[[contrast.pairs]]` | 30 → 76 пар (по 38 на тему): добавлены состояния на `surface_*` и все новые пары «текст/фон» компонентов | `check_contrast` |
+
+### 6.2 Структура и резолвинг ссылок
+
+- Цветовые значения в секциях `color.{theme}*` — hex (`#RRGGBB`) **или ссылка** на другой токен:
+  короткое имя ключа (`bg = "surface"`, `error_text = "error"`) либо явный путь
+  (`foreground = "component.button.text"`).
+- `ph_design::resolve_color` разрешает цепочки ссылок с защитой от циклов; неизвестный токен
+  или цикл → ошибка валидации (без паники). В сгенерированные `tokens.css`/`tokens.rs`
+  попадают разрезолвленные hex, поэтому потребители не зависят от синтаксиса ссылок.
+- CSS-переменные v1: `--ph-color-state-*`, `--ph-color-component-<component>-*`,
+  `--ph-component-<component>-*`, новые `--ph-duration-*`/`--ph-easing-*` (имена v0-переменных
+  сохранены, включая `--ph-font-size_lg`).
+- Константы `tokens.rs` v1: `COLOR_{THEME}_STATE_*`, `COLOR_{THEME}_COMPONENT_{COMPONENT}_*`,
+  `COMPONENT_{COMPONENT}_*`, `MOTION_*`.
+
+### 6.3 Контраст и состояния
+
+- Все 76 пар «текст/фон» в обеих темах проходят `check_contrast` с порогом `min_centi = 450`
+  (≥ 4.50:1, WCAG AA); минимальный фактический запас — **4.95:1** (`dark/state-offline-surface`).
+- Disabled-текст проверяется тем же порогом ≥ 4.5:1 (более читаемый вариант, без ослабления
+  контраста); отдельное правило WCAG для disabled закрепляется в PH-S4B-U02.
+- `skeleton` / `skeleton_highlight` не несут текста и не входят в текстовые контрастные пары;
+  порог нетекстового контраста (WCAG 1.4.11) фиксируется при реализации компонента в PH-S4B-U03.
+
+### 6.4 Процесс правки v1
+
+1. Править **только** `tools/design/tokens.toml`; новые ключи добавлять аддитивно, не переименовывая v0.
+2. Перегенерировать и проверить:
+   ```bash
+   cargo run -p ph_design --bin gen_tokens
+   cargo run -p ph_design --bin gen_tokens -- --check
+   cargo run -p ph_design --bin check_contrast
+   cargo run -p ph_ui_qa
+   cargo run -p ph_ui_qa -- --check
+   ```
+3. Коммитить `.toml` и сгенерированные файлы в одном коммите; CI-джоба
+   `generated-files-check` делает регенерацию и `git diff --exit-code`.
+4. При изменении hex/порога пересчитать комментарии контраста в `tokens.toml`
+   (`check_contrast` печатает фактические значения).
+
+### 6.5 Definition of Done v1 (PH-S4B-U01)
+
+- [x] `meta.version = "1"`, ключи и имена v0 сохранены (`git diff` содержит только добавления).
+- [x] data-state, motion и компонентные токены покрывают обе темы; `ph_design::Tokens::validate()` зелёный.
+- [x] Codegen идемпотентен (`gen_tokens --check`, пустой `git diff` при повторном запуске).
+- [x] `check_contrast` зелёный на всех 76 парах ≥ 4.5:1.
+- [x] Сгенерированный `docs/SPEC/ui-qa-baseline.md` использует фактическое число пар (без хардкода «30»).
+- [x] Токены стек-независимы: ни одного импорта UI-фреймворка; `cargo fmt`/`clippy`/`test --workspace` зелёные.

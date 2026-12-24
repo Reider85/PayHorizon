@@ -2,8 +2,8 @@ use std::fs;
 use std::path::Path;
 
 use ph_ui_qa::{
-    format_ui_qa_baseline, validate, GATES, IMPLEMENTATION_ITEM, KPI, OUTPUT_PATH,
-    REQUIRED_GATE_IDS, REQUIRED_KPI_IDS, REQUIRED_RUNNER_FIELDS, RUNNER,
+    contrast_pair_count, format_ui_qa_baseline, validate, GATES, IMPLEMENTATION_ITEM, KPI,
+    OUTPUT_PATH, REQUIRED_GATE_IDS, REQUIRED_KPI_IDS, REQUIRED_RUNNER_FIELDS, RUNNER,
 };
 
 fn root() -> &'static Path {
@@ -44,6 +44,9 @@ fn artifact_contains_all_gates_kpis_and_honesty_markers() {
     assert!(generated.contains("V-UI-02"));
     assert!(generated.contains(IMPLEMENTATION_ITEM));
     assert!(generated.contains("≥ 4.5:1"));
+    let count = contrast_pair_count();
+    assert_eq!(count, 76);
+    assert!(generated.contains(&format!("{count} пар «фон/текст»")));
 }
 
 #[test]

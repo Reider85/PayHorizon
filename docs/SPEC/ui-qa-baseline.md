@@ -11,7 +11,7 @@
 | ID | Гейт | Требование | Enforcement | Статус | Источник |
 |---|---|---|---|---|---|
 | `a11y-axe` | axe-core audit каждого экрана (WCAG AA) | axe-core на каждом из 4 экранов; 100% экранов без critical-нарушений WCAG AA | CI-джоба axe-core на каждый экран с появлением кода; внедрение — PH-S4B-S10 | Planned (Stage 4B) | ARCHITECT §14, §15 (AI-8), §16 (V-UI-01); ROADMAP §6.1; PH-S0-U02 |
-| `contrast` | Контраст ≥ 4.5:1 в dark и light | все пары «фон/текст» обеих тем ≥ 4.5:1 (30 пар в tokens.toml) | `cargo run -p ph_design --bin check_contrast` — блокирующий CI-гейт Stage 0 | Implemented (CI Stage 0) | ADR-PH-0007; ARCHITECT §15 (AI-8); PH-S0-U01; crates/ph_design |
+| `contrast` | Контраст ≥ 4.5:1 в dark и light | все пары «фон/текст» обеих тем ≥ 4.5:1 (число пар — из tools/design/tokens.toml) | `cargo run -p ph_design --bin check_contrast` — блокирующий CI-гейт Stage 0 | Implemented (CI Stage 0) | ADR-PH-0007; ARCHITECT §15 (AI-8); PH-S0-U01; crates/ph_design |
 | `keyboard-first` | Keyboard-first и командная палитра (⌘K) | навигация с клавиатуры и командная палитра — требование, а не улучшение | 12 команд ⌘K с резолвимыми целями в crates/ph_ui_screens; проверка в ревью Stage 4B | Specified (Stage 0) | ARCHITECT §14; ROADMAP §3; PH-S0-U02 |
 | `lighthouse` | Lighthouse ≥ 90 (performance / a11y) | ≥ 90 performance и ≥ 90 a11y на эталонном CI-раннере | CI-джоба Lighthouse на эталонном раннере; внедрение — PH-S4B-S10 | Planned (Stage 4B) | ROADMAP §6.1; ARCHITECT §14 (QA-гейты); PH-S0-U04; PH-S4B-U11 |
 | `screenshot-diff` | Визуальная регрессия screenshot-diff | снимки 4 экранов × 6 состояний (loading/empty/partial/error/offline/unavailable) | CI screenshot-diff по ключевым экранам и состояниям; внедрение — PH-S4B-S10 | Planned (Stage 4B) | PH-S0-U02 (SCREENS, STATE_IDS); ROADMAP §3; PH-S4B-S10 |
@@ -22,7 +22,7 @@
 ## 2. A11y-базлайн (WCAG AA)
 
 - `a11y-axe`: axe-core-аудит каждого из 4 экранов в CI, WCAG AA; KPI — 100% экранов без critical-нарушений. Угроза V-UI-01 (a11y-регрессия), инвариант AI-8. В Stage 0 объём экранов и состояний задан картой `ph_ui_screens`; сама проверка — Stage 4B (PH-S4B-S10).
-- `contrast`: порог ≥ 4.5:1 в обеих темах (dark-first + light); единственный действующий гейт Stage 0 — `cargo run -p ph_design --bin check_contrast` из PH-S0-U01, 30 пар «фон/текст» в `tools/design/tokens.toml`.
+- `contrast`: порог ≥ 4.5:1 в обеих темах (dark-first + light); единственный действующий гейт Stage 0 — `cargo run -p ph_design --bin check_contrast` из PH-S0-U01/PH-S4B-U01, 76 пар «фон/текст» в `tools/design/tokens.toml`.
 - `keyboard-first`: keyboard-first-навигация и командная палитра ⌘K — требование, а не улучшение. 12 команд с резолвимыми целями описаны в PH-S0-U02; реализация и проверка фокуса/announcements — Stage 4B.
 
 ## 3. Performance-гейт и эталонный CI-раннер

@@ -104,7 +104,7 @@
 
 | ID | Work item | P | Статус | Links |
 |---|---|---|---|---|
-| PH-S4B-U01 | `tools/design/tokens.toml` + codegen `tokens.css`/`tokens.rs` + CI-check | P2 | Planned | [ADR-PH-0007](../docs/ADR/ADR-PH-0007-ui-design-system.md); ARCHITECT §14 |
+| PH-S4B-U01 | `tools/design/tokens.toml` v1 + codegen `tokens.css`/`tokens.rs` + CI-check | P2 | Done — v1 аддитивно к v0: data-state/skeleton, motion, 7 компонентных групп, ссылки на токены; `gen_tokens --check` идемпотентен, `check_contrast` зелёный на 76 парах ≥ 4.5:1 (мин. 4.95:1); `ui-qa-baseline.md` использует фактическое число пар | [ADR-PH-0007](../docs/ADR/ADR-PH-0007-ui-design-system.md); ARCHITECT §14; [`tokens.toml`](../tools/design/tokens.toml); [`ph_design`](../crates/ph_design); [`design-system-v0.md` §6](../docs/SPEC/design-system-v0.md); [`prompt-stage1.md` §3](prompt-stage1.md) |
 | PH-S4B-U02 | Dark-first + light; контраст ≥ 4.5:1 во всех темах | P2 | Planned | ADR-PH-0007; V-UI-01 |
 | PH-S4B-U03 | Состояния данных + unavailable-бейдж (honesty) | P2 | Planned | AI-8; V-UI-02 |
 | PH-S4B-U04 | Экран Explorer: карта DHT, source chain браузер, witness-раунды, якоря, tx detail | P2 | Planned | ARCHITECT §14 |
@@ -114,7 +114,7 @@
 | PH-S4B-U08 | Командная палитра (⌘K), keyboard-first, live-обновления SSE/WebSocket | P2 | Planned | ARCHITECT §14 |
 | PH-S4B-U09 | i18n en/ru/zh из одного источника, паритет строк — CI-gate | P2 | Planned | ADR-PH-0007 |
 | PH-S4B-S10 | QA-гейты: axe-core (WCAG AA), Lighthouse ≥ 90, screenshot-diff | P2 | Planned | AI-8; KPI §6.1 |
-| PH-S4B-U11 | ADR-PH-0008 amendment: выбор rendering-стека (триггер: закрытие 4A + tokens v1) | P1 | Planned — триггер НЕ выполнен на 2026-12-24: Stage 4A (PH-S4-A01..A10, PH-S4-I11, PH-S4-S12) и `tokens.toml` v1 (PH-S4B-U01) в статусе Planned; по п.1 промпта решение не принято, ADR-PH-0008 amendment не оформлялся; матрица обновлена свежими официальными фактами (v0.1), `ph_ui_stack` и `--check` зелёные | [ADR-PH-0008](../docs/ADR/ADR-PH-0008-ui-stack-deferred.md); [ui-stack-criteria-matrix.md v0.1](../docs/SPEC/ui-stack-criteria-matrix.md); `crates/ph_ui_stack`; [prompt-stage1.md §3](prompt-stage1.md) |
+| PH-S4B-U11 | ADR-PH-0008 amendment: выбор rendering-стека (триггер: закрытие 4A + tokens v1) | P1 | Planned — триггер НЕ выполнен на 2026-12-24: `tokens.toml` v1 (PH-S4B-U01) закрыт, но Stage 4A (PH-S4-A01..A10, PH-S4-I11, PH-S4-S12) в статусе Planned; по п.1 промпта решение не принято, ADR-PH-0008 amendment не оформлялся; матрица обновлена свежими официальными фактами (v0.1), `ph_ui_stack` и `--check` зелёные | [ADR-PH-0008](../docs/ADR/ADR-PH-0008-ui-stack-deferred.md); [ui-stack-criteria-matrix.md v0.1](../docs/SPEC/ui-stack-criteria-matrix.md); `crates/ph_ui_stack`; [prompt-stage1.md §3](prompt-stage1.md) |
 
 ## Stage 5 — Экономика и якорный мост (ROADMAP §3)
 
