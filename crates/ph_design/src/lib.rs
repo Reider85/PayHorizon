@@ -1,13 +1,14 @@
 #![forbid(unsafe_code)]
 
-//! PH-S0-U01 (v0) + PH-S4B-U01 (v1) — единый источник дизайн-токенов PayHorizon
-//! (ADR-PH-0007, ARCHITECT §14).
+//! PH-S0-U01 (v0) + PH-S4B-U01 (v1) + PH-S4B-U02 (темы) — единый источник
+//! дизайн-токенов PayHorizon (ADR-PH-0007, ARCHITECT §14).
 //!
 //! Модель, парсер ограниченного подмножества TOML, детерминированные рендеры
 //! `tokens.css`/`tokens.rs` и WCAG-проверка контраста без внешних зависимостей.
 //! v1 аддитивно расширяет v0: состояния данных, motion, метрики и цвета
-//! компонентов, ссылки между цветовыми токенами. Стек рендеринга не выбирается
-//! (ADR-PH-0008 отложен).
+//! компонентов, ссылки между цветовыми токенами. PH-S4B-U02 добавляет
+//! регенерируемый отчёт контраста, линт запрета литеральных цветов и манифест
+//! скриншот-фикстур тем. Стек рендеринга не выбирается (ADR-PH-0008 отложен).
 
 use std::collections::{BTreeMap, BTreeSet};
 use std::fmt::Write as _;
@@ -17,6 +18,9 @@ use std::path::{Path, PathBuf};
 pub const TOKENS_PATH: &str = "tools/design/tokens.toml";
 pub const CSS_PATH: &str = "tools/design/tokens.css";
 pub const RS_PATH: &str = "tools/design/tokens.rs";
+pub const CONTRAST_REPORT_PATH: &str = "docs/SPEC/design-contrast-report.md";
+pub const THEME_FIXTURES_PATH: &str = "docs/SPEC/design-theme-fixtures.json";
+pub const THEME_DIR: &str = "tools/design/theme";
 pub const DEFAULT_MIN_CONTRAST_CENTI: i64 = 450;
 pub const TOKENS_VERSION: &str = "1";
 
@@ -1026,5 +1030,515 @@ pub fn render_rs(tokens: &Tokens) -> Result<String, Vec<String>> {
             }
         }
     }
+    Ok(out)
+}
+
+// --- PH-S4B-U02: отчёт контраста, линт цветов, фикстуры тем -----------------
+
+/// Пары состояний, явно проверяемые в отчёте PH-S4B-U02 (п.3).
+pub const STATE_PAIR_NAMES: [&str; 11] = [
+    "state-loading-surface",
+    "state-empty-surface",
+    "state-partial-surface",
+    "state-error-surface",
+    "state-offline-surface",
+    "state-unavailable-surface",
+    "badge-unavailable",
+    "badge-error",
+    "badge-partial",
+    "button-disabled",
+    "input-disabled",
+];
+
+/// Состояния витрины тем: (id, имя контрастной пары из `tokens.toml`).
+pub const FIXTURE_STATES: [(&str, &str); 5] = [
+    ("base", "body"),
+    ("error-banner", "state-error-surface"),
+    ("unavailable-badge", "badge-unavailable"),
+    ("disabled-button", "button-disabled"),
+    ("disabled-input", "input-disabled"),
+];
+
+/// Единственный источник цветов и сгенерированные из него файлы.
+/// Все остальные файлы обязаны использовать только `var(--ph-*)` / токены.
+pub const ALLOWED_COLOR_LITERAL_PATHS: [&str; 3] = [TOKENS_PATH, CSS_PATH, RS_PATH];
+
+const COLOR_LINT_EXTENSIONS: [&str; 6] = ["css", "html", "js", "rs", "ts", "tsx"];
+const CSS_NAMED_COLORS: [&str; 16] = [
+    "black", "blue", "brown", "cyan", "gold", "gray", "green", "grey", "magenta", "orange", "pink",
+    "purple", "red", "silver", "white", "yellow",
+];
+const GENERATED_NOTICE_MD: &str =
+    "Сгенерировано `ph_design` из `tools/design/tokens.toml` — НЕ редактировать вручную";
+
+fn format_ratio(centi: u32) -> String {
+    format!("{}.{:02}:1", centi / 100, centi % 100)
+}
+
+fn decorative_ratio(tokens: &Tokens, theme: &str, fg: &str, bg: &str) -> Result<u32, Vec<String>> {
+    let fg_hex = resolve_color(tokens, theme, fg).map_err(|e| vec![e])?;
+    let bg_hex = resolve_color(tokens, theme, bg).map_err(|e| vec![e])?;
+    let foreground = parse_hex(&fg_hex).ok_or_else(|| vec![format!("не hex: {fg_hex}")])?;
+    let background = parse_hex(&bg_hex).ok_or_else(|| vec![format!("не hex: {bg_hex}")])?;
+    Ok(contrast_centi(foreground, background))
+}
+
+/// Детерминированный Markdown-отчёт гейта контраста (PH-S4B-U02).
+pub fn contrast_report_markdown(tokens: &Tokens) -> Result<String, Vec<String>> {
+    let results = contrast_report(tokens)?;
+    let threshold = format_ratio(DEFAULT_MIN_CONTRAST_CENTI as u32);
+    let minimum = results
+        .iter()
+        .map(|result| result.ratio_centi)
+        .min()
+        .unwrap_or(0);
+    let failed = results.iter().filter(|result| !result.passed).count();
+
+    let mut out = String::new();
+    writeln!(
+        out,
+        "# PayHorizon — отчёт контраста дизайн-системы (PH-S4B-U02)"
+    )
+    .expect("write");
+    writeln!(out).expect("write");
+    writeln!(out, "> **{GENERATED_NOTICE_MD}**").expect("write");
+    writeln!(
+        out,
+        "> **Основание:** ADR-PH-0007; ARCHITECT §14, §15 (AI-8); V-UI-01; PH-S4B-U01/U02."
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "> **Порог:** ≥ {threshold} (WCAG AA) для всех текстовых пар в обеих темах;"
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "> **Итог:** {} из {} пар прошли, минимум {}, отказов: {failed}.",
+        results.len() - failed,
+        results.len(),
+        format_ratio(minimum)
+    )
+    .expect("write");
+    writeln!(out).expect("write");
+
+    writeln!(out, "## 1. Состояния (п.3 PH-S4B-U02)").expect("write");
+    writeln!(out).expect("write");
+    writeln!(out, "| Тема | Пара | Контраст | Порог | Статус |").expect("write");
+    writeln!(out, "|---|---|---|---|---|").expect("write");
+    for result in &results {
+        if STATE_PAIR_NAMES.contains(&result.name.as_str()) {
+            writeln!(
+                out,
+                "| {} | {} | {} | {} | {} |",
+                result.theme,
+                result.name,
+                format_ratio(result.ratio_centi),
+                format_ratio(result.min_centi as u32),
+                if result.passed { "OK" } else { "FAIL" }
+            )
+            .expect("write");
+        }
+    }
+    writeln!(out).expect("write");
+    writeln!(out, "## 2. Правило WCAG для disabled-контролов").expect("write");
+    writeln!(out).expect("write");
+    writeln!(
+        out,
+        "WCAG 2.1 §1.4.3 исключает неактивные (disabled) компоненты из требования ≥ 4.5:1."
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "PayHorizon фиксирует **более строгое правило**: disabled-текст (`button-disabled`,"
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "`input-disabled`) сохраняет читаемость ≥ 4.5:1 в обеих темах; ослабление контраста"
+    )
+    .expect("write");
+    writeln!(out, "для состояния disabled запрещено.").expect("write");
+    writeln!(out).expect("write");
+    writeln!(out, "## 3. Декоративные элементы (skeleton)").expect("write");
+    writeln!(out).expect("write");
+    writeln!(
+        out,
+        "`skeleton` / `skeleton_highlight` — декоративная заливка без текста; порог ≥ 4.5:1"
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "к ним **не применяется** (WCAG 1.4.11 нетекстовый контраст фиксируется при реализации"
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "компонента в PH-S4B-U03). Фактические значения приведены для прозрачности, без"
+    )
+    .expect("write");
+    writeln!(out, "пометки «pass» по текстовому гейту:").expect("write");
+    writeln!(out).expect("write");
+    writeln!(out, "| Тема | Пара | Контраст | Класс |").expect("write");
+    writeln!(out, "|---|---|---|---|").expect("write");
+    for theme in THEMES {
+        for (fg, bg) in [
+            ("skeleton", "bg"),
+            ("skeleton_highlight", "bg"),
+            ("skeleton_highlight", "skeleton"),
+        ] {
+            let ratio = decorative_ratio(tokens, theme, fg, bg)?;
+            writeln!(
+                out,
+                "| {theme} | `{fg}` / `{bg}` | {} | декоративный (без текста) |",
+                format_ratio(ratio)
+            )
+            .expect("write");
+        }
+    }
+    writeln!(out).expect("write");
+    writeln!(out, "## 4. Все текстовые пары").expect("write");
+    writeln!(out).expect("write");
+    writeln!(
+        out,
+        "| Тема | Имя | Foreground | Background | Контраст | Мин. | Статус |"
+    )
+    .expect("write");
+    writeln!(out, "|---|---|---|---|---|---|---|").expect("write");
+    for result in &results {
+        writeln!(
+            out,
+            "| {} | {} | `{}` | `{}` | {} | {} | {} |",
+            result.theme,
+            result.name,
+            result.foreground,
+            result.background,
+            format_ratio(result.ratio_centi),
+            format_ratio(result.min_centi as u32),
+            if result.passed { "OK" } else { "FAIL" }
+        )
+        .expect("write");
+    }
+    Ok(out)
+}
+
+/// Нарушение правила «цвета только через токены» (PH-S4B-U02, п.2).
+#[derive(Debug, Clone, PartialEq, Eq)]
+pub struct ColorLiteralViolation {
+    pub path: String,
+    pub line: usize,
+    pub literal: String,
+}
+
+pub fn is_allowed_color_literal_path(relative: &str) -> bool {
+    let normalized = relative.replace('\\', "/");
+    ALLOWED_COLOR_LITERAL_PATHS.contains(&normalized.as_str())
+}
+
+fn is_hex_literal(text: &str) -> Option<String> {
+    for (index, ch) in text.char_indices() {
+        if ch != '#' {
+            continue;
+        }
+        let prev_ok = text[..index]
+            .chars()
+            .next_back()
+            .is_none_or(|c| !c.is_ascii_alphanumeric() && c != '#' && c != '-');
+        if !prev_ok {
+            continue;
+        }
+        let rest = &text[index + 1..];
+        let digits = rest.chars().take_while(|c| c.is_ascii_hexdigit()).count();
+        if !matches!(digits, 3 | 4 | 6 | 8) {
+            continue;
+        }
+        let next_ok = rest[digits..]
+            .chars()
+            .next()
+            .is_none_or(|c| !c.is_ascii_alphanumeric() && c != '-');
+        if next_ok {
+            return Some(text[index..index + 1 + digits].to_owned());
+        }
+    }
+    None
+}
+
+/// Ищет первый литеральный цвет в строке кода (комментарии исключены).
+pub fn find_color_literal(line: &str) -> Option<String> {
+    if let Some(hex) = is_hex_literal(line) {
+        return Some(hex);
+    }
+    let lower = line.to_ascii_lowercase();
+    for function in ["rgba(", "hsla(", "rgb(", "hsl("] {
+        if let Some(start) = lower.find(function) {
+            let tail = &line[start..];
+            let end = tail.find(')').map(|pos| pos + 1).unwrap_or(tail.len());
+            return Some(tail[..end].to_owned());
+        }
+    }
+    for (index, ch) in line.char_indices() {
+        if ch != ':' {
+            continue;
+        }
+        let trimmed = line[index + 1..].trim_start();
+        for name in CSS_NAMED_COLORS {
+            if let Some(value) = trimmed.strip_prefix(name) {
+                let boundary = value
+                    .chars()
+                    .next()
+                    .is_none_or(|c| !c.is_ascii_alphanumeric() && c != '-');
+                if boundary {
+                    return Some((*name).to_owned());
+                }
+            }
+        }
+    }
+    None
+}
+
+/// Убирает комментарии `//` и `/* ... */`, сохраняя номера строк.
+fn blank_comments(text: &str) -> Vec<String> {
+    let mut lines = Vec::new();
+    let mut current = String::new();
+    let mut block = false;
+    let mut chars = text.chars().peekable();
+    while let Some(ch) = chars.next() {
+        match ch {
+            '\n' => lines.push(std::mem::take(&mut current)),
+            '/' if !block && chars.peek() == Some(&'*') => {
+                chars.next();
+                current.push_str("  ");
+                block = true;
+            }
+            '*' if block && chars.peek() == Some(&'/') => {
+                chars.next();
+                current.push_str("  ");
+                block = false;
+            }
+            '/' if !block && chars.peek() == Some(&'/') => {
+                chars.next();
+                while chars.peek().is_some_and(|next| *next != '\n') {
+                    chars.next();
+                }
+                current.push_str("  ");
+            }
+            _ => {
+                if block {
+                    current.push(' ');
+                } else {
+                    current.push(ch);
+                }
+            }
+        }
+    }
+    if !current.is_empty() || lines.is_empty() {
+        lines.push(current);
+    }
+    lines
+}
+
+/// Проверка одного файла на литеральные цвета.
+pub fn scan_color_literals_text(relative: &str, content: &str) -> Vec<ColorLiteralViolation> {
+    if is_allowed_color_literal_path(relative) {
+        return Vec::new();
+    }
+    let mut violations = Vec::new();
+    for (index, line) in blank_comments(content).iter().enumerate() {
+        if let Some(literal) = find_color_literal(line) {
+            violations.push(ColorLiteralViolation {
+                path: relative.to_owned(),
+                line: index + 1,
+                literal,
+            });
+        }
+    }
+    violations
+}
+
+fn collect_ui_sources(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) {
+    let Ok(entries) = fs::read_dir(dir) else {
+        return;
+    };
+    let mut paths: Vec<PathBuf> = entries
+        .filter_map(|entry| entry.ok().map(|e| e.path()))
+        .collect();
+    paths.sort();
+    for path in paths {
+        let Some(name) = path.file_name().and_then(|n| n.to_str()) else {
+            continue;
+        };
+        if name == "target" || name == ".git" || name == "node_modules" {
+            continue;
+        }
+        if path.is_dir() {
+            collect_ui_sources(root, &path, out);
+        } else if path.is_file()
+            && path
+                .extension()
+                .and_then(|ext| ext.to_str())
+                .is_some_and(|ext| COLOR_LINT_EXTENSIONS.contains(&ext))
+        {
+            let relative = path
+                .strip_prefix(root)
+                .unwrap_or(&path)
+                .to_string_lossy()
+                .replace('\\', "/");
+            if !is_allowed_color_literal_path(&relative) {
+                out.push(path);
+            }
+        }
+    }
+}
+
+/// Каталоги исходников UI, где хардкод цветов запрещён (PH-S4B-U02).
+pub fn color_lint_roots(root: &Path) -> Vec<PathBuf> {
+    let mut paths = vec![root.join(THEME_DIR), root.join("src/ui")];
+    let crates_dir = root.join("crates");
+    if let Ok(entries) = fs::read_dir(&crates_dir) {
+        let mut ui_crates: Vec<PathBuf> = entries
+            .filter_map(|entry| entry.ok().map(|e| e.path()))
+            .filter(|path| {
+                path.file_name()
+                    .and_then(|name| name.to_str())
+                    .is_some_and(|name| name.starts_with("ph_ui"))
+            })
+            .collect();
+        ui_crates.sort();
+        paths.extend(ui_crates);
+    }
+    paths
+}
+
+/// Сканирует исходники UI на литеральные цвета; результат детерминирован.
+pub fn scan_color_literals(root: &Path) -> Result<Vec<ColorLiteralViolation>, String> {
+    let mut files = Vec::new();
+    for dir in color_lint_roots(root) {
+        collect_ui_sources(root, &dir, &mut files);
+    }
+    files.sort();
+    let mut violations = Vec::new();
+    for path in files {
+        let relative = path
+            .strip_prefix(root)
+            .unwrap_or(&path)
+            .to_string_lossy()
+            .replace('\\', "/");
+        let content =
+            fs::read_to_string(&path).map_err(|error| format!("{}: {error}", path.display()))?;
+        violations.extend(scan_color_literals_text(&relative, &content));
+    }
+    Ok(violations)
+}
+
+fn json_string(value: &str) -> String {
+    let mut out = String::from("\"");
+    for ch in value.chars() {
+        match ch {
+            '"' => out.push_str("\\\""),
+            '\\' => out.push_str("\\\\"),
+            '\n' => out.push_str("\\n"),
+            '\r' => out.push_str("\\r"),
+            '\t' => out.push_str("\\t"),
+            c if (c as u32) < 32 => {
+                write!(out, "\\u{:04x}", c as u32).expect("write");
+            }
+            c => out.push(c),
+        }
+    }
+    out.push('"');
+    out
+}
+
+/// Детерминированный манифест скриншот-фикстур тем (вход для PH-S4B-S10).
+pub fn theme_fixtures_manifest(tokens: &Tokens) -> Result<String, Vec<String>> {
+    let results = contrast_report(tokens)?;
+    let mut out = String::new();
+    writeln!(out, "{{").expect("write");
+    writeln!(out, "  \"work_item\": \"PH-S4B-U02\",").expect("write");
+    writeln!(out, "  \"source\": \"tools/design/tokens.toml\",").expect("write");
+    writeln!(
+        out,
+        "  \"generated_by\": \"cargo run -p ph_design --bin gen_theme_fixtures\","
+    )
+    .expect("write");
+    writeln!(out, "  \"contract\": {{").expect("write");
+    writeln!(out, "    \"attribute\": \"data-theme\",").expect("write");
+    writeln!(out, "    \"themes\": [\"dark\", \"light\"],").expect("write");
+    writeln!(out, "    \"default\": \"dark\",").expect("write");
+    writeln!(out, "    \"storage_key\": \"ph-theme\",").expect("write");
+    writeln!(
+        out,
+        "    \"system_preference\": \"prefers-color-scheme: light -> light, иначе dark\","
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "    \"fouc\": \"инлайн bootstrap.js в <head> до подключения tokens.css\","
+    )
+    .expect("write");
+    writeln!(
+        out,
+        "    \"png_baselines\": \"Planned (PH-S4B-S10; после ADR-PH-0008 amendment и PH-S4B-U12)\""
+    )
+    .expect("write");
+    writeln!(out, "  }},").expect("write");
+    writeln!(out, "  \"fixtures\": [").expect("write");
+    for (index, theme) in THEMES.iter().enumerate() {
+        writeln!(out, "    {{").expect("write");
+        writeln!(out, "      \"id\": \"theme-{theme}\",").expect("write");
+        writeln!(out, "      \"theme\": \"{theme}\",").expect("write");
+        writeln!(
+            out,
+            "      \"page\": \"tools/design/theme/theme-fixtures.html?theme={theme}\","
+        )
+        .expect("write");
+        writeln!(out, "      \"data_theme\": \"{theme}\",").expect("write");
+        writeln!(out, "      \"states\": [").expect("write");
+        let mut entries: Vec<String> = Vec::new();
+        for (state, pair_name) in FIXTURE_STATES {
+            let result = results
+                .iter()
+                .find(|result| result.theme == *theme && result.name == pair_name)
+                .ok_or_else(|| vec![format!("нет пары {theme}/{pair_name}")])?;
+            let mut entry = String::from("        {");
+            write!(entry, "\"state\": {},", json_string(state)).expect("write");
+            write!(
+                entry,
+                "\"foreground\": {},",
+                json_string(&result.foreground)
+            )
+            .expect("write");
+            write!(
+                entry,
+                "\"background\": {},",
+                json_string(&result.background)
+            )
+            .expect("write");
+            write!(
+                entry,
+                "\"contrast\": {},",
+                json_string(&format_ratio(result.ratio_centi))
+            )
+            .expect("write");
+            write!(entry, "\"decorative\": false}}").expect("write");
+            entries.push(entry);
+        }
+        let skeleton = decorative_ratio(tokens, theme, "skeleton", "bg")?;
+        entries.push(format!(
+            "        {{\"state\": \"skeleton\", \"foreground\": {}, \"background\": {}, \"contrast\": {}, \"decorative\": true}}",
+            json_string("state-skeleton"),
+            json_string("bg"),
+            json_string(&format_ratio(skeleton))
+        ));
+        writeln!(out, "{}", entries.join(",\n")).expect("write");
+        writeln!(out, "      ]").expect("write");
+        if index + 1 < THEMES.len() {
+            writeln!(out, "    }},").expect("write");
+        } else {
+            writeln!(out, "    }}").expect("write");
+        }
+    }
+    writeln!(out, "  ]").expect("write");
+    writeln!(out, "}}").expect("write");
     Ok(out)
 }

@@ -108,16 +108,17 @@ pub struct ChecklistItem {
     pub source: &'static str,
 }
 
-pub const REQUIRED_GATE_IDS: [&str; 6] = [
+pub const REQUIRED_GATE_IDS: [&str; 7] = [
     "a11y-axe",
     "contrast",
+    "no-hardcoded-colors",
     "keyboard-first",
     "lighthouse",
     "screenshot-diff",
     "honesty-ai8",
 ];
 
-pub const GATES: [Gate; 6] = [
+pub const GATES: [Gate; 7] = [
     Gate {
         id: "a11y-axe",
         title: "axe-core audit каждого экрана (WCAG AA)",
@@ -132,6 +133,14 @@ pub const GATES: [Gate; 6] = [
         requirement: "все пары «фон/текст» обеих тем ≥ 4.5:1 (число пар — из tools/design/tokens.toml)",
         enforcement: "`cargo run -p ph_design --bin check_contrast` — блокирующий CI-гейт Stage 0",
         source: "ADR-PH-0007; ARCHITECT §15 (AI-8); PH-S0-U01; crates/ph_design",
+        status: GateStatus::Implemented,
+    },
+    Gate {
+        id: "no-hardcoded-colors",
+        title: "Запрет литеральных цветов вне токенов",
+        requirement: "все цвета компонентов только через var(--ph-*) / константы tokens.rs",
+        enforcement: "`cargo run -p ph_design --bin check_color_literals` — блокирующий CI-гейт PH-S4B-U02",
+        source: "ADR-PH-0007; ARCHITECT §14; PH-S4B-U02; crates/ph_design",
         status: GateStatus::Implemented,
     },
     Gate {

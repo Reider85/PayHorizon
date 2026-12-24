@@ -1,0 +1,166 @@
+<!doctype html>
+<!-- PH-S4B-U02 — стек-независимая витрина обеих тем; базлайн для screenshot-diff PH-S4B-S10.
+     Цвета ТОЛЬКО через var(--ph-*) из tools/design/tokens.css. -->
+<html lang="en" data-theme="dark">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <title>PayHorizon — theme fixtures (PH-S4B-U02)</title>
+    <!-- FOUC-защита: синхронно ДО загрузки tokens.css -->
+    <script src="bootstrap.js"></script>
+    <script>
+      (function () {
+        var forced = new URLSearchParams(location.search).get('theme');
+        if (forced === 'dark' || forced === 'light') {
+          document.documentElement.setAttribute('data-theme', forced);
+          document.documentElement.style.colorScheme = forced;
+        }
+      })();
+    </script>
+    <link rel="stylesheet" href="../tokens.css" />
+    <style>
+      * { box-sizing: border-box; }
+      body {
+        margin: 0;
+        padding: var(--ph-space-6);
+        background: var(--ph-color-bg);
+        color: var(--ph-color-text);
+        font-family: var(--ph-typography-font-family);
+        font-size: var(--ph-typography-font-size-md);
+        line-height: var(--ph-typography-line-height-normal);
+      }
+      h1 { font-size: var(--ph-typography-font-size-xl); margin: 0 0 var(--ph-space-2); }
+      h2 { font-size: var(--ph-typography-font-size-lg); margin: var(--ph-space-6) 0 var(--ph-space-3); }
+      .subtitle { color: var(--ph-color-text-muted); margin: 0 0 var(--ph-space-5); }
+      .toolbar { display: flex; gap: var(--ph-space-2); margin-bottom: var(--ph-space-5); }
+      .btn {
+        height: var(--ph-component-button-height);
+        padding: 0 var(--ph-component-button-padding-x);
+        border-radius: var(--ph-component-button-radius);
+        border: var(--ph-component-button-border-width) solid var(--ph-color-component-button-border);
+        background: var(--ph-color-component-button-bg);
+        color: var(--ph-color-component-button-text);
+        font: inherit;
+        cursor: pointer;
+      }
+      .btn:focus-visible { outline: 2px solid var(--ph-color-component-button-focus-ring); outline-offset: 2px; }
+      .grid { display: grid; grid-template-columns: repeat(2, minmax(18rem, 1fr)); gap: var(--ph-space-4); max-width: 64rem; }
+      .card {
+        padding: var(--ph-space-4);
+        border: 1px solid var(--ph-color-border);
+        border-radius: var(--ph-component-table-radius, var(--ph-radius-md));
+        background: var(--ph-color-surface);
+      }
+      .card h3 { margin: 0 0 var(--ph-space-2); font-size: var(--ph-typography-font-size-md); }
+      .muted { color: var(--ph-color-text-muted); }
+      .fixture-base { color: var(--ph-color-text); background: var(--ph-color-bg); }
+      .fixture-error {
+        padding: var(--ph-space-3);
+        border: 1px solid var(--ph-color-state-border-error);
+        border-radius: var(--ph-radius-sm);
+        background: var(--ph-color-state-surface-error);
+        color: var(--ph-color-state-error);
+      }
+      .fixture-unavailable {
+        display: inline-block;
+        height: var(--ph-component-badge-height);
+        padding: 0 var(--ph-component-badge-padding-x);
+        border: var(--ph-component-badge-border-width) solid var(--ph-color-component-badge-unavailable-bg);
+        border-radius: var(--ph-component-badge-radius);
+        background: var(--ph-color-component-badge-unavailable-bg);
+        color: var(--ph-color-component-badge-unavailable-text);
+      }
+      .fixture-button-disabled {
+        height: var(--ph-component-button-height);
+        padding: 0 var(--ph-component-button-padding-x);
+        border: var(--ph-component-button-border-width) solid var(--ph-color-component-button-disabled-bg);
+        border-radius: var(--ph-component-button-radius);
+        background: var(--ph-color-component-button-disabled-bg);
+        color: var(--ph-color-component-button-disabled-text);
+      }
+      .fixture-input-disabled {
+        height: var(--ph-component-input-height);
+        padding: 0 var(--ph-component-input-padding-x);
+        border: var(--ph-component-input-border-width) solid var(--ph-color-component-input-border);
+        border-radius: var(--ph-component-input-radius);
+        background: var(--ph-color-component-input-disabled-bg);
+        color: var(--ph-color-component-input-disabled-text);
+      }
+      .fixture-skeleton {
+        height: var(--ph-component-input-height);
+        border-radius: var(--ph-radius-sm);
+        background: var(--ph-color-state-skeleton);
+        background-image: linear-gradient(
+          90deg,
+          var(--ph-color-state-skeleton) 0%,
+          var(--ph-color-state-skeleton-highlight) 50%,
+          var(--ph-color-state-skeleton) 100%
+        );
+        background-size: 200% 100%;
+        animation: ph-shimmer var(--ph-duration-skeleton) var(--ph-easing-skeleton) infinite;
+      }
+      @keyframes ph-shimmer {
+        from { background-position: 100% 0; }
+        to { background-position: -100% 0; }
+      }
+      @media (prefers-reduced-motion: reduce) {
+        .fixture-skeleton { animation: none; }
+      }
+      code { font-family: var(--ph-typography-font-mono); }
+    </style>
+  </head>
+  <body>
+    <h1>PayHorizon — theme fixtures</h1>
+    <p class="subtitle">
+      PH-S4B-U02 · dark-first + light · <code>[data-theme]</code> · tokens v1 ·
+      PNG-базлайны: Planned (PH-S4B-S10)
+    </p>
+    <div class="toolbar">
+      <button class="btn" type="button" data-set-theme="dark">Dark</button>
+      <button class="btn" type="button" data-set-theme="light">Light</button>
+      <button class="btn" type="button" data-set-theme="system">System</button>
+    </div>
+    <div class="grid">
+      <section class="card fixture-base" data-fixture="base">
+        <h3>base</h3>
+        <p>Текст на фоне страницы через <code>--ph-color-text</code> / <code>--ph-color-bg</code>.</p>
+      </section>
+      <section class="card" data-fixture="error-banner">
+        <h3>error-banner</h3>
+        <div class="fixture-error">Типизированная ошибка адаптера; текст ≥ 4.5:1.</div>
+      </section>
+      <section class="card" data-fixture="unavailable-badge">
+        <h3>unavailable-badge</h3>
+        <span class="fixture-unavailable">unavailable</span>
+      </section>
+      <section class="card" data-fixture="disabled-button">
+        <h3>disabled-button</h3>
+        <button class="fixture-button-disabled" type="button" disabled>Disabled action</button>
+      </section>
+      <section class="card" data-fixture="disabled-input">
+        <h3>disabled-input</h3>
+        <div class="fixture-input-disabled">Read-only field</div>
+      </section>
+      <section class="card" data-fixture="skeleton">
+        <h3>skeleton (декоративный)</h3>
+        <div class="fixture-skeleton" aria-hidden="true"></div>
+      </section>
+    </div>
+    <script src="theme-provider.js"></script>
+    <script>
+      (function () {
+        var buttons = document.querySelectorAll('[data-set-theme]');
+        for (var i = 0; i < buttons.length; i++) {
+          buttons[i].addEventListener('click', function () {
+            var choice = this.getAttribute('data-set-theme');
+            if (choice === 'system') {
+              window.PHTheme.useSystemTheme();
+            } else {
+              window.PHTheme.setTheme(choice);
+            }
+          });
+        }
+      })();
+    </script>
+  </body>
+</html>

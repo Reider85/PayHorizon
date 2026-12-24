@@ -1,0 +1,44 @@
+{
+  "work_item": "PH-S4B-U02",
+  "source": "tools/design/tokens.toml",
+  "generated_by": "cargo run -p ph_design --bin gen_theme_fixtures",
+  "contract": {
+    "attribute": "data-theme",
+    "themes": ["dark", "light"],
+    "default": "dark",
+    "storage_key": "ph-theme",
+    "system_preference": "prefers-color-scheme: light -> light, иначе dark",
+    "fouc": "инлайн bootstrap.js в <head> до подключения tokens.css",
+    "png_baselines": "Planned (PH-S4B-S10; после ADR-PH-0008 amendment и PH-S4B-U12)"
+  },
+  "fixtures": [
+    {
+      "id": "theme-dark",
+      "theme": "dark",
+      "page": "tools/design/theme/theme-fixtures.html?theme=dark",
+      "data_theme": "dark",
+      "states": [
+        {"state": "base","foreground": "text","background": "bg","contrast": "15.96:1","decorative": false},
+        {"state": "error-banner","foreground": "error","background": "surface_error","contrast": "5.45:1","decorative": false},
+        {"state": "unavailable-badge","foreground": "component.badge.unavailable_text","background": "component.badge.unavailable_bg","contrast": "6.19:1","decorative": false},
+        {"state": "disabled-button","foreground": "component.button.disabled_text","background": "component.button.disabled_bg","contrast": "5.40:1","decorative": false},
+        {"state": "disabled-input","foreground": "component.input.disabled_text","background": "component.input.disabled_bg","contrast": "7.04:1","decorative": false},
+        {"state": "skeleton", "foreground": "state-skeleton", "background": "bg", "contrast": "1.48:1", "decorative": true}
+      ]
+    },
+    {
+      "id": "theme-light",
+      "theme": "light",
+      "page": "tools/design/theme/theme-fixtures.html?theme=light",
+      "data_theme": "light",
+      "states": [
+        {"state": "base","foreground": "text","background": "bg","contrast": "16.48:1","decorative": false},
+        {"state": "error-banner","foreground": "error","background": "surface_error","contrast": "5.54:1","decorative": false},
+        {"state": "unavailable-badge","foreground": "component.badge.unavailable_text","background": "component.badge.unavailable_bg","contrast": "6.27:1","decorative": false},
+        {"state": "disabled-button","foreground": "component.button.disabled_text","background": "component.button.disabled_bg","contrast": "5.78:1","decorative": false},
+        {"state": "disabled-input","foreground": "component.input.disabled_text","background": "component.input.disabled_bg","contrast": "6.15:1","decorative": false},
+        {"state": "skeleton", "foreground": "state-skeleton", "background": "bg", "contrast": "1.21:1", "decorative": true}
+      ]
+    }
+  ]
+}

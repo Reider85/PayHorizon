@@ -66,8 +66,12 @@ jobs:
       - uses: Swatinem/rust-cache@v2
       - name: Regenerate design tokens (PH-S0-U01, ph_design)
         run: cargo run -p ph_design --bin gen_tokens
-      - name: WCAG AA contrast gate (PH-S0-U01)
-        run: cargo run -p ph_design --bin check_contrast
+      - name: WCAG AA contrast gate + report (PH-S0-U01, PH-S4B-U02)
+        run: cargo run -p ph_design --bin check_contrast -- --report docs/SPEC/design-contrast-report.md
+      - name: No hardcoded colors lint (PH-S4B-U02)
+        run: cargo run -p ph_design --bin check_color_literals
+      - name: Theme fixtures manifest gate (PH-S4B-U02)
+        run: cargo run -p ph_design --bin gen_theme_fixtures -- --check
       - name: Regenerate UI screens spec (PH-S0-U02, ph_ui_screens)
         run: cargo run -p ph_ui_screens
       - name: UI screens spec gate (PH-S0-U02)
@@ -88,7 +92,7 @@ jobs:
         run: cargo run -p ph_ui_qa -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
 
   dna-determinism-check:
     name: WASM DNA determinism lint (blocking, PH-S1-D06)

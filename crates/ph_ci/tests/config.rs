@@ -261,6 +261,36 @@ fn dna_determinism_lint_job_is_blocking_and_complete() {
 }
 
 #[test]
+fn theme_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_theme_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_design --bin check_color_literals",
+        "# lint disabled",
+    );
+    assert!(ph_ci::validate_theme_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("check_color_literals")));
+
+    let missing_report = workflow.replace(
+        "docs/SPEC/design-contrast-report.md",
+        "docs/SPEC/removed.md",
+    );
+    assert!(ph_ci::validate_theme_gates(root(), &missing_report)
+        .iter()
+        .any(|error| error.contains("design-contrast-report.md")));
+
+    let spec = config.spec().replace("PH-S4B-U02", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U02")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());

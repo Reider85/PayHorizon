@@ -193,6 +193,10 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         "generated-files-check",
         "cargo run -p ph_design --bin gen_tokens",
         "cargo run -p ph_design --bin check_contrast",
+        "cargo run -p ph_design --bin check_color_literals",
+        "cargo run -p ph_design --bin gen_theme_fixtures -- --check",
+        "docs/SPEC/design-contrast-report.md",
+        "docs/SPEC/design-theme-fixtures.json",
         "cargo run -p ph_ui_screens",
         "cargo run -p ph_ui_screens -- --check",
         "cargo run -p ph_i18n",
@@ -301,6 +305,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S0-U05",
         "PH-S1-S05",
         "PH-S1-D06",
+        "PH-S4B-U02",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -435,6 +440,46 @@ pub fn validate_fuzz(root: &Path, workflow: &str) -> Vec<String> {
         if !root.join(&seeds_path).is_dir() {
             errors.push(format!("нет seed-набора: {seeds_path}"));
         }
+    }
+
+    errors
+}
+
+/// Блокирующие гейты темизации PH-S4B-U02: отчёт контраста, линт цветов,
+/// манифест скриншот-фикстур и провайдер `[data-theme]`.
+pub fn validate_theme_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "tools/design/theme/bootstrap.js",
+        "tools/design/theme/theme-provider.js",
+        "tools/design/theme/theme-fixtures.html",
+        "docs/SPEC/design-theme-v1.md",
+        "docs/SPEC/design-contrast-report.md",
+        "docs/SPEC/design-theme-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта темизации: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U02)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_design --bin check_contrast -- --report docs/SPEC/design-contrast-report.md",
+        "cargo run -p ph_design --bin check_color_literals",
+        "cargo run -p ph_design --bin gen_theme_fixtures -- --check",
+        "docs/SPEC/design-contrast-report.md",
+        "docs/SPEC/design-theme-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U02)".to_owned());
     }
 
     errors

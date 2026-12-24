@@ -100,7 +100,7 @@ border_unavailable = "#6A3FA0"
 # v1: цвета компонентов, отдельно для каждой темы; значения — hex или ссылки
 # на базовые/state-токены (например bg = "surface"). Фактические пары контраста
 # фиксируются в [[contrast.pairs]] и проверяются check_contrast; минимум среди
-# всех 76 пар — 4.95:1 (dark/state-offline-surface).
+# всех 76 пар — 4.88:1 (light/state-offline-surface).
 [color.dark.component.button]
 bg = "accent"
 bg_hover = "#6E9BFF"

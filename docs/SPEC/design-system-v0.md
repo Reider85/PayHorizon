@@ -1,6 +1,6 @@
 # PayHorizon — Design system v0 / v1 (PH-S0-U01, PH-S4B-U01)
 
-> **Версия:** 0 (§1–§5, реализовано в PH-S0-U01) + 1 (§6, реализовано в PH-S4B-U01). **Статус:** `tokens.toml` v1 — реализовано (PH-S4B-U01); стек рендеринга по-прежнему не выбран.
+> **Версия:** 0 (§1–§5, реализовано в PH-S0-U01) + 1 (§6, PH-S4B-U01) + темизация (§7, PH-S4B-U02). **Статус:** `tokens.toml` v1 и темы dark/light — реализованы; стек рендеринга по-прежнему не выбран.
 > **Основание:** [ADR-PH-0007](../../docs/ADR/ADR-PH-0007-ui-design-system.md), ARCHITECT §14, AI-8.
 > **Honesty:** стек рендеринга не выбран (ADR-PH-0008 отложен); конкретные значения палитры и
 > метрик — **proposal**, т.к. в ADR/ARCHITECT чисел нет. Контраст посчитан `ph_design` и
@@ -104,7 +104,7 @@
 ### 6.3 Контраст и состояния
 
 - Все 76 пар «текст/фон» в обеих темах проходят `check_contrast` с порогом `min_centi = 450`
-  (≥ 4.50:1, WCAG AA); минимальный фактический запас — **4.95:1** (`dark/state-offline-surface`).
+  (≥ 4.50:1, WCAG AA); минимальный фактический запас — **4.88:1** (`light/state-offline-surface`).
 - Disabled-текст проверяется тем же порогом ≥ 4.5:1 (более читаемый вариант, без ослабления
   контраста); отдельное правило WCAG для disabled закрепляется в PH-S4B-U02.
 - `skeleton` / `skeleton_highlight` не несут текста и не входят в текстовые контрастные пары;
@@ -134,3 +134,30 @@
 - [x] `check_contrast` зелёный на всех 76 парах ≥ 4.5:1.
 - [x] Сгенерированный `docs/SPEC/ui-qa-baseline.md` использует фактическое число пар (без хардкода «30»).
 - [x] Токены стек-независимы: ни одного импорта UI-фреймворка; `cargo fmt`/`clippy`/`test --workspace` зелёные.
+
+---
+
+## 7. Темизация: dark-first + light (PH-S4B-U02)
+
+> **Основание:** [ADR-PH-0007](../../docs/ADR/ADR-PH-0007-ui-design-system.md), ARCHITECT §14, §15 (AI-8), §16 (V-UI-01).
+> **Honesty:** стек рендеринга не выбран (ADR-PH-0008; триггер не закрыт), поэтому реализация стек-независима (plain JS/CSS), а PNG-скриншот-базлайны отложены до PH-S4B-U11/U12/S10. Полный контракт — в [design-theme-v1.md](design-theme-v1.md).
+
+| Артефакт | Роль |
+|---|---|
+| [`tools/design/theme/bootstrap.js`](../../tools/design/theme/bootstrap.js) | синхронный FOUC-бутстрап в `<head>` до `tokens.css` |
+| [`tools/design/theme/theme-provider.js`](../../tools/design/theme/theme-provider.js) | `PHTheme`: выбор/сохранение темы, дефолт `prefers-color-scheme`, подписки |
+| [`tools/design/theme/theme-fixtures.html`](../../tools/design/theme/theme-fixtures.html) | витрина обеих тем и состояний, только `var(--ph-*)` |
+| [`docs/SPEC/design-contrast-report.md`](design-contrast-report.md) | регенерируемый отчёт `check_contrast` по всем 76 парам + состояния |
+| [`docs/SPEC/design-theme-fixtures.json`](design-theme-fixtures.json) | манифест фикстур для screenshot-diff PH-S4B-S10 |
+
+**Правила:**
+1. Цвета компонентов — только через токены (`var(--ph-*)` / `tokens.rs`); блокирующий линт `cargo run -p ph_design --bin check_color_literals` в `generated-files-check`. Разрешены литералы только в `tokens.toml` и сгенерированных `tokens.css`/`tokens.rs`.
+2. Контраст ≥ 4.5:1 (WCAG AA) проверяется на всех 76 текстовых парах, включая состояния error-баннера, unavailable-бейджа и disabled-контролов; disabled закреплён по более строгому правилу (≥ 4.5:1 без исключения WCAG 1.4.3); `skeleton` — декоративная заливка, фактические ratios честно выводятся в отчёте без пометки «pass» по текстовому гейту.
+3. Регенерация отчёта и манифеста — часть `generated-files-check` (`git diff --exit-code`).
+
+### 7.1 Definition of Done (PH-S4B-U02)
+
+- [x] Dark-first + light через `[data-theme]`, FOUC-защита, сохранение выбора, дефолт `prefers-color-scheme`.
+- [x] Линт цветов и отчёт контраста в блокирующих CI-гейтах.
+- [x] HTML-фикстура обеих тем + манифест (PNG-базлайны — `Planned`, PH-S4B-S10).
+- [x] `gen_tokens --check`, `check_contrast`, `check_color_literals`, `gen_theme_fixtures --check`, `cargo fmt`/`clippy`/`test --workspace` зелёные.

@@ -109,7 +109,7 @@
 | V-A2A-01 | делегационные циклы / бесконечные цепочки | AI-6 | depth ≤ 3, ацикличность графа, погашение escrow строго в порядке хопов | ARCHITECT §13, §15; ADR-PH-0006 | Не покрыт; Planned: [PH-S4A-A05](BACKLOG.md) |
 | V-A2A-02 | фейковые отзывы (ENDORSE без settle) | AI-7 | A2A_ENDORSE {task_id, settle_txid, score} валиден только при реальном settle | ARCHITECT §13, §15; ADR-PH-0006 | Не покрыт; Planned: [PH-S4A-A06](BACKLOG.md) |
 | V-A2A-03 | discovery-спам, Sybil-карточки | — (в ARCHITECT §15 нет прямого AI-*; enforcement — ADR-PH-0006 и лимиты DHT) | Agent Card TTL 24 ч, per-peer rate limit, лимит открытых escrow и карточек per /16 | ARCHITECT §13, §16; ADR-PH-0006 | Не покрыт; Planned: [PH-S4A-A07](BACKLOG.md) |
-| V-UI-01 | a11y-регрессия | AI-8 | контраст ≥ 4.5:1 во всех темах, axe-core CI-gate на каждый экран | ARCHITECT §14, §15; ADR-PH-0007 | Не покрыт; Planned: [PH-S4B-U02](BACKLOG.md) |
+| V-UI-01 | a11y-регрессия | AI-8 | контраст ≥ 4.5:1 во всех темах, axe-core CI-gate на каждый экран | ARCHITECT §14, §15; ADR-PH-0007 | Частично закрыт: [PH-S4B-U02](BACKLOG.md) — контраст 76 пар ≥ 4.5:1, линт цветов и темы в CI; axe-core на экраны — Planned: [PH-S4B-S10](BACKLOG.md) |
 | V-UI-02 | фиктивные данные в UI (ложное чувство достоверности) | AI-8 | unavailable-бейдж, источник у каждого значения (txid/round/метрика), ревью-чек-лист | ARCHITECT §14, §15; ADR-PH-0007 | Не покрыт; Planned: [PH-S4B-U03](BACKLOG.md) |
 
 ## 3. Разрывы G1–G10
