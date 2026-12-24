@@ -54,3 +54,15 @@ fn unknown_cells_are_explicit_and_unverifiable_candidates_are_marked() {
     assert!(generated.contains("[fact]"));
     assert!(generated.contains("proposal — Solid 2.0"));
 }
+
+#[test]
+fn refreshed_official_facts_and_deferred_trigger_are_present() {
+    let generated = format_ui_stack_criteria_matrix();
+    assert!(generated.contains("https://nextjs.org/docs/app/guides/streaming"));
+    assert!(generated.contains("https://nextjs.org/docs/app/guides/internationalization"));
+    assert!(generated.contains("https://v2.tauri.app/start/frontend/"));
+    assert!(generated.contains("~600 КБ"));
+    assert!(generated.contains("триггер НЕ выполнен"));
+    assert!(generated.contains("ADR-PH-0008 amendment не принимался"));
+    assert!(generated.contains(DECISION_DEFERRED));
+}

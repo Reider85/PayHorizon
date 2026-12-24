@@ -114,7 +114,7 @@
 | PH-S4B-U08 | Командная палитра (⌘K), keyboard-first, live-обновления SSE/WebSocket | P2 | Planned | ARCHITECT §14 |
 | PH-S4B-U09 | i18n en/ru/zh из одного источника, паритет строк — CI-gate | P2 | Planned | ADR-PH-0007 |
 | PH-S4B-S10 | QA-гейты: axe-core (WCAG AA), Lighthouse ≥ 90, screenshot-diff | P2 | Planned | AI-8; KPI §6.1 |
-| PH-S4B-U11 | ADR-PH-0008 amendment: выбор rendering-стека (триггер: закрытие 4A + tokens v1) | P1 | Planned | [ADR-PH-0008](../docs/ADR/ADR-PH-0008-ui-stack-deferred.md) |
+| PH-S4B-U11 | ADR-PH-0008 amendment: выбор rendering-стека (триггер: закрытие 4A + tokens v1) | P1 | Planned — триггер НЕ выполнен на 2026-12-24: Stage 4A (PH-S4-A01..A10, PH-S4-I11, PH-S4-S12) и `tokens.toml` v1 (PH-S4B-U01) в статусе Planned; по п.1 промпта решение не принято, ADR-PH-0008 amendment не оформлялся; матрица обновлена свежими официальными фактами (v0.1), `ph_ui_stack` и `--check` зелёные | [ADR-PH-0008](../docs/ADR/ADR-PH-0008-ui-stack-deferred.md); [ui-stack-criteria-matrix.md v0.1](../docs/SPEC/ui-stack-criteria-matrix.md); `crates/ph_ui_stack`; [prompt-stage1.md §3](prompt-stage1.md) |
 
 ## Stage 5 — Экономика и якорный мост (ROADMAP §3)
 

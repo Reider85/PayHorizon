@@ -28,13 +28,17 @@ use std::path::{Path, PathBuf};
 /// Генерируемый документ.
 pub const OUTPUT_PATH: &str = "docs/SPEC/ui-stack-criteria-matrix.md";
 /// Версия документа.
-pub const DOC_VERSION: &str = "v0";
+pub const DOC_VERSION: &str = "v0.1";
 /// Явная пометка об отложенном решении (обязательна в шапке).
 pub const DECISION_DEFERRED: &str =
     "Решение отложено до ADR-PH-0008 amendment; этот документ — вход, не решение";
 /// Триггер решения из ADR-PH-0008 и BACKLOG (PH-S4B-U11).
 pub const DECISION_TRIGGER: &str =
     "закрытие Stage 4A + готовность tokens.toml v1 → ADR-PH-0008 amendment (PH-S4B-U11)";
+/// Факт проверки триггера в PH-S4B-U11 (обновление матрицы без принятия решения).
+pub const TRIGGER_STATUS_NOTE: &str = "Проверка 2026-12-24 (PH-S4B-U11): триггер НЕ выполнен — Stage 4A (PH-S4-A01..A10, PH-S4-I11, PH-S4-S12) и tokens.toml v1 (PH-S4B-U01) в статусе Planned; решение отложено, ADR-PH-0008 amendment не принимался";
+/// Honesty-пометка об источниках после обновления фактов.
+pub const HONESTY_NOTE: &str = "Honesty: веса — proposal (финальные — предмет ADR); `[fact]` — подтверждено официальной документацией со ссылкой, `proposal` — оценка, `unknown` — факт не подтверждён. Факты обновлены 2026-12-24 (PH-S4B-U11): nextjs.org/docs, react.dev/learn и v2.tauri.app доступны; неподтверждённые ячейки остались `unknown`";
 
 /// Статус факта в ячейке матрицы.
 #[derive(Clone, Copy, Debug, Eq, PartialEq)]
@@ -172,9 +176,9 @@ pub const CRITERIA: [Criterion; 9] = [
     },
 ];
 
-const UNVERIFIED_NEXT: &str = "unknown — официальные документы nextjs.org/docs и react.dev были недоступны при сборе фактов; подтвердить в ADR-PH-0008 amendment";
+const UNVERIFIED_NEXT: &str = "unknown — официальные документы nextjs.org/docs и react.dev не зафиксировали поддержку интерактивного DAG; библиотека графов не выбрана, подтвердить в ADR-PH-0008 amendment";
 const UNVERIFIED_TAURI: &str =
-    "unknown — v2.tauri.app был недоступен при сборе фактов; подтвердить в ADR-PH-0008 amendment";
+    "unknown — v2.tauri.app не регламентирует SSE/WebSocket-транспорт; подтвердить в ADR-PH-0008 amendment";
 
 pub const CANDIDATES: [Candidate<'static>; 4] = [
     Candidate {
@@ -266,9 +270,9 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
             CandidateFact {
                 criterion: "live-updates",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Next.js: Route Handlers поддерживают потоковый ответ через Web Streams API (включая SSE); клиентские компоненты — через fetch/SWR/React Query; WebSocket-транспорт документацией не регламентируется",
+                    source_url: "https://nextjs.org/docs/app/guides/streaming",
                 },
             },
             CandidateFact {
@@ -283,7 +287,7 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
                 criterion: "keyboard-first",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
+                    value: "unknown — Next.js/React документируют Ctrl+K/Cmd+K только для поиска по документации; командная палитра приложения и keyboard-first навигация не зафиксированы",
                     source_url: "",
                 },
             },
@@ -291,7 +295,7 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
                 criterion: "a11y-tooling",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
+                    value: "unknown — axe-core и WCAG AA в официальной документации Next.js/React не зафиксированы; аудит и инструментарий проверяются в Stage 4B",
                     source_url: "",
                 },
             },
@@ -299,39 +303,39 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
                 criterion: "lighthouse",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
+                    value: "unknown — порог ≥ 90 является KPI PayHorizon, а не свойством стека; нужен замер на эталонном раннере",
                     source_url: "",
                 },
             },
             CandidateFact {
                 criterion: "ssr-seo",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Next.js: App Router (Server Components, streaming, generateMetadata для HTML-limited ботов) и Pages Router; SSR/SEO из коробки",
+                    source_url: "https://nextjs.org/docs",
                 },
             },
             CandidateFact {
                 criterion: "i18n",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Next.js: internationalized routing через app/[lang], Accept-Language, generateStaticParams и серверную загрузку словарей без влияния на client bundle; en/ru/zh и паритет строк — ADR-PH-0007/ph_i18n",
+                    source_url: "https://nextjs.org/docs/app/guides/internationalization",
                 },
             },
             CandidateFact {
                 criterion: "churn-risk",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Next.js: App Router использует встроенные React canary (включают стабильные изменения React 19), Pages Router — версию React из package.json; количественной метрики churn-риска документация не приводит",
+                    source_url: "https://nextjs.org/docs",
                 },
             },
             CandidateFact {
                 criterion: "bundle-size",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_NEXT,
+                    value: "unknown — Next.js документирует code splitting и server-only словари, но числовые kB для explorer-страниц не приводит; нужен замер",
                     source_url: "",
                 },
             },
@@ -435,7 +439,7 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
                 criterion: "delegation-dag",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_TAURI,
+                    value: "unknown — поддержка интерактивного DAG в официальной документации Tauri не зафиксирована; библиотека графов не выбрана",
                     source_url: "",
                 },
             },
@@ -443,7 +447,7 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
                 criterion: "keyboard-first",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_TAURI,
+                    value: "unknown — документация Tauri не фиксирует командную палитру и keyboard-first навигацию",
                     source_url: "",
                 },
             },
@@ -451,7 +455,7 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
                 criterion: "a11y-tooling",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_TAURI,
+                    value: "unknown — axe-core и WCAG AA в официальной документации Tauri не зафиксированы; аудит — PH-S4B-S10",
                     source_url: "",
                 },
             },
@@ -466,33 +470,33 @@ pub const CANDIDATES: [Candidate<'static>; 4] = [
             CandidateFact {
                 criterion: "ssr-seo",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: "unknown — SSR/SEO неприменимы к desktop-обвязке; уточнить при ADR-PH-0008 amendment",
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Tauri: статический веб-хост для SSG/SPA/MPA; серверные альтернативы (SSR) нативно не поддерживаются",
+                    source_url: "https://v2.tauri.app/start/frontend/",
                 },
             },
             CandidateFact {
                 criterion: "i18n",
                 fact: Fact {
                     status: FactStatus::Unknown,
-                    value: UNVERIFIED_TAURI,
+                    value: "unknown — документация Tauri не описывает инфраструктуру en/ru/zh и паритет строк (закрывается ADR-PH-0007/ph_i18n)",
                     source_url: "",
                 },
             },
             CandidateFact {
                 criterion: "churn-risk",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: UNVERIFIED_TAURI,
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Tauri 2.0 — актуальная мажорная ветка; документация v1 размещена отдельно (v1.tauri.app); количественной метрики churn-риска нет",
+                    source_url: "https://v2.tauri.app/",
                 },
             },
             CandidateFact {
                 criterion: "bundle-size",
                 fact: Fact {
-                    status: FactStatus::Unknown,
-                    value: "unknown — размер desktop-бандла не подтверждён официальной документацией",
-                    source_url: "",
+                    status: FactStatus::Verified,
+                    value: "Tauri 2.0: размер приложения может составлять всего ~600 КБ за счёт использования нативного веб-рендерера ОС",
+                    source_url: "https://v2.tauri.app/",
                 },
             },
         ],
@@ -773,10 +777,7 @@ pub fn format_ui_stack_criteria_matrix() -> String {
         "> **Основание:** [ADR-PH-0008](../../docs/ADR/ADR-PH-0008-ui-stack-deferred.md), [ADR-PH-0007](../../docs/ADR/ADR-PH-0007-ui-design-system.md), [ARCHITECT.md](../../analytics/ARCHITECT.md) §14/§15, [ROADMAP.md](../../analytics/ROADMAP.md) §6.1, [промпт PH-S0-U04](../../analytics/prompt-stage0.md)."
     );
     let _ = writeln!(out, "> **Триггер решения:** {DECISION_TRIGGER}.");
-    let _ = writeln!(
-        out,
-        "> **Honesty:** веса — proposal (финальные — предмет ADR); `[fact]` — подтверждено официальной документацией со ссылкой, `proposal` — оценка, `unknown` — факт не подтверждён. Документы nextjs.org/docs, react.dev и v2.tauri.app были недоступны при сборе фактов, поэтому их ячейки — `unknown`."
-    );
+    let _ = writeln!(out, "> **{HONESTY_NOTE}.**");
     let _ = writeln!(out);
 
     let _ = writeln!(out, "## 1. Критерии и веса (proposal)");
@@ -860,6 +861,7 @@ pub fn format_ui_stack_criteria_matrix() -> String {
     let _ = writeln!(out, "## 5. Триггер решения и связи");
     let _ = writeln!(out);
     let _ = writeln!(out, "- {DECISION_TRIGGER}.");
+    let _ = writeln!(out, "- {TRIGGER_STATUS_NOTE}.");
     let _ = writeln!(
         out,
         "- Решение оформляется коротким amendment к [ADR-PH-0008](../../docs/ADR/ADR-PH-0008-ui-stack-deferred.md), не правкой по факту."
@@ -884,7 +886,7 @@ pub fn format_ui_stack_criteria_matrix() -> String {
         out,
         "- [x] Документ генерируется из модели и проверяется `--check`."
     );
-    let _ = writeln!(out, "- [ ] Факты по react.dev, nextjs.org и v2.tauri.app — при доступности официальных документов.");
+    let _ = writeln!(out, "- [x] Факты по nextjs.org/docs и v2.tauri.app обновлены (PH-S4B-U11, 2026-12-24); react.dev/learn доступен, корень react.dev — 404; неподтверждённые ячейки — `unknown`.");
     let _ = writeln!(out, "- [ ] Выбор стека — только ADR-PH-0008 amendment (PH-S4B-U11), после Stage 4A и tokens v1.");
 
     out
