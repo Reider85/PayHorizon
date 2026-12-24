@@ -291,6 +291,36 @@ fn theme_gates_are_blocking_and_complete() {
 }
 
 #[test]
+fn states_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_states_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_states --bin gen_states_catalog -- --check",
+        "# states check disabled",
+    );
+    assert!(ph_ci::validate_states_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("gen_states_catalog -- --check")));
+
+    let missing_manifest = workflow.replace(
+        "docs/SPEC/ui-states-fixtures.json",
+        "docs/SPEC/removed.json",
+    );
+    assert!(ph_ci::validate_states_gates(root(), &missing_manifest)
+        .iter()
+        .any(|error| error.contains("ui-states-fixtures.json")));
+
+    let spec = config.spec().replace("PH-S4B-U03", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U03")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());

@@ -306,6 +306,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S1-S05",
         "PH-S1-D06",
         "PH-S4B-U02",
+        "PH-S4B-U03",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -480,6 +481,47 @@ pub fn validate_theme_gates(root: &Path, workflow: &str) -> Vec<String> {
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U02)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующие гейты состояний данных PH-S4B-U03: кодген/сверка каталога,
+/// спеки и манифеста, линт литеральных цветов в новых артефактах.
+pub fn validate_states_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "crates/ph_ui_states/src/lib.rs",
+        "tools/design/states/states.css",
+        "tools/design/states/states-catalog.html",
+        "docs/SPEC/ui-states-v0.md",
+        "docs/SPEC/ui-states-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта состояний данных: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U03)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_ui_states --bin gen_states_catalog",
+        "cargo run -p ph_ui_states --bin gen_states_catalog -- --check",
+        "cargo run -p ph_design --bin check_color_literals",
+        "tools/design/states/states.css",
+        "tools/design/states/states-catalog.html",
+        "docs/SPEC/ui-states-v0.md",
+        "docs/SPEC/ui-states-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U03)".to_owned());
     }
 
     errors

@@ -1,0 +1,10 @@
+[package]
+name = "ph_ui_states"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon: DataState, unavailable-бейдж и каталог состояний (PH-S4B-U03)"
+
+[dependencies]
+ph_design = { path = "../ph_design" }
+ph_i18n = { path = "../ph_i18n" }
+ph_ui_screens = { path = "../ph_ui_screens" }

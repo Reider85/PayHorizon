@@ -1,9 +1,10 @@
 # PayHorizon — CI-контур (PH-S0-O08)
 
-> **Версия:** 1.4. **Статус:** Stage 0 — реализован (PH-S0-O08); fuzz-контур переведён в
+> **Версия:** 1.5. **Статус:** Stage 0 — реализован (PH-S0-O08); fuzz-контур переведён в
 > блокирующий режим PH-S1-S05; добавлен эталонный раннер бенчмарков C01–C04 (PH-S1-S05);
 > добавлен блокирующий гейт детерминизма WASM DNA (PH-S1-D06); добавлены гейты темизации
-> PH-S4B-U02 (отчёт контраста, линт цветов, манифест фикстур); сопровождение — PH-T-OPS03.
+> PH-S4B-U02 (отчёт контраста, линт цветов, манифест фикстур); добавлены гейты состояний
+> данных PH-S4B-U03 (кодген каталога, спеки и манифеста); сопровождение — PH-T-OPS03.
 > **Артефакты:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
 > [`rust-toolchain.toml`](../../rust-toolchain.toml), валидатор [`ph_ci`](../../crates/ph_ci/src/lib.rs).
 >
@@ -45,7 +46,7 @@ criterion 0.5.1; параметры `--warm-up-time 0.5 --measurement-time 1 --s
 | `check` (matrix) | `cargo clippy --workspace --all-targets -- -D warnings` | линты без предупреждений |
 | `check` (matrix) | `cargo build --workspace --all-targets` | сборка всех таргетов |
 | `check` (matrix) | `cargo test --workspace` | тесты, включая `ph_ci` |
-| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast -- --report docs/SPEC/design-contrast-report.md`, `cargo run -p ph_design --bin check_color_literals`, `cargo run -p ph_design --bin gen_theme_fixtures -- --check`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `cargo run -p ph_i18n`, `cargo run -p ph_i18n -- --check`, `cargo run -p ph_i18n --bin check_i18n_parity`, `cargo run -p ph_ui_stack`, `cargo run -p ph_ui_stack -- --check`, `cargo run -p ph_ui_qa`, `cargo run -p ph_ui_qa -- --check`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 + отчёт по состояниям (PH-S0-U01, PH-S4B-U02), линт запрета хардкода цветов и манифест фикстур тем (PH-S4B-U02), карта экранов по модели (PH-S0-U02), i18n-паритет en/ru/zh (PH-S0-U03), матрица критериев стека (PH-S0-U04), QA/a11y/honesty-базлайн (PH-S0-U05) |
+| `generated-files-check` | `cargo run -p ph_design --bin gen_tokens`, `cargo run -p ph_design --bin check_contrast -- --report docs/SPEC/design-contrast-report.md`, `cargo run -p ph_design --bin check_color_literals`, `cargo run -p ph_design --bin gen_theme_fixtures -- --check`, `cargo run -p ph_ui_screens`, `cargo run -p ph_ui_screens -- --check`, `cargo run -p ph_i18n`, `cargo run -p ph_i18n -- --check`, `cargo run -p ph_i18n --bin check_i18n_parity`, `cargo run -p ph_ui_stack`, `cargo run -p ph_ui_stack -- --check`, `cargo run -p ph_ui_qa`, `cargo run -p ph_ui_qa -- --check`, `cargo run -p ph_ui_states --bin gen_states_catalog`, `cargo run -p ph_ui_states --bin gen_states_catalog -- --check`, `git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json` | запрет ручных правок сгенерированных файлов, контраст ≥ 4.5:1 + отчёт по состояниям (PH-S0-U01, PH-S4B-U02), линт запрета хардкода цветов и манифест фикстур тем (PH-S4B-U02), карта экранов по модели (PH-S0-U02), i18n-паритет en/ru/zh (PH-S0-U03), матрица критериев стека (PH-S0-U04), QA/a11y/honesty-базлайн (PH-S0-U05), каталог состояний + спека + манифест фикстур (PH-S4B-U03) |
 | `dna-determinism-check` | `cargo test -p ph_dna`, `cargo run -p ph_dna --bin dna_lint -- --check docs/SPEC/vectors/dna-determinism-lint.json` | блокирующий гейт PH-S1-D06: golden-векторы статического линта (`wasmparser`) и политики `wasmi`, ADR-PH-0011, `docs/SPEC/dna-determinism-lint.md` |
 | `bench-stage1` | `cargo bench -p ph_crypto --bench libs_selection\|ecvrf\|accumulator -- --warm-up-time 0.5 --measurement-time 1 --sample-size 10`, загрузка артефакта `bench-stage1-results` (`*.txt` + `target/criterion/**/new/estimates.json`), однократная публикация медиан в `docs/SPEC/bench-stage1-ci.json` (если файл отсутствует, `[skip ci]`) | measurement C01–C04 на эталонном `windows-latest` (MSVC 1.97.1) для сверки с SLO ARCHITECT §7; латентность не тестовый гейт, пороговых assert'ов нет |
 | `fuzz-check` | `cargo check --manifest-path fuzz/Cargo.toml`, `cargo fuzz build`, копирование `fuzz/seeds/<target>/` в `fuzz/corpus/<target>/`, `cargo fuzz run <target> -- -max_total_time=60` для пяти таргетов | блокирующий fuzz-прогон PH-S1-S05: десериализация wire v1 (tx + witness), algId, VRF-proof, accumulator-proof, G8-пересчёт; отслеживаемые сиды в `fuzz/seeds/<target>/` (`fuzz/corpus/` в `.gitignore`) |
@@ -75,7 +76,7 @@ criterion 0.5.1; параметры `--warm-up-time 0.5 --measurement-time 1 --s
 PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в этой спеке,
 наличие fuzz-таргетов и отслеживаемого seed-набора в `fuzz/seeds/`, отсутствие advisory-статуса у `fuzz-check`
 (блокирующий `cargo fuzz run`), наличие крейта `ph_dna`, golden-векторов и полноту джобы `dna-determinism-check` (`validate_dna_lint`: pinned 1.97.1, кеш, `cargo test -p ph_dna`, `dna_lint --check`, без advisory), а также полноту джобы `bench-stage1` (`validate_bench_stage1`:
-эталонный `windows-latest`, pinned 1.97.1, кеш, три criterion-бенча с фиксированными параметрами и артефакт замеров), а также полноту гейтов темизации `validate_theme_gates` (`check_contrast` с регенерацией отчёта, `check_color_literals`, `gen_theme_fixtures -- --check`, артефакты `tools/design/theme/`, без advisory).
+эталонный `windows-latest`, pinned 1.97.1, кеш, три criterion-бенча с фиксированными параметрами и артефакт замеров), а также полноту гейтов темизации `validate_theme_gates` (`check_contrast` с регенерацией отчёта, `check_color_literals`, `gen_theme_fixtures -- --check`, артефакты `tools/design/theme/`, без advisory), а также гейты состояний данных `validate_states_gates` (`gen_states_catalog` и `--check`, `check_color_literals`, артефакты `tools/design/states/`, `docs/SPEC/ui-states-v0.md`, `docs/SPEC/ui-states-fixtures.json`, без advisory).
 Тесты: `cargo test --workspace`, включая proptest-шаблон
 `crates/ph_ci/tests/property_template.rs`.
 
@@ -102,3 +103,7 @@ PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в это�
 - PH-S4B-U02 — темизация dark-first + light: отчёт контраста [design-contrast-report.md](design-contrast-report.md),
    линт `check_color_literals`, манифест [design-theme-fixtures.json](design-theme-fixtures.json);
    спецификация — [design-theme-v1.md](design-theme-v1.md), провайдер — `tools/design/theme/`.
+ - PH-S4B-U03 — состояния данных и unavailable-бейдж: [ui-states-v0.md](ui-states-v0.md),
+   каталог [states-catalog.html](../tools/design/states/states-catalog.html),
+   манифест [ui-states-fixtures.json](ui-states-fixtures.json), крейт `crates/ph_ui_states`,
+   кодген `gen_states_catalog`; SPA/Storybook-интеграция и PNG-базлайны — `Planned` (U11/U12/S10).

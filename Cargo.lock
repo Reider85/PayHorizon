@@ -1651,6 +1651,15 @@ name = "ph_ui_stack"
 version = "0.1.0"
 
 [[package]]
+name = "ph_ui_states"
+version = "0.1.0"
+dependencies = [
+ "ph_design",
+ "ph_i18n",
+ "ph_ui_screens",
+]
+
+[[package]]
 name = "pin-project-lite"
 version = "0.2.19"
 source = "registry+https://github.com/rust-lang/crates.io-index"

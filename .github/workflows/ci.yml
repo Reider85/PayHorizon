@@ -90,9 +90,13 @@ jobs:
         run: cargo run -p ph_ui_qa
       - name: UI QA baseline gate (PH-S0-U05)
         run: cargo run -p ph_ui_qa -- --check
+      - name: Regenerate states catalog and manifest (PH-S4B-U03, ph_ui_states)
+        run: cargo run -p ph_ui_states --bin gen_states_catalog
+      - name: States catalog gate (PH-S4B-U03)
+        run: cargo run -p ph_ui_states --bin gen_states_catalog -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json
 
   dna-determinism-check:
     name: WASM DNA determinism lint (blocking, PH-S1-D06)

@@ -4,6 +4,7 @@ members = [
     "crates/ph_ci",
     "crates/ph_design",
     "crates/ph_ui_screens",
+    "crates/ph_ui_states",
     "crates/ph_i18n",
     "crates/ph_ui_stack",
     "crates/ph_ui_qa",

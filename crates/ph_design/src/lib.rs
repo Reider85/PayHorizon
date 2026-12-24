@@ -1392,7 +1392,11 @@ fn collect_ui_sources(root: &Path, dir: &Path, out: &mut Vec<PathBuf>) {
 
 /// Каталоги исходников UI, где хардкод цветов запрещён (PH-S4B-U02).
 pub fn color_lint_roots(root: &Path) -> Vec<PathBuf> {
-    let mut paths = vec![root.join(THEME_DIR), root.join("src/ui")];
+    let mut paths = vec![
+        root.join(THEME_DIR),
+        root.join("tools/design/states"),
+        root.join("src/ui"),
+    ];
     let crates_dir = root.join("crates");
     if let Ok(entries) = fs::read_dir(&crates_dir) {
         let mut ui_crates: Vec<PathBuf> = entries
