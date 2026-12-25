@@ -1395,6 +1395,7 @@ pub fn color_lint_roots(root: &Path) -> Vec<PathBuf> {
     let mut paths = vec![
         root.join(THEME_DIR),
         root.join("tools/design/states"),
+        root.join("tools/design/explorer"),
         root.join("src/ui"),
     ];
     let crates_dir = root.join("crates");

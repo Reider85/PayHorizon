@@ -1,0 +1,10 @@
+[package]
+name = "ph_ui_explorer"
+version = "0.1.0"
+edition = "2021"
+description = "PayHorizon: стек-независимый экран Explorer, контракт адаптера и фикстуры состояний (PH-S4B-U04)"
+
+[dependencies]
+ph_i18n = { path = "../ph_i18n" }
+ph_ui_screens = { path = "../ph_ui_screens" }
+ph_ui_states = { path = "../ph_ui_states" }

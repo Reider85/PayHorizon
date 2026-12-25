@@ -94,9 +94,13 @@ jobs:
         run: cargo run -p ph_ui_states --bin gen_states_catalog
       - name: States catalog gate (PH-S4B-U03)
         run: cargo run -p ph_ui_states --bin gen_states_catalog -- --check
+      - name: Regenerate Explorer screen and fixtures (PH-S4B-U04, ph_ui_explorer)
+        run: cargo run -p ph_ui_explorer --bin gen_explorer
+      - name: Explorer screen gate (PH-S4B-U04)
+        run: cargo run -p ph_ui_explorer --bin gen_explorer -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json
 
   dna-determinism-check:
     name: WASM DNA determinism lint (blocking, PH-S1-D06)

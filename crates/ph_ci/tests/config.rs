@@ -321,6 +321,36 @@ fn states_gates_are_blocking_and_complete() {
 }
 
 #[test]
+fn explorer_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_explorer_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_explorer --bin gen_explorer -- --check",
+        "# explorer check disabled",
+    );
+    assert!(ph_ci::validate_explorer_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("gen_explorer -- --check")));
+
+    let missing_manifest = workflow.replace(
+        "docs/SPEC/ui-explorer-fixtures.json",
+        "docs/SPEC/removed.json",
+    );
+    assert!(ph_ci::validate_explorer_gates(root(), &missing_manifest)
+        .iter()
+        .any(|error| error.contains("ui-explorer-fixtures.json")));
+
+    let spec = config.spec().replace("PH-S4B-U04", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U04")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());

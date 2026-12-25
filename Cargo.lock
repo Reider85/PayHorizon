@@ -1635,6 +1635,15 @@ name = "ph_threat"
 version = "0.1.0"
 
 [[package]]
+name = "ph_ui_explorer"
+version = "0.1.0"
+dependencies = [
+ "ph_i18n",
+ "ph_ui_screens",
+ "ph_ui_states",
+]
+
+[[package]]
 name = "ph_ui_qa"
 version = "0.1.0"
 dependencies = [

@@ -307,6 +307,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S1-D06",
         "PH-S4B-U02",
         "PH-S4B-U03",
+        "PH-S4B-U04",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -522,6 +523,51 @@ pub fn validate_states_gates(root: &Path, workflow: &str) -> Vec<String> {
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U03)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующие гейты экрана Explorer PH-S4B-U04: кодген/сверка экрана,
+/// витрины состояний, спеки и манифеста фикстур, линт литеральных цветов.
+pub fn validate_explorer_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "crates/ph_ui_explorer/src/lib.rs",
+        "tools/design/explorer/explorer.css",
+        "tools/design/explorer/explorer.html",
+        "tools/design/explorer/explorer.js",
+        "tools/design/explorer/explorer-states.html",
+        "docs/SPEC/ui-explorer-v0.md",
+        "docs/SPEC/ui-explorer-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта экрана Explorer: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U04)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_ui_explorer --bin gen_explorer",
+        "cargo run -p ph_ui_explorer --bin gen_explorer -- --check",
+        "cargo run -p ph_design --bin check_color_literals",
+        "tools/design/explorer/explorer.css",
+        "tools/design/explorer/explorer.html",
+        "tools/design/explorer/explorer.js",
+        "tools/design/explorer/explorer-states.html",
+        "docs/SPEC/ui-explorer-v0.md",
+        "docs/SPEC/ui-explorer-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U04)".to_owned());
     }
 
     errors
