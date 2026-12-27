@@ -383,6 +383,36 @@ fn agent_console_gates_are_blocking_and_complete() {
 }
 
 #[test]
+fn wallet_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_wallet_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_wallet --bin gen_wallet -- --check",
+        "# wallet check disabled",
+    );
+    assert!(ph_ci::validate_wallet_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("gen_wallet -- --check")));
+
+    let missing_manifest = workflow.replace(
+        "docs/SPEC/ui-wallet-fixtures.json",
+        "docs/SPEC/removed.json",
+    );
+    assert!(ph_ci::validate_wallet_gates(root(), &missing_manifest)
+        .iter()
+        .any(|error| error.contains("ui-wallet-fixtures.json")));
+
+    let spec = config.spec().replace("PH-S4B-U06", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U06")));
+}
+
+#[test]
 fn no_mock_in_prod_gate_is_blocking_and_complete() {
     let config = real_config();
     let workflow = config.workflow();

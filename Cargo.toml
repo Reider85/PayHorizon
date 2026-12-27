@@ -8,6 +8,7 @@ members = [
     "crates/ph_ui_adapter",
     "crates/ph_ui_explorer",
     "crates/ph_ui_agent_console",
+    "crates/ph_ui_wallet",
     "crates/ph_i18n",
     "crates/ph_ui_stack",
     "crates/ph_ui_qa",

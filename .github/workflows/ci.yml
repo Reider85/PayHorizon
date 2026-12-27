@@ -102,6 +102,10 @@ jobs:
         run: cargo run -p ph_ui_agent_console --bin gen_agent_console
       - name: Agent console screen gate (PH-S4B-U05)
         run: cargo run -p ph_ui_agent_console --bin gen_agent_console -- --check
+      - name: Regenerate Wallet screen and fixtures (PH-S4B-U06, ph_ui_wallet)
+        run: cargo run -p ph_ui_wallet --bin gen_wallet
+      - name: Wallet screen gate (PH-S4B-U06)
+        run: cargo run -p ph_ui_wallet --bin gen_wallet -- --check
       - name: Regenerate data-adapter spec and manifest (PH-S4B-U12, ph_ui_adapter)
         run: cargo run -p ph_ui_adapter --bin gen_adapter_spec
       - name: Data-adapter spec gate (PH-S4B-U12)
@@ -112,7 +116,7 @@ jobs:
         run: cargo check -p ph_ui_adapter --release
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json tools/design/agent-console/agent-console.css tools/design/agent-console/agent-console.html tools/design/agent-console/agent-console.js tools/design/agent-console/dag.css tools/design/agent-console/dag.js tools/design/agent-console/agent-console-states.html docs/SPEC/ui-agent-console-v0.md docs/SPEC/ui-agent-console-fixtures.json docs/SPEC/ui-adapter-v0.md docs/SPEC/ui-adapter-fixtures.json
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json tools/design/agent-console/agent-console.css tools/design/agent-console/agent-console.html tools/design/agent-console/agent-console.js tools/design/agent-console/dag.css tools/design/agent-console/dag.js tools/design/agent-console/agent-console-states.html docs/SPEC/ui-agent-console-v0.md docs/SPEC/ui-agent-console-fixtures.json tools/design/wallet/wallet.css tools/design/wallet/wallet.html tools/design/wallet/wallet.js tools/design/wallet/wallet-states.html docs/SPEC/ui-wallet-v0.md docs/SPEC/ui-wallet-fixtures.json docs/SPEC/ui-adapter-v0.md docs/SPEC/ui-adapter-fixtures.json
 
   dna-determinism-check:
     name: WASM DNA determinism lint (blocking, PH-S1-D06)
