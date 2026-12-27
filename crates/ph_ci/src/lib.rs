@@ -103,6 +103,7 @@ impl CiConfig {
         errors.extend(validate_bench_stage1(&self.workflow));
         errors.extend(validate_dna_lint(&self.root, &self.workflow));
         errors.extend(validate_fuzz(&self.root, &self.workflow));
+        errors.extend(validate_no_mock_gate(&self.root, &self.workflow));
 
         if errors.is_empty() {
             Ok(())
@@ -206,6 +207,11 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         "cargo run -p ph_ui_stack -- --check",
         "cargo run -p ph_ui_qa",
         "cargo run -p ph_ui_qa -- --check",
+        "cargo run -p ph_ui_adapter --bin gen_adapter_spec -- --check",
+        "cargo run -p ph_ui_adapter --bin check_no_mock_in_prod",
+        "cargo check -p ph_ui_adapter --release",
+        "docs/SPEC/ui-adapter-v0.md",
+        "docs/SPEC/ui-adapter-fixtures.json",
         "tools/design/tokens.css",
         "tools/design/tokens.rs",
         "docs/SPEC/ui-screens-v0.md",
@@ -309,6 +315,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S4B-U03",
         "PH-S4B-U04",
         "PH-S4B-U05",
+        "PH-S4B-U12",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -618,6 +625,47 @@ pub fn validate_agent_console_gates(root: &Path, workflow: &str) -> Vec<String> 
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U05)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующий гейт PH-S4B-U12 «no mock in prod build»: спека/манифест адаптера,
+/// проверка отсутствия mock в prod-сборке и сборка без фичи `dev-mock`.
+pub fn validate_no_mock_gate(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "crates/ph_ui_adapter/Cargo.toml",
+        "crates/ph_ui_adapter/src/bin/check_no_mock_in_prod.rs",
+        "crates/ph_ui_adapter/src/bin/gen_adapter_spec.rs",
+        "crates/ph_ui_adapter/src/dev_mock.rs",
+        "docs/SPEC/ui-adapter-v0.md",
+        "docs/SPEC/ui-adapter-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта data-adapter: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U12)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_ui_adapter --bin gen_adapter_spec",
+        "cargo run -p ph_ui_adapter --bin gen_adapter_spec -- --check",
+        "cargo run -p ph_ui_adapter --bin check_no_mock_in_prod",
+        "cargo check -p ph_ui_adapter --release",
+        "docs/SPEC/ui-adapter-v0.md",
+        "docs/SPEC/ui-adapter-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U12)".to_owned());
     }
 
     errors

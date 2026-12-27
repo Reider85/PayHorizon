@@ -328,9 +328,14 @@ tokens.toml v0 и codegen из Stage 0, PH-S0-U01).
 
 ### PH-S4B-U12 — Каркас web-SPA + data-adapter real/dev-mock (новый work-item, статус: Planned)
 
+> **Уточнение (п.7 §0, стек-независимый контур):** data-adapter (пп.2–3, 5) не зависит от
+> rendering-стека и может реализовываться до закрытия PH-S4B-U11 по образцу U01–U05;
+> web-SPA-рендеринг (п.1, п.4) — только после ADR-PH-0008 amendment.
+
 ```text
 Построй каркас профессионального UI-клиента PayHorizon по стеку, выбранному в
-ADR-PH-0008 amendment (PH-S4B-U11 должен быть закрыт). Первым шагом добавь work-item
+ADR-PH-0008 amendment (PH-S4B-U11 должен быть закрыт для п.1 и п.4; data-adapter
+пп.2–3, 5 стек-независим и идёт раньше по п.7 §0). Первым шагом добавь work-item
 PH-S4B-U12 в таблицу Stage 4B в analytics/BACKLOG.md (Work item: «Каркас web-SPA +
 data-adapter real/dev-mock»; P: P2; Status: In Progress; Links: ARCHITECT §14;
 ADR-PH-0007/0008; ui-screens-v0.md).

@@ -383,6 +383,39 @@ fn agent_console_gates_are_blocking_and_complete() {
 }
 
 #[test]
+fn no_mock_in_prod_gate_is_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_no_mock_gate(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_adapter --bin check_no_mock_in_prod",
+        "# no-mock gate disabled",
+    );
+    assert!(ph_ci::validate_no_mock_gate(root(), &missing)
+        .iter()
+        .any(|error| error.contains("check_no_mock_in_prod")));
+    assert!(validate_workflow(&missing)
+        .iter()
+        .any(|error| error.contains("check_no_mock_in_prod")));
+
+    let missing_release = workflow.replace(
+        "cargo check -p ph_ui_adapter --release",
+        "# prod check disabled",
+    );
+    assert!(ph_ci::validate_no_mock_gate(root(), &missing_release)
+        .iter()
+        .any(|error| error.contains("--release")));
+
+    let spec = config.spec().replace("PH-S4B-U12", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U12")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());
