@@ -308,6 +308,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S4B-U02",
         "PH-S4B-U03",
         "PH-S4B-U04",
+        "PH-S4B-U05",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -568,6 +569,55 @@ pub fn validate_explorer_gates(root: &Path, workflow: &str) -> Vec<String> {
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U04)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующие гейты экрана Agent console PH-S4B-U05: кодген/сверка экрана,
+/// переиспользуемого DAG-компонента, витрины состояний, спеки и манифеста фикстур.
+pub fn validate_agent_console_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "crates/ph_ui_agent_console/src/lib.rs",
+        "tools/design/agent-console/agent-console.css",
+        "tools/design/agent-console/agent-console.html",
+        "tools/design/agent-console/agent-console.js",
+        "tools/design/agent-console/dag.css",
+        "tools/design/agent-console/dag.js",
+        "tools/design/agent-console/agent-console-states.html",
+        "docs/SPEC/ui-agent-console-v0.md",
+        "docs/SPEC/ui-agent-console-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта экрана Agent console: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U05)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_ui_agent_console --bin gen_agent_console",
+        "cargo run -p ph_ui_agent_console --bin gen_agent_console -- --check",
+        "cargo run -p ph_design --bin check_color_literals",
+        "tools/design/agent-console/agent-console.css",
+        "tools/design/agent-console/agent-console.html",
+        "tools/design/agent-console/agent-console.js",
+        "tools/design/agent-console/dag.css",
+        "tools/design/agent-console/dag.js",
+        "tools/design/agent-console/agent-console-states.html",
+        "docs/SPEC/ui-agent-console-v0.md",
+        "docs/SPEC/ui-agent-console-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U05)".to_owned());
     }
 
     errors

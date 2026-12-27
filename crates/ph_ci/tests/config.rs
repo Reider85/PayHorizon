@@ -351,6 +351,38 @@ fn explorer_gates_are_blocking_and_complete() {
 }
 
 #[test]
+fn agent_console_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_agent_console_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_agent_console --bin gen_agent_console -- --check",
+        "# agent console check disabled",
+    );
+    assert!(ph_ci::validate_agent_console_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("gen_agent_console -- --check")));
+
+    let missing_manifest = workflow.replace(
+        "docs/SPEC/ui-agent-console-fixtures.json",
+        "docs/SPEC/removed.json",
+    );
+    assert!(
+        ph_ci::validate_agent_console_gates(root(), &missing_manifest)
+            .iter()
+            .any(|error| error.contains("ui-agent-console-fixtures.json"))
+    );
+
+    let spec = config.spec().replace("PH-S4B-U05", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U05")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());
