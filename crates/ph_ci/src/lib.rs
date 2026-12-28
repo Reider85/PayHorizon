@@ -104,6 +104,7 @@ impl CiConfig {
         errors.extend(validate_dna_lint(&self.root, &self.workflow));
         errors.extend(validate_fuzz(&self.root, &self.workflow));
         errors.extend(validate_wallet_gates(&self.root, &self.workflow));
+        errors.extend(validate_network_health_gates(&self.root, &self.workflow));
         errors.extend(validate_no_mock_gate(&self.root, &self.workflow));
 
         if errors.is_empty() {
@@ -317,6 +318,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S4B-U04",
         "PH-S4B-U05",
         "PH-S4B-U06",
+        "PH-S4B-U07",
         "PH-S4B-U12",
         "PH-T-OPS03",
         "блокиру",
@@ -672,6 +674,51 @@ pub fn validate_wallet_gates(root: &Path, workflow: &str) -> Vec<String> {
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U06)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующие гейты экрана Network health PH-S4B-U07: кодген/сверка экрана,
+/// витрины состояний, спеки и манифеста фикстур, линт литеральных цветов.
+pub fn validate_network_health_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "crates/ph_ui_network_health/src/lib.rs",
+        "tools/design/network-health/network-health.css",
+        "tools/design/network-health/network-health.html",
+        "tools/design/network-health/network-health.js",
+        "tools/design/network-health/network-health-states.html",
+        "docs/SPEC/ui-network-health-v0.md",
+        "docs/SPEC/ui-network-health-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта экрана Network health: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U07)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_ui_network_health --bin gen_network_health",
+        "cargo run -p ph_ui_network_health --bin gen_network_health -- --check",
+        "cargo run -p ph_design --bin check_color_literals",
+        "tools/design/network-health/network-health.css",
+        "tools/design/network-health/network-health.html",
+        "tools/design/network-health/network-health.js",
+        "tools/design/network-health/network-health-states.html",
+        "docs/SPEC/ui-network-health-v0.md",
+        "docs/SPEC/ui-network-health-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U07)".to_owned());
     }
 
     errors

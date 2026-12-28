@@ -413,6 +413,38 @@ fn wallet_gates_are_blocking_and_complete() {
 }
 
 #[test]
+fn network_health_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_network_health_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_network_health --bin gen_network_health -- --check",
+        "# network health check disabled",
+    );
+    assert!(ph_ci::validate_network_health_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("gen_network_health -- --check")));
+
+    let missing_manifest = workflow.replace(
+        "docs/SPEC/ui-network-health-fixtures.json",
+        "docs/SPEC/removed.json",
+    );
+    assert!(
+        ph_ci::validate_network_health_gates(root(), &missing_manifest)
+            .iter()
+            .any(|error| error.contains("ui-network-health-fixtures.json"))
+    );
+
+    let spec = config.spec().replace("PH-S4B-U07", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U07")));
+}
+
+#[test]
 fn no_mock_in_prod_gate_is_blocking_and_complete() {
     let config = real_config();
     let workflow = config.workflow();
