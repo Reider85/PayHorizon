@@ -106,6 +106,7 @@ impl CiConfig {
         errors.extend(validate_wallet_gates(&self.root, &self.workflow));
         errors.extend(validate_network_health_gates(&self.root, &self.workflow));
         errors.extend(validate_no_mock_gate(&self.root, &self.workflow));
+        errors.extend(validate_interactivity_gates(&self.root, &self.workflow));
 
         if errors.is_empty() {
             Ok(())
@@ -319,6 +320,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S4B-U05",
         "PH-S4B-U06",
         "PH-S4B-U07",
+        "PH-S4B-U08",
         "PH-S4B-U12",
         "PH-T-OPS03",
         "блокиру",
@@ -760,6 +762,53 @@ pub fn validate_no_mock_gate(root: &Path, workflow: &str) -> Vec<String> {
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U12)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующие гейты слоя интерактивности PH-S4B-U08: кодген/сверка палитры, hotkey-слоя,
+/// live-подписок, спеки и манифеста фикстур, линт литеральных цветов.
+pub fn validate_interactivity_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "crates/ph_ui_interactivity/src/lib.rs",
+        "tools/design/interactivity/palette.css",
+        "tools/design/interactivity/palette.js",
+        "tools/design/interactivity/live.js",
+        "tools/design/interactivity/interactivity.html",
+        "tools/design/interactivity/interactivity-states.html",
+        "docs/SPEC/ui-interactivity-v0.md",
+        "docs/SPEC/ui-interactivity-fixtures.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта слоя интерактивности: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "generated-files-check:") else {
+        errors.push("нет джобы generated-files-check (гейты PH-S4B-U08)".to_owned());
+        return errors;
+    };
+    for required in [
+        "cargo run -p ph_ui_interactivity --bin gen_interactivity",
+        "cargo run -p ph_ui_interactivity --bin gen_interactivity -- --check",
+        "cargo run -p ph_design --bin check_color_literals",
+        "tools/design/interactivity/palette.css",
+        "tools/design/interactivity/palette.js",
+        "tools/design/interactivity/live.js",
+        "tools/design/interactivity/interactivity.html",
+        "tools/design/interactivity/interactivity-states.html",
+        "docs/SPEC/ui-interactivity-v0.md",
+        "docs/SPEC/ui-interactivity-fixtures.json",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "generated-files-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("generated-files-check не должен быть advisory (PH-S4B-U08)".to_owned());
     }
 
     errors

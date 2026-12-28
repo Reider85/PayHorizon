@@ -1399,6 +1399,7 @@ pub fn color_lint_roots(root: &Path) -> Vec<PathBuf> {
         root.join("tools/design/agent-console"),
         root.join("tools/design/wallet"),
         root.join("tools/design/network-health"),
+        root.join("tools/design/interactivity"),
         root.join("src/ui"),
     ];
     let crates_dir = root.join("crates");

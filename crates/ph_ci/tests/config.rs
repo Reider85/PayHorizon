@@ -478,6 +478,38 @@ fn no_mock_in_prod_gate_is_blocking_and_complete() {
 }
 
 #[test]
+fn interactivity_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_interactivity_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace(
+        "cargo run -p ph_ui_interactivity --bin gen_interactivity -- --check",
+        "# interactivity check disabled",
+    );
+    assert!(ph_ci::validate_interactivity_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("gen_interactivity -- --check")));
+
+    let missing_manifest = workflow.replace(
+        "docs/SPEC/ui-interactivity-fixtures.json",
+        "docs/SPEC/removed.json",
+    );
+    assert!(
+        ph_ci::validate_interactivity_gates(root(), &missing_manifest)
+            .iter()
+            .any(|error| error.contains("ui-interactivity-fixtures.json"))
+    );
+
+    let spec = config.spec().replace("PH-S4B-U08", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-U08")));
+}
+
+#[test]
 fn fuzz_targets_are_blocking_and_present() {
     let config = real_config();
     assert!(ph_ci::validate_fuzz(root(), config.workflow()).is_empty());

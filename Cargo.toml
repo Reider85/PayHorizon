@@ -10,6 +10,7 @@ members = [
     "crates/ph_ui_agent_console",
     "crates/ph_ui_wallet",
     "crates/ph_ui_network_health",
+    "crates/ph_ui_interactivity",
     "crates/ph_i18n",
     "crates/ph_ui_stack",
     "crates/ph_ui_qa",
