@@ -1,0 +1,65 @@
+{
+  "format": "PH i18n-format-v1",
+  "cases": [
+    {"locale": "en", "kind": "number", "input": "0:0:0", "expected": ""0""}
+,
+    {"locale": "en", "kind": "number", "input": "1234567:50:2", "expected": ""1,234,567.50""}
+,
+    {"locale": "en", "kind": "number", "input": "99:5:1", "expected": ""99.5""}
+,
+    {"locale": "en", "kind": "amount", "input": "123456789:2:PHC", "expected": ""1,234,567.89 PHC""}
+,
+    {"locale": "en", "kind": "datetime", "input": "2026-12-29T14:05:09Z", "expected": ""2026-12-29 14:05:09""}
+,
+    {"locale": "en", "kind": "bytes", "input": "0", "expected": ""0 B""}
+,
+    {"locale": "en", "kind": "bytes", "input": "1024", "expected": ""1.0 KiB""}
+,
+    {"locale": "en", "kind": "bytes", "input": "1536", "expected": ""1.5 KiB""}
+,
+    {"locale": "en", "kind": "bytes", "input": "1048576", "expected": ""1.0 MiB""}
+,
+    {"locale": "en", "kind": "bytes", "input": "2684354560", "expected": ""2.5 GiB""}
+,
+    {"locale": "ru", "kind": "number", "input": "0:0:0", "expected": ""0""}
+,
+    {"locale": "ru", "kind": "number", "input": "1234567:50:2", "expected": ""1 234 567,50""}
+,
+    {"locale": "ru", "kind": "number", "input": "99:5:1", "expected": ""99,5""}
+,
+    {"locale": "ru", "kind": "amount", "input": "123456789:2:PHC", "expected": ""1 234 567,89 PHC""}
+,
+    {"locale": "ru", "kind": "datetime", "input": "2026-12-29T14:05:09Z", "expected": ""29.12.2026 14:05:09""}
+,
+    {"locale": "ru", "kind": "bytes", "input": "0", "expected": ""0 Б""}
+,
+    {"locale": "ru", "kind": "bytes", "input": "1024", "expected": ""1,0 КиБ""}
+,
+    {"locale": "ru", "kind": "bytes", "input": "1536", "expected": ""1,5 КиБ""}
+,
+    {"locale": "ru", "kind": "bytes", "input": "1048576", "expected": ""1,0 МиБ""}
+,
+    {"locale": "ru", "kind": "bytes", "input": "2684354560", "expected": ""2,5 ГиБ""}
+,
+    {"locale": "zh", "kind": "number", "input": "0:0:0", "expected": ""0""}
+,
+    {"locale": "zh", "kind": "number", "input": "1234567:50:2", "expected": ""1,234,567.50""}
+,
+    {"locale": "zh", "kind": "number", "input": "99:5:1", "expected": ""99.5""}
+,
+    {"locale": "zh", "kind": "amount", "input": "123456789:2:PHC", "expected": ""1,234,567.89 PHC""}
+,
+    {"locale": "zh", "kind": "datetime", "input": "2026-12-29T14:05:09Z", "expected": ""2026-12-29 14:05:09""}
+,
+    {"locale": "zh", "kind": "bytes", "input": "0", "expected": ""0 B""}
+,
+    {"locale": "zh", "kind": "bytes", "input": "1024", "expected": ""1.0 KiB""}
+,
+    {"locale": "zh", "kind": "bytes", "input": "1536", "expected": ""1.5 KiB""}
+,
+    {"locale": "zh", "kind": "bytes", "input": "1048576", "expected": ""1.0 MiB""}
+,
+    {"locale": "zh", "kind": "bytes", "input": "2684354560", "expected": ""2.5 GiB""}
+
+  ]
+}

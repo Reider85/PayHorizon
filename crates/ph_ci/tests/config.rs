@@ -2,7 +2,7 @@ use std::path::Path;
 
 use ph_ci::{
     invalid_timeouts, missing_platforms, missing_required_lines, validate_bench_stage1,
-    validate_spec, validate_toolchain, validate_workflow, CiConfig,
+    validate_i18n_gates, validate_spec, validate_toolchain, validate_workflow, CiConfig,
 };
 
 fn root() -> &'static Path {
@@ -21,6 +21,19 @@ fn real_ci_files_satisfy_all_invariants() {
     assert!(missing_platforms(config.workflow()).is_empty());
     assert!(missing_required_lines(config.workflow()).is_empty());
     assert!(invalid_timeouts(config.workflow()).is_empty());
+}
+
+#[test]
+fn i18n_parity_job_is_blocking_and_complete() {
+    let config = real_config();
+    assert!(validate_i18n_gates(root(), config.workflow()).is_empty());
+    let broken = config
+        .workflow()
+        .replace("cargo run -p ph_i18n --bin check_i18n_hardcode\n", "");
+    let errors = validate_i18n_gates(root(), &broken);
+    assert!(errors
+        .iter()
+        .any(|error| error.contains("check_i18n_hardcode")));
 }
 
 #[test]

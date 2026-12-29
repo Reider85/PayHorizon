@@ -96,11 +96,12 @@ pub(crate) fn embedded_catalog() -> String {
             out.push(',');
         }
         let _ = write!(out, "{}:{{", json_string(locale));
-        for (entry_index, (key, values)) in crate::i18n::ENTRIES.iter().enumerate() {
+        for (entry_index, legacy) in ph_i18n::UI_LEGACY_KEYS.iter().enumerate() {
             if entry_index > 0 {
                 out.push(',');
             }
-            let _ = write!(out, "{}:{}", json_string(key), json_string(values[index]));
+            let value = crate::i18n::text(locale, legacy).unwrap_or(legacy);
+            let _ = write!(out, "{}:{}", json_string(legacy), json_string(value));
         }
         let comp = labels(locale).expect("локаль из ADR-PH-0007");
         let _ = write!(

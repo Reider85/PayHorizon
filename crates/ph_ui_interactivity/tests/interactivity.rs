@@ -42,7 +42,10 @@ fn provenance(kind: SourceKind, reference: &str) -> Provenance {
 fn i18n_parity_and_unavailable_honesty() {
     i18n::validate().expect("паритет en/ru/zh и маркеры unavailable");
     for locale in LOCALES {
-        assert_eq!(i18n::catalog_for(locale).len(), i18n::ENTRIES.len());
+        assert_eq!(
+            i18n::catalog_for(locale).len(),
+            ph_i18n::UI_LEGACY_KEYS.len()
+        );
         for key in i18n::UNAVAILABLE_KEYS {
             let value = i18n::text(locale, key).expect("ключ есть во всех локалях");
             let marker = ph_i18n::UNAVAILABLE_MARKERS

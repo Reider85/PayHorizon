@@ -107,6 +107,7 @@ impl CiConfig {
         errors.extend(validate_network_health_gates(&self.root, &self.workflow));
         errors.extend(validate_no_mock_gate(&self.root, &self.workflow));
         errors.extend(validate_interactivity_gates(&self.root, &self.workflow));
+        errors.extend(validate_i18n_gates(&self.root, &self.workflow));
 
         if errors.is_empty() {
             Ok(())
@@ -206,6 +207,7 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         "cargo run -p ph_i18n",
         "cargo run -p ph_i18n -- --check",
         "cargo run -p ph_i18n --bin check_i18n_parity",
+        "cargo run -p ph_i18n --bin check_i18n_hardcode",
         "cargo run -p ph_ui_stack",
         "cargo run -p ph_ui_stack -- --check",
         "cargo run -p ph_ui_qa",
@@ -219,6 +221,9 @@ pub fn validate_workflow(workflow: &str) -> Vec<String> {
         "tools/design/tokens.rs",
         "docs/SPEC/ui-screens-v0.md",
         "docs/SPEC/ui-i18n-v0.md",
+        "docs/SPEC/ui-i18n-v1.md",
+        "tools/design/i18n/format.js",
+        "docs/SPEC/vectors/ui-i18n-format.json",
         "docs/SPEC/ui-stack-criteria-matrix.md",
         "docs/SPEC/ui-qa-baseline.md",
     ] {
@@ -809,6 +814,74 @@ pub fn validate_interactivity_gates(root: &Path, workflow: &str) -> Vec<String> 
     }
     if job.contains("continue-on-error: true") {
         errors.push("generated-files-check не должен быть advisory (PH-S4B-U08)".to_owned());
+    }
+
+    errors
+}
+
+/// Блокирующие гейты i18n PH-S4B-U09: 18 файлов локалей, форматтер, векторы,
+/// паритет/глоссарий и линт хардкода в отдельной джобе.
+pub fn validate_i18n_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for locale in ["en", "ru", "zh"] {
+        for file in [
+            "explorer",
+            "agent-console",
+            "wallet",
+            "network-health",
+            "ui",
+            "network",
+        ] {
+            let relative = format!("tools/design/i18n/{locale}/{file}.toml");
+            if !root.join(&relative).is_file() {
+                errors.push(format!("нет файла локали: {relative}"));
+            }
+        }
+    }
+    for path in [
+        "docs/SPEC/ui-i18n-v1.md",
+        "tools/design/i18n/format.js",
+        "docs/SPEC/vectors/ui-i18n-format.json",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта i18n: {path}"));
+        }
+    }
+    let Some(job) = job_slice(workflow, "i18n-parity-check:") else {
+        errors.push("нет джобы i18n-parity-check (блокирующий гейт PH-S4B-U09)".to_owned());
+        return errors;
+    };
+    for required in [
+        "runs-on: ubuntu-latest",
+        "dtolnay/rust-toolchain@1.97.1",
+        "Swatinem/rust-cache@v2",
+        "cargo test -p ph_i18n",
+        "cargo run -p ph_i18n -- --check",
+        "cargo run -p ph_i18n --bin check_i18n_parity",
+        "cargo run -p ph_i18n --bin check_i18n_hardcode",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!(
+                "i18n-parity-check: нет обязательной строки: {required}"
+            ));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("i18n-parity-check не должен быть advisory (PH-S4B-U09)".to_owned());
+    }
+    if let Some(generated) = job_slice(workflow, "generated-files-check:") {
+        for required in [
+            "cargo run -p ph_i18n --bin check_i18n_hardcode",
+            "docs/SPEC/ui-i18n-v1.md",
+            "tools/design/i18n/format.js",
+            "docs/SPEC/vectors/ui-i18n-format.json",
+        ] {
+            if !generated.contains(required) {
+                errors.push(format!(
+                    "generated-files-check: нет обязательной строки: {required}"
+                ));
+            }
+        }
     }
 
     errors

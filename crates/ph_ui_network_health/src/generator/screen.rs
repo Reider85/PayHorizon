@@ -878,34 +878,53 @@ pub fn screen_html(catalog: &Catalog) -> Result<String, Vec<String>> {
         theme_script,
         "",
     ));
-    out.push_str(
+    let screen_label = |id: &str| {
+        ph_i18n::ui_text("en", &format!("screen.{id}"))
+            .map(str::to_owned)
+            .unwrap_or_else(|| id.to_owned())
+    };
+    let _ = write!(
+        out,
         "<body data-screen=\"network-health\" data-route=\"network-health\" data-adapter=\"disconnected\">\n\
-         <a class=\"ph-skip-link\" href=\"#network-health-main\">network-health</a>\n\
+         <a class=\"ph-skip-link\" href=\"#network-health-main\">{}</a>\n\
          <header class=\"ph-header\">\n\
-         \x20 <nav class=\"ph-nav\" aria-label=\"network-health\">\n\
+         \x20 <nav class=\"ph-nav\" aria-label=\"{}\">\n\
          \x20   <span class=\"ph-nav-brand\">PayHorizon</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"explorer\">explorer</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"agent-console\">agent-console</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"wallet\">wallet</span>\n\
-         \x20   <a href=\"#/network-health\" data-route-link=\"network-health\" aria-current=\"page\">network-health</a>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"explorer\">{}</span>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"agent-console\">{}</span>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"wallet\">{}</span>\n\
+         \x20   <a href=\"#/network-health\" data-route-link=\"network-health\" aria-current=\"page\">{}</a>\n\
          \x20 </nav>\n\
          \x20 <div class=\"ph-toolbar\">\n\
-         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"dark\">dark</button>\n\
-         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"light\">light</button>\n\
-         \x20   <label class=\"ph-field\"><span>lang</span><select id=\"ph-lang\" aria-label=\"lang\">",
+         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"dark\">{}</button>\n\
+         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"light\">{}</button>\n\
+         \x20   <label class=\"ph-field\"><span>{}</span><select id=\"ph-lang\" aria-label=\"{}\">",
+        ph_i18n::ui_text("en", "a11y.skip").unwrap_or("Skip to content"),
+        ph_i18n::ui_text("en", "a11y.nav").unwrap_or("Screen navigation"),
+        screen_label("explorer"),
+        screen_label("agent-console"),
+        screen_label("wallet"),
+        screen_label("network-health"),
+        ph_i18n::ui_text("en", "theme.dark").unwrap_or("dark"),
+        ph_i18n::ui_text("en", "theme.light").unwrap_or("light"),
+        ph_i18n::ui_text("en", "common.language").unwrap_or("Language"),
+        ph_i18n::ui_text("en", "common.language").unwrap_or("Language"),
     );
     for locale in LOCALES {
         let _ = write!(out, "<option value=\"{locale}\">{locale}</option>");
     }
-    out.push_str(
+    let _ = write!(
+        out,
         "</select></label>\n\
          \x20 </div>\n\
          </header>\n\
          <main id=\"network-health-main\" class=\"ph-main\">\n\
-         \x20 <h1 class=\"ph-h-heading\">network-health</h1>\n\
+         \x20 <h1 class=\"ph-h-heading\">{}</h1>\n\
          \x20 <p class=\"ph-h-subtitle\">PH-S4B-U07 · DataState · ValueWithSource · \
-         prometheus_metric (proposal) · SLO > 25% / > 99% / 2 skips · adapter: disconnected</p>\n\
+         prometheus_metric (proposal) · SLO > 25% / > 99% / 2 skips · {}</p>\n\
          \x20 <div class=\"ph-h-grid\" data-network-health-grid>\n",
+        screen_label("network-health"),
+        ph_i18n::ui_text("en", "adapter.disconnected").unwrap_or("adapter: disconnected"),
     );
     for block in network_health_blocks() {
         let state = disconnected_state(block)?;

@@ -5,7 +5,7 @@ use std::process::ExitCode;
 use ph_i18n::{expected_keys, load, validate, workspace_root, LOCALES};
 
 fn usage() -> String {
-    "PH-S0-U03 — parity-гейт строк en/ru/zh\n\
+    "PH-S0-U03 / PH-S4B-U09 — parity-гейт строк en/ru/zh и глоссария\n\
          \n\
          Использование: cargo run -p ph_i18n --bin check_i18n_parity -- [ОПЦИИ]\n\
          \n\

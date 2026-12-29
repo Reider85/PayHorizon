@@ -607,10 +607,12 @@ fn html_head(title: &str) -> String {
     )
 }
 
+/// Локализуемая строка из единственного источника; при отсутствии ключа — сам ключ (без фиктивной копии).
+fn t(key: &str) -> String {
+    crate::i18n::text("en", key).unwrap_or(key).to_owned()
+}
+
 fn palette_markup() -> String {
-    fn t(key: &str) -> String {
-        crate::i18n::text("en", key).unwrap_or(key).to_owned()
-    }
     let mut out = String::new();
     let _ = writeln!(
         out,
@@ -697,18 +699,17 @@ pub fn interactivity_html(catalog: &Catalog) -> Result<String, Vec<String>> {
     let _ = writeln!(
         out,
         "<a class=\"ph-skip-link\" href=\"#interactivity-main\">{}</a>",
-        crate::i18n::text("en", "a11y.skip").unwrap_or("skip")
+        t("a11y.skip")
     );
     let _ = writeln!(out, "<header class=\"ph-interactivity-header\">");
     let _ = writeln!(
         out,
         "  <nav class=\"ph-interactivity-nav\" aria-label=\"{}\">",
-        crate::i18n::text("en", "a11y.nav").unwrap_or("navigation")
+        t("a11y.nav")
     );
     let _ = writeln!(out, "    <span class=\"ph-nav-brand\">PayHorizon</span>");
     for screen in ph_ui_screens::SCREENS {
-        let label =
-            crate::i18n::text("en", crate::palette::screen_title_key(&screen)).unwrap_or(screen.id);
+        let label = t(crate::palette::screen_title_key(&screen));
         let _ = writeln!(
             out,
             "    <a href=\"../{}/{}.html\" data-screen-nav=\"{}\">{}</a>",
@@ -720,24 +721,27 @@ pub fn interactivity_html(catalog: &Catalog) -> Result<String, Vec<String>> {
     let _ = writeln!(
         out,
         "    <button class=\"ph-btn\" id=\"ph-palette-trigger\" type=\"button\">{} ({})</button>",
-        crate::i18n::text("en", "palette.open").unwrap_or("Open palette"),
+        t("palette.open"),
         crate::PALETTE_SHORTCUT
     );
     let _ = writeln!(
         out,
         "    <button class=\"ph-btn\" id=\"ph-hotkeys-trigger\" type=\"button\">{} (?)</button>",
-        crate::i18n::text("en", "hotkey.legend.title").unwrap_or("Keyboard shortcuts")
+        t("hotkey.legend.title")
     );
     for theme in THEMES {
         let _ = writeln!(
             out,
             "    <button class=\"ph-btn\" type=\"button\" data-set-theme=\"{}\">{}</button>",
-            theme, theme
+            theme,
+            t(&format!("theme.{theme}"))
         );
     }
     let _ = writeln!(
         out,
-        "    <label class=\"ph-field\"><span>lang</span><select id=\"ph-lang\" aria-label=\"lang\"><option value=\"en\">en</option><option value=\"ru\">ru</option><option value=\"zh\">zh</option></select></label>"
+        "    <label class=\"ph-field\"><span>{}</span><select id=\"ph-lang\" aria-label=\"{}\"><option value=\"en\">en</option><option value=\"ru\">ru</option><option value=\"zh\">zh</option></select></label>",
+        t("common.language"),
+        t("common.language")
     );
     let _ = writeln!(out, "  </div>");
     let _ = writeln!(out, "</header>");
@@ -748,7 +752,7 @@ pub fn interactivity_html(catalog: &Catalog) -> Result<String, Vec<String>> {
     let _ = writeln!(
         out,
         "  <div class=\"ph-live-status\" id=\"ph-live-status\" data-live-state=\"unavailable\" role=\"status\" aria-label=\"{}\">",
-        crate::i18n::text("en", "a11y.status").unwrap_or("Connection status")
+        t("a11y.status")
     );
     let _ = writeln!(
         out,
@@ -758,18 +762,18 @@ pub fn interactivity_html(catalog: &Catalog) -> Result<String, Vec<String>> {
     let _ = writeln!(
         out,
         "    <span id=\"ph-live-label\">{}</span>",
-        crate::i18n::text("en", "live.unavailable").unwrap_or("unavailable")
+        t("live.unavailable")
     );
     let _ = writeln!(
         out,
         "    <span class=\"ph-live-stamp\" id=\"ph-live-stamp\" data-live-stamp=\"unavailable\" title=\"network.connection\">{}: {}</span>",
-        crate::i18n::text("en", "live.last_update").unwrap_or("Last update"),
+        t("live.last_update"),
         ph_i18n::UNAVAILABLE_MARKERS[0].1
     );
     let _ = writeln!(
         out,
         "    <span class=\"ph-live-offline ph-offline\" data-component=\"OfflineBanner\" role=\"status\">{}</span>",
-        crate::i18n::text("en", "live.offline_banner").unwrap_or("offline")
+        t("live.offline_banner")
     );
     let _ = writeln!(out, "  </div>");
 
@@ -783,7 +787,7 @@ pub fn interactivity_html(catalog: &Catalog) -> Result<String, Vec<String>> {
         let _ = writeln!(
             out,
             "    <h2>{}</h2>",
-            crate::i18n::text("en", crate::palette::screen_title_key(&screen)).unwrap_or(screen.id)
+            t(crate::palette::screen_title_key(&screen))
         );
         let _ = writeln!(out, "    <div class=\"ph-screen-grid\">");
         for block in screen.blocks {
@@ -845,25 +849,25 @@ pub fn interactivity_states_html(catalog: &Catalog) -> Result<String, Vec<String
         let _ = writeln!(
             out,
             "  <h3 class=\"ph-palette-title\">{}</h3>",
-            crate::i18n::text("en", "palette.title").unwrap_or("Command palette")
+            t("palette.title")
         );
         let _ = writeln!(
             out,
             "  <input class=\"ph-palette-input\" type=\"text\" role=\"combobox\" aria-expanded=\"true\" aria-controls=\"ph-palette-list-{theme}\" aria-label=\"{}\" placeholder=\"{}\" />",
-            crate::i18n::text("en", "palette.title").unwrap_or("Command palette"),
-            crate::i18n::text("en", "palette.placeholder").unwrap_or("Search")
+            t("palette.title"),
+            t("palette.placeholder")
         );
         let _ = writeln!(
             out,
             "  <ul class=\"ph-palette-list\" id=\"ph-palette-list-{theme}\" role=\"listbox\" aria-label=\"{}\">",
-            crate::i18n::text("en", "palette.results").unwrap_or("Results")
+            t("palette.results")
         );
         for (index, entry) in crate::palette::all_entries().iter().take(6).enumerate() {
             let _ = writeln!(
                 out,
                 "    <li class=\"ph-palette-item\" role=\"option\" aria-selected=\"{}\"><span>{}</span><span class=\"ph-palette-shortcut\">{}</span></li>",
                 if index == 0 { "true" } else { "false" },
-                crate::i18n::text("en", entry.title_key).unwrap_or(entry.id),
+                t(entry.title_key),
                 json_string(entry.shortcut)
             );
         }
@@ -873,7 +877,7 @@ pub fn interactivity_states_html(catalog: &Catalog) -> Result<String, Vec<String
                 out,
                 "  <div class=\"ph-palette-result\" data-state=\"{}\" data-component=\"PaletteDataState\">{}</div>",
                 state,
-                crate::i18n::text("en", &format!("state.{state}")).unwrap_or(state)
+                t(&format!("state.{state}"))
             );
         }
         let _ = writeln!(out, "</div>");
@@ -882,12 +886,12 @@ pub fn interactivity_states_html(catalog: &Catalog) -> Result<String, Vec<String
                 out,
                 "<div class=\"ph-live-status\" data-live-state=\"{}\" role=\"status\">{}: {}</div>",
                 live_state,
-                crate::i18n::text("en", "live.last_update").unwrap_or("Last update"),
+                t("live.last_update"),
                 match live_state {
-                    "connected" => crate::i18n::text("en", "live.connected").unwrap_or("connected"),
-                    "offline" => crate::i18n::text("en", "live.offline").unwrap_or("offline"),
-                    "degraded" => crate::i18n::text("en", "live.degraded").unwrap_or("partial"),
-                    _ => crate::i18n::text("en", "live.unavailable").unwrap_or("unavailable"),
+                    "connected" => t("live.connected"),
+                    "offline" => t("live.offline"),
+                    "degraded" => t("live.degraded"),
+                    _ => t("live.unavailable"),
                 }
             );
         }

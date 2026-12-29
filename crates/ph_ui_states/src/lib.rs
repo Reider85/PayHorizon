@@ -435,31 +435,19 @@ pub struct ComponentLabels {
     pub source_prefix: &'static str,
 }
 
+/// Подписи компонентов из единственного источника `tools/design/i18n/{en,ru,zh}/ui.toml`.
 pub fn labels(locale: &str) -> Result<ComponentLabels, String> {
-    match locale {
-        "en" => Ok(ComponentLabels {
-            retry: "Retry",
-            refresh: "Refresh",
-            partial_marker: "partial",
-            offline_marker: "offline",
-            source_prefix: "Source",
-        }),
-        "ru" => Ok(ComponentLabels {
-            retry: "Повторить",
-            refresh: "Обновить",
-            partial_marker: "частично",
-            offline_marker: "офлайн",
-            source_prefix: "Источник",
-        }),
-        "zh" => Ok(ComponentLabels {
-            retry: "重试",
-            refresh: "刷新",
-            partial_marker: "部分",
-            offline_marker: "离线",
-            source_prefix: "来源",
-        }),
-        other => Err(format!("неподдерживаемая локаль: {other}")),
-    }
+    let get = |legacy: &str| {
+        ph_i18n::ui_text(locale, legacy)
+            .ok_or_else(|| format!("нет i18n-ключа ui.{legacy}.default для локали '{locale}'"))
+    };
+    Ok(ComponentLabels {
+        retry: get("common.retry")?,
+        refresh: get("common.refresh")?,
+        partial_marker: get("state.partial")?,
+        offline_marker: get("state.offline")?,
+        source_prefix: get("common.source")?,
+    })
 }
 
 pub fn workspace_root() -> PathBuf {
@@ -749,6 +737,8 @@ pub fn render_block<T: Display>(
             } else {
                 String::new()
             };
+            let error_label = ph_i18n::ui_text(locale, &format!("error.{}", error.code()))
+                .unwrap_or_else(|| error.code());
             let _ = write!(
                 out,
                 "<div class=\"ph-error\" data-component=\"ErrorBanner\" role=\"alert\" \
@@ -757,7 +747,7 @@ pub fn render_block<T: Display>(
                  <p class=\"ph-state-message\">{}</p>{retry}</div>",
                 escape_html(error.code()),
                 if error.retryable() { "true" } else { "false" },
-                escape_html(error.code()),
+                escape_html(error_label),
                 escape_html(message)
             );
         }

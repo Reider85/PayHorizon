@@ -3,16 +3,17 @@ use std::fs;
 use std::path::{Path, PathBuf};
 use std::process::ExitCode;
 
-use ph_i18n::{format_ui_i18n, load, validate, workspace_root, OUTPUT_PATH};
+use ph_i18n::format::{format_js, format_vectors, JS_PATH, VECTORS_FORMAT};
+use ph_i18n::{format_ui_i18n, load, validate, workspace_root, FORMAT_VECTORS_PATH, OUTPUT_PATH};
 
 fn usage() -> String {
-    "PH-S0-U03 — генератор docs/SPEC/ui-i18n-v0.md\n\
+    "PH-S0-U03 / PH-S4B-U09 — генератор docs/SPEC/ui-i18n-v1.md, format.js и золотых векторов\n\
          \n\
          Использование: cargo run -p ph_i18n -- [ОПЦИИ]\n\
          \n\
          Опции:\n\
-           --check      сверить файл с генератором (exit 2 при расхождении)\n\
-           --out PATH   путь выходного файла\n\
+           --check      сверить файлы с генератором (exit 2 при расхождении)\n\
+           --out PATH   путь выходного документа\n\
            --root PATH  корень репозитория (по умолчанию — от CARGO_MANIFEST_DIR)\n\
            -h, --help   показать эту справку\n"
         .to_string()
@@ -81,42 +82,52 @@ fn main() -> ExitCode {
     }
 
     let generated = format_ui_i18n();
-    if check_only {
-        return match fs::read_to_string(&output) {
-            Ok(existing) if existing == generated => {
-                println!("OK: {} соответствует генератору", output.display());
-                ExitCode::SUCCESS
+    let artifacts = [
+        (output, generated),
+        (root.join(JS_PATH), format_js()),
+        (root.join(FORMAT_VECTORS_PATH), format_vectors()),
+    ];
+    for (path, expected) in &artifacts {
+        if check_only {
+            match fs::read_to_string(path) {
+                Ok(existing) if &existing == expected => {}
+                Ok(_) => {
+                    return fail(&format!(
+                        "РАСХОЖДЕНИЕ: {} не соответствует генератору",
+                        path.display()
+                    ))
+                }
+                Err(error) => {
+                    return fail(&format!(
+                        "Не удалось прочитать {}: {}",
+                        path.display(),
+                        error
+                    ))
+                }
             }
-            Ok(_) => fail(&format!(
-                "РАСХОЖДЕНИЕ: {} не соответствует генератору",
-                output.display()
-            )),
-            Err(error) => fail(&format!(
-                "Не удалось прочитать {}: {}",
-                output.display(),
-                error
-            )),
-        };
+        } else if let Some(parent) = path.parent() {
+            if let Err(error) = fs::create_dir_all(parent) {
+                return fail(&format!(
+                    "Не удалось создать {}: {}",
+                    parent.display(),
+                    error
+                ));
+            }
+        }
     }
-
-    if let Some(parent) = output.parent() {
-        if let Err(error) = fs::create_dir_all(parent) {
+    if check_only {
+        println!("OK: ui-i18n-v1.md, format.js и {VECTORS_FORMAT} соответствуют генератору");
+        return ExitCode::SUCCESS;
+    }
+    for (path, expected) in &artifacts {
+        if let Err(error) = fs::write(path, expected) {
             return fail(&format!(
-                "Не удалось создать {}: {}",
-                parent.display(),
+                "Не удалось записать {}: {}",
+                path.display(),
                 error
             ));
         }
+        println!("Сгенерировано: {}", path.display());
     }
-    match fs::write(&output, generated) {
-        Ok(()) => {
-            println!("Сгенерировано: {}", output.display());
-            ExitCode::SUCCESS
-        }
-        Err(error) => fail(&format!(
-            "Не удалось записать {}: {}",
-            output.display(),
-            error
-        )),
-    }
+    ExitCode::SUCCESS
 }

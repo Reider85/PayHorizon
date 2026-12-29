@@ -818,8 +818,14 @@ pub fn screen_html(catalog: &Catalog) -> Result<String, Vec<String>> {
         "<!doctype html>\n\
          <!-- ",
     );
+    let screen_label = |id: &str| {
+        ph_i18n::ui_text("en", &format!("screen.{id}"))
+            .map(str::to_owned)
+            .unwrap_or_else(|| id.to_owned())
+    };
     out.push_str(GENERATED_NOTICE);
-    out.push_str(
+    let _ = write!(
+        out,
         " — PH-S4B-U04: стек-независимый экран Explorer.\n\
               Цвета ТОЛЬКО через токены из tools/design/tokens.css.\n\
               Honesty (AI-8, V-UI-02): без адаптера все блоки unavailable, ни одного фиктивного значения. -->\n\
@@ -830,46 +836,59 @@ pub fn screen_html(catalog: &Catalog) -> Result<String, Vec<String>> {
          \x20 <title>PayHorizon — Explorer (PH-S4B-U04)</title>\n\
          \x20 <script src=\"../theme/bootstrap.js\"></script>\n\
          \x20 <script>\n\
-         \x20   (function () {\n\
+         \x20   (function () {{\n\
          \x20     var params = new URLSearchParams(location.search);\n\
          \x20     var theme = params.get('theme');\n\
-         \x20     if (theme === 'dark' || theme === 'light') {\n\
+         \x20     if (theme === 'dark' || theme === 'light') {{\n\
          \x20       document.documentElement.setAttribute('data-theme', theme);\n\
          \x20       document.documentElement.style.colorScheme = theme;\n\
-         \x20     }\n\
-         \x20   })();\n\
+         \x20     }}\n\
+         \x20   }})();\n\
          \x20 </script>\n\
          \x20 <link rel=\"stylesheet\" href=\"../tokens.css\" />\n\
          \x20 <link rel=\"stylesheet\" href=\"../states/states.css\" />\n\
          \x20 <link rel=\"stylesheet\" href=\"explorer.css\" />\n\
          </head>\n\
          <body data-screen=\"explorer\" data-route=\"explorer\" data-adapter=\"disconnected\">\n\
-         <a class=\"ph-skip-link\" href=\"#explorer-main\">explorer</a>\n\
+         <a class=\"ph-skip-link\" href=\"#explorer-main\">{}</a>\n\
          <header class=\"ph-header\">\n\
-         \x20 <nav class=\"ph-nav\" aria-label=\"explorer\">\n\
+         \x20 <nav class=\"ph-nav\" aria-label=\"{}\">\n\
          \x20   <span class=\"ph-nav-brand\">PayHorizon</span>\n\
-         \x20   <a href=\"#/explorer\" data-route-link=\"explorer\" aria-current=\"page\">explorer</a>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"agent-console\">agent-console</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"wallet\">wallet</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"network-health\">network-health</span>\n\
+         \x20   <a href=\"#/explorer\" data-route-link=\"explorer\" aria-current=\"page\">{}</a>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"agent-console\">{}</span>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"wallet\">{}</span>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"network-health\">{}</span>\n\
          \x20 </nav>\n\
          \x20 <div class=\"ph-toolbar\">\n\
-         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"dark\">dark</button>\n\
-         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"light\">light</button>\n\
-         \x20   <label class=\"ph-field\"><span>lang</span><select id=\"ph-lang\" aria-label=\"lang\">",
+         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"dark\">{}</button>\n\
+         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"light\">{}</button>\n\
+         \x20   <label class=\"ph-field\"><span>{}</span><select id=\"ph-lang\" aria-label=\"{}\">",
+        ph_i18n::ui_text("en", "a11y.skip").unwrap_or("Skip to content"),
+        ph_i18n::ui_text("en", "a11y.nav").unwrap_or("Screen navigation"),
+        screen_label("explorer"),
+        screen_label("agent-console"),
+        screen_label("wallet"),
+        screen_label("network-health"),
+        ph_i18n::ui_text("en", "theme.dark").unwrap_or("dark"),
+        ph_i18n::ui_text("en", "theme.light").unwrap_or("light"),
+        ph_i18n::ui_text("en", "common.language").unwrap_or("Language"),
+        ph_i18n::ui_text("en", "common.language").unwrap_or("Language"),
     );
     for locale in LOCALES {
         let _ = write!(out, "<option value=\"{locale}\">{locale}</option>");
     }
-    out.push_str(
+    let _ = write!(
+        out,
         "</select></label>\n\
          \x20 </div>\n\
          </header>\n\
          <main id=\"explorer-main\" class=\"ph-main\">\n\
-         \x20 <h1 class=\"ph-explorer-heading\">explorer</h1>\n\
+         \x20 <h1 class=\"ph-explorer-heading\">{}</h1>\n\
          \x20 <p class=\"ph-explorer-subtitle\">PH-S4B-U04 · DataState · ValueWithSource · \
-         i18n en/ru/zh · adapter: disconnected</p>\n\
+         i18n en/ru/zh · {}</p>\n\
          \x20 <div class=\"ph-explorer-grid\" data-explorer-grid>\n",
+        screen_label("explorer"),
+        ph_i18n::ui_text("en", "adapter.disconnected").unwrap_or("adapter: disconnected"),
     );
     for block in explorer_blocks() {
         let state = disconnected_state(block)?;

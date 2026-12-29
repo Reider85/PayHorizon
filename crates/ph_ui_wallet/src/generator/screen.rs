@@ -800,34 +800,53 @@ pub fn screen_html(catalog: &Catalog) -> Result<String, Vec<String>> {
         theme_script,
         "",
     ));
-    out.push_str(
+    let screen_label = |id: &str| {
+        ph_i18n::ui_text("en", &format!("screen.{id}"))
+            .map(str::to_owned)
+            .unwrap_or_else(|| id.to_owned())
+    };
+    let _ = write!(
+        out,
         "<body data-screen=\"wallet\" data-route=\"wallet\" data-adapter=\"disconnected\">\n\
-         <a class=\"ph-skip-link\" href=\"#wallet-main\">wallet</a>\n\
+         <a class=\"ph-skip-link\" href=\"#wallet-main\">{}</a>\n\
          <header class=\"ph-header\">\n\
-         \x20 <nav class=\"ph-nav\" aria-label=\"wallet\">\n\
+         \x20 <nav class=\"ph-nav\" aria-label=\"{}\">\n\
          \x20   <span class=\"ph-nav-brand\">PayHorizon</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"explorer\">explorer</span>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"agent-console\">agent-console</span>\n\
-         \x20   <a href=\"#/wallet\" data-route-link=\"wallet\" aria-current=\"page\">wallet</a>\n\
-         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"network-health\">network-health</span>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"explorer\">{}</span>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"agent-console\">{}</span>\n\
+         \x20   <a href=\"#/wallet\" data-route-link=\"wallet\" aria-current=\"page\">{}</a>\n\
+         \x20   <span class=\"ph-nav-screen\" data-screen-unavailable=\"network-health\">{}</span>\n\
          \x20 </nav>\n\
          \x20 <div class=\"ph-toolbar\">\n\
-         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"dark\">dark</button>\n\
-         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"light\">light</button>\n\
-         \x20   <label class=\"ph-field\"><span>lang</span><select id=\"ph-lang\" aria-label=\"lang\">",
+         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"dark\">{}</button>\n\
+         \x20   <button class=\"ph-btn\" type=\"button\" data-set-theme=\"light\">{}</button>\n\
+         \x20   <label class=\"ph-field\"><span>{}</span><select id=\"ph-lang\" aria-label=\"{}\">",
+        ph_i18n::ui_text("en", "a11y.skip").unwrap_or("Skip to content"),
+        ph_i18n::ui_text("en", "a11y.nav").unwrap_or("Screen navigation"),
+        screen_label("explorer"),
+        screen_label("agent-console"),
+        screen_label("wallet"),
+        screen_label("network-health"),
+        ph_i18n::ui_text("en", "theme.dark").unwrap_or("dark"),
+        ph_i18n::ui_text("en", "theme.light").unwrap_or("light"),
+        ph_i18n::ui_text("en", "common.language").unwrap_or("Language"),
+        ph_i18n::ui_text("en", "common.language").unwrap_or("Language"),
     );
     for locale in LOCALES {
         let _ = write!(out, "<option value=\"{locale}\">{locale}</option>");
     }
-    out.push_str(
+    let _ = write!(
+        out,
         "</select></label>\n\
          \x20 </div>\n\
          </header>\n\
          <main id=\"wallet-main\" class=\"ph-main\">\n\
-         \x20 <h1 class=\"ph-w-heading\">wallet</h1>\n\
+         \x20 <h1 class=\"ph-w-heading\">{}</h1>\n\
          \x20 <p class=\"ph-w-subtitle\">PH-S4B-U06 · DataState · ValueWithSource · \
-         OperatorKeystore / AgentKeystore · fee-split 50/30/20 · adapter: disconnected</p>\n\
+         OperatorKeystore / AgentKeystore · fee-split 50/30/20 · {}</p>\n\
          \x20 <div class=\"ph-w-grid\" data-wallet-grid>\n",
+        screen_label("wallet"),
+        ph_i18n::ui_text("en", "adapter.disconnected").unwrap_or("adapter: disconnected"),
     );
     for block in wallet_blocks() {
         let state = disconnected_state(block)?;

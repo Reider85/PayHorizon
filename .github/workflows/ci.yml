@@ -80,8 +80,10 @@ jobs:
         run: cargo run -p ph_i18n
       - name: i18n spec gate (PH-S0-U03)
         run: cargo run -p ph_i18n -- --check
-      - name: i18n en/ru/zh parity gate (PH-S0-U03)
+      - name: i18n en/ru/zh parity gate (PH-S0-U03, PH-S4B-U09)
         run: cargo run -p ph_i18n --bin check_i18n_parity
+      - name: No hardcoded UI strings lint (PH-S4B-U09)
+        run: cargo run -p ph_i18n --bin check_i18n_hardcode
       - name: Regenerate UI stack criteria matrix (PH-S0-U04, ph_ui_stack)
         run: cargo run -p ph_ui_stack
       - name: UI stack criteria matrix gate (PH-S0-U04)
@@ -124,7 +126,27 @@ jobs:
         run: cargo run -p ph_ui_interactivity --bin gen_interactivity -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json tools/design/agent-console/agent-console.css tools/design/agent-console/agent-console.html tools/design/agent-console/agent-console.js tools/design/agent-console/dag.css tools/design/agent-console/dag.js tools/design/agent-console/agent-console-states.html docs/SPEC/ui-agent-console-v0.md docs/SPEC/ui-agent-console-fixtures.json tools/design/wallet/wallet.css tools/design/wallet/wallet.html tools/design/wallet/wallet.js tools/design/wallet/wallet-states.html docs/SPEC/ui-wallet-v0.md docs/SPEC/ui-wallet-fixtures.json tools/design/network-health/network-health.css tools/design/network-health/network-health.html tools/design/network-health/network-health.js tools/design/network-health/network-health-states.html docs/SPEC/ui-network-health-v0.md docs/SPEC/ui-network-health-fixtures.json docs/SPEC/ui-adapter-v0.md docs/SPEC/ui-adapter-fixtures.json tools/design/interactivity/palette.css tools/design/interactivity/palette.js tools/design/interactivity/live.js tools/design/interactivity/interactivity.html tools/design/interactivity/interactivity-states.html docs/SPEC/ui-interactivity-v0.md docs/SPEC/ui-interactivity-fixtures.json
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-i18n-v1.md tools/design/i18n/format.js docs/SPEC/vectors/ui-i18n-format.json docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json tools/design/agent-console/agent-console.css tools/design/agent-console/agent-console.html tools/design/agent-console/agent-console.js tools/design/agent-console/dag.css tools/design/agent-console/dag.js tools/design/agent-console/agent-console-states.html docs/SPEC/ui-agent-console-v0.md docs/SPEC/ui-agent-console-fixtures.json tools/design/wallet/wallet.css tools/design/wallet/wallet.html tools/design/wallet/wallet.js tools/design/wallet/wallet-states.html docs/SPEC/ui-wallet-v0.md docs/SPEC/ui-wallet-fixtures.json tools/design/network-health/network-health.css tools/design/network-health/network-health.html tools/design/network-health/network-health.js tools/design/network-health/network-health-states.html docs/SPEC/ui-network-health-v0.md docs/SPEC/ui-network-health-fixtures.json docs/SPEC/ui-adapter-v0.md docs/SPEC/ui-adapter-fixtures.json tools/design/interactivity/palette.css tools/design/interactivity/palette.js tools/design/interactivity/live.js tools/design/interactivity/interactivity.html tools/design/interactivity/interactivity-states.html docs/SPEC/ui-interactivity-v0.md docs/SPEC/ui-interactivity-fixtures.json
+
+  i18n-parity-check:
+    name: i18n en/ru/zh parity + hardcode lint (blocking, PH-S4B-U09)
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1)
+        uses: dtolnay/rust-toolchain@1.97.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: i18n model, formatter and lint tests (ph_i18n)
+        run: cargo test -p ph_i18n
+      - name: Generated i18n artifacts gate
+        run: cargo run -p ph_i18n -- --check
+      - name: en/ru/zh parity, glossary and unavailable honesty gate
+        run: cargo run -p ph_i18n --bin check_i18n_parity
+      - name: No hardcoded UI strings gate
+        run: cargo run -p ph_i18n --bin check_i18n_hardcode
 
   dna-determinism-check:
     name: WASM DNA determinism lint (blocking, PH-S1-D06)
