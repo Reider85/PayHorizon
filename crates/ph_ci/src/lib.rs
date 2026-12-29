@@ -19,6 +19,7 @@ pub const FUZZ_TARGETS: [&str; 5] = [
     "g8_aggregate_recompute",
 ];
 
+pub const QA_JOB_MARKER: &str = "ui-qa-gates:";
 pub const DNA_LINT_JOB_MARKER: &str = "dna-determinism-check:";
 pub const DNA_LINT_VECTORS: &str = "docs/SPEC/vectors/dna-determinism-lint.json";
 
@@ -108,6 +109,7 @@ impl CiConfig {
         errors.extend(validate_no_mock_gate(&self.root, &self.workflow));
         errors.extend(validate_interactivity_gates(&self.root, &self.workflow));
         errors.extend(validate_i18n_gates(&self.root, &self.workflow));
+        errors.extend(validate_qa_gates(&self.root, &self.workflow));
 
         if errors.is_empty() {
             Ok(())
@@ -327,6 +329,7 @@ pub fn validate_spec(spec: &str) -> Vec<String> {
         "PH-S4B-U07",
         "PH-S4B-U08",
         "PH-S4B-U12",
+        "PH-S4B-S10",
         "PH-T-OPS03",
         "блокиру",
         "advisory",
@@ -875,6 +878,75 @@ pub fn validate_i18n_gates(root: &Path, workflow: &str) -> Vec<String> {
             "docs/SPEC/ui-i18n-v1.md",
             "tools/design/i18n/format.js",
             "docs/SPEC/vectors/ui-i18n-format.json",
+        ] {
+            if !generated.contains(required) {
+                errors.push(format!(
+                    "generated-files-check: нет обязательной строки: {required}"
+                ));
+            }
+        }
+    }
+
+    errors
+}
+
+/// Блокирующие QA-гейты PH-S4B-S10: axe-core (WCAG AA), Lighthouse ≥ 90/90,
+/// screenshot-diff и honesty (AI-8/V-UI-02) в эталонной джобе `ui-qa-gates`,
+/// плюс сверка сгенерированных конфигурации и отчёта в `generated-files-check`.
+pub fn validate_qa_gates(root: &Path, workflow: &str) -> Vec<String> {
+    let mut errors = Vec::new();
+    for path in [
+        "tools/qa/package.json",
+        "tools/qa/package-lock.json",
+        "tools/qa/qa-config.json",
+        "tools/qa/run-qa.mjs",
+        "tools/qa/server.mjs",
+        "docs/SPEC/ui-qa-baseline.md",
+        "docs/SPEC/ui-qa-report.md",
+    ] {
+        if !root.join(path).is_file() {
+            errors.push(format!("нет артефакта QA-контура: {path}"));
+        }
+    }
+
+    let Some(job) = job_slice(workflow, QA_JOB_MARKER) else {
+        errors.push("нет джобы ui-qa-gates (блокирующий гейт PH-S4B-S10)".to_owned());
+        return errors;
+    };
+    for required in [
+        "runs-on: ubuntu-latest",
+        "dtolnay/rust-toolchain@1.97.1",
+        "actions/setup-node@v4",
+        "node-version: 22.19.0",
+        "npm ci",
+        "npx playwright install --with-deps chromium",
+        "node tools/qa/run-qa.mjs",
+        "cargo run -p ph_ui_adapter --bin check_no_mock_in_prod",
+        "cargo check -p ph_ui_adapter --release",
+        "cargo run -p ph_i18n --bin check_i18n_parity",
+        "cargo run -p ph_i18n --bin check_i18n_hardcode",
+        "cargo run -p ph_ui_qa --bin check_qa_results",
+        "cargo run -p ph_ui_qa --bin gen_qa_report",
+        "actions/upload-artifact@v4",
+        "docs/SPEC/qa-baselines",
+        "docs/SPEC/qa-results/latest.json",
+        "docs/SPEC/ui-qa-report.md",
+    ] {
+        if !job.contains(required) {
+            errors.push(format!("ui-qa-gates: нет обязательной строки: {required}"));
+        }
+    }
+    if job.contains("continue-on-error: true") {
+        errors.push("ui-qa-gates не должен быть advisory (PH-S4B-S10)".to_owned());
+    }
+
+    if let Some(generated) = job_slice(workflow, "generated-files-check:") {
+        for required in [
+            "cargo run -p ph_ui_qa --bin gen_qa_config -- --check",
+            "cargo run -p ph_ui_qa --bin gen_qa_report -- --check",
+            "tools/qa/qa-config.json",
+            "docs/SPEC/ui-qa-report.md",
+            "cargo run -p ph_ui_adapter --bin check_no_mock_in_prod",
         ] {
             if !generated.contains(required) {
                 errors.push(format!(

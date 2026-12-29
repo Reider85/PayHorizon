@@ -2,9 +2,11 @@
 name = "ph_ui_qa"
 version = "0.1.0"
 edition = "2021"
-description = "PayHorizon Stage 0: QA-план и a11y/honesty baseline (PH-S0-U05)"
+description = "PayHorizon Stage 0/4B: QA-план, gating и отчёт (PH-S0-U05, PH-S4B-S10)"
 default-run = "ph_ui_qa"
 
 [dependencies]
 ph_design = { path = "../ph_design" }
 ph_ui_screens = { path = "../ph_ui_screens" }
+serde = { version = "1", features = ["derive"] }
+serde_json = "1"

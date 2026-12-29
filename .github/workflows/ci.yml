@@ -124,9 +124,13 @@ jobs:
         run: cargo run -p ph_ui_interactivity --bin gen_interactivity
       - name: Interactivity layer gate (PH-S4B-U08)
         run: cargo run -p ph_ui_interactivity --bin gen_interactivity -- --check
+      - name: QA runner config gate (PH-S4B-S10, ph_ui_qa)
+        run: cargo run -p ph_ui_qa --bin gen_qa_config -- --check
+      - name: QA report gate (PH-S4B-S10, ph_ui_qa)
+        run: cargo run -p ph_ui_qa --bin gen_qa_report -- --check
       - name: Diff generated files
         shell: bash
-        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-i18n-v1.md tools/design/i18n/format.js docs/SPEC/vectors/ui-i18n-format.json docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json tools/design/agent-console/agent-console.css tools/design/agent-console/agent-console.html tools/design/agent-console/agent-console.js tools/design/agent-console/dag.css tools/design/agent-console/dag.js tools/design/agent-console/agent-console-states.html docs/SPEC/ui-agent-console-v0.md docs/SPEC/ui-agent-console-fixtures.json tools/design/wallet/wallet.css tools/design/wallet/wallet.html tools/design/wallet/wallet.js tools/design/wallet/wallet-states.html docs/SPEC/ui-wallet-v0.md docs/SPEC/ui-wallet-fixtures.json tools/design/network-health/network-health.css tools/design/network-health/network-health.html tools/design/network-health/network-health.js tools/design/network-health/network-health-states.html docs/SPEC/ui-network-health-v0.md docs/SPEC/ui-network-health-fixtures.json docs/SPEC/ui-adapter-v0.md docs/SPEC/ui-adapter-fixtures.json tools/design/interactivity/palette.css tools/design/interactivity/palette.js tools/design/interactivity/live.js tools/design/interactivity/interactivity.html tools/design/interactivity/interactivity-states.html docs/SPEC/ui-interactivity-v0.md docs/SPEC/ui-interactivity-fixtures.json
+        run: git diff --exit-code -- tools/design/tokens.css tools/design/tokens.rs docs/SPEC/design-contrast-report.md docs/SPEC/design-theme-fixtures.json docs/SPEC/ui-screens-v0.md docs/SPEC/ui-i18n-v0.md docs/SPEC/ui-i18n-v1.md tools/design/i18n/format.js docs/SPEC/vectors/ui-i18n-format.json docs/SPEC/ui-stack-criteria-matrix.md docs/SPEC/ui-qa-baseline.md tools/design/states/states.css tools/design/states/states-catalog.html docs/SPEC/ui-states-v0.md docs/SPEC/ui-states-fixtures.json tools/design/explorer/explorer.css tools/design/explorer/explorer.html tools/design/explorer/explorer.js tools/design/explorer/explorer-states.html docs/SPEC/ui-explorer-v0.md docs/SPEC/ui-explorer-fixtures.json tools/design/agent-console/agent-console.css tools/design/agent-console/agent-console.html tools/design/agent-console/agent-console.js tools/design/agent-console/dag.css tools/design/agent-console/dag.js tools/design/agent-console/agent-console-states.html docs/SPEC/ui-agent-console-v0.md docs/SPEC/ui-agent-console-fixtures.json tools/design/wallet/wallet.css tools/design/wallet/wallet.html tools/design/wallet/wallet.js tools/design/wallet/wallet-states.html docs/SPEC/ui-wallet-v0.md docs/SPEC/ui-wallet-fixtures.json tools/design/network-health/network-health.css tools/design/network-health/network-health.html tools/design/network-health/network-health.js tools/design/network-health/network-health-states.html docs/SPEC/ui-network-health-v0.md docs/SPEC/ui-network-health-fixtures.json docs/SPEC/ui-adapter-v0.md docs/SPEC/ui-adapter-fixtures.json tools/design/interactivity/palette.css tools/design/interactivity/palette.js tools/design/interactivity/live.js tools/design/interactivity/interactivity.html tools/design/interactivity/interactivity-states.html docs/SPEC/ui-interactivity-v0.md docs/SPEC/ui-interactivity-fixtures.json tools/qa/qa-config.json docs/SPEC/ui-qa-report.md
 
   i18n-parity-check:
     name: i18n en/ru/zh parity + hardcode lint (blocking, PH-S4B-U09)
@@ -147,6 +151,87 @@ jobs:
         run: cargo run -p ph_i18n --bin check_i18n_parity
       - name: No hardcoded UI strings gate
         run: cargo run -p ph_i18n --bin check_i18n_hardcode
+
+  ui-qa-gates:
+    name: UI QA gates: axe-core, Lighthouse, screenshot-diff (blocking, PH-S4B-S10)
+    runs-on: ubuntu-latest
+    timeout-minutes: 14
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+      - name: Toolchain (Rust 1.97.1)
+        uses: dtolnay/rust-toolchain@1.97.1
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@v2
+      - name: Node 22.19.0 (reference QA runner)
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22.19.0
+          cache: npm
+          cache-dependency-path: tools/qa/package-lock.json
+      - name: Install pinned QA dependencies
+        working-directory: tools/qa
+        run: npm ci
+      - name: Install Chromium (Playwright)
+        working-directory: tools/qa
+        run: npx playwright install --with-deps chromium
+      - name: Honesty gates — no mock in prod build (PH-S4B-U12)
+        run: |
+          cargo run -p ph_ui_adapter --bin check_no_mock_in_prod
+          cargo check -p ph_ui_adapter --release
+      - name: Honesty gates — i18n en/ru/zh parity (PH-S4B-U09)
+        run: |
+          cargo run -p ph_i18n --bin check_i18n_parity
+          cargo run -p ph_i18n --bin check_i18n_hardcode
+      - name: Bootstrap PNG baselines on main when absent (PH-S4B-S10)
+        id: bootstrap
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          if ! compgen -G 'docs/SPEC/qa-baselines/*.png' > /dev/null; then
+            PH_QA_NO_MOCK=true PH_QA_I18N_PARITY=true node tools/qa/run-qa.mjs --update-baselines
+            echo "bootstrapped=true" >> "$GITHUB_OUTPUT"
+          else
+            echo "bootstrapped=false" >> "$GITHUB_OUTPUT"
+          fi
+      - name: Run axe-core, Lighthouse, screenshot-diff and honesty DOM checks
+        if: steps.bootstrap.outputs.bootstrapped != 'true'
+        env:
+          PH_QA_NO_MOCK: 'true'
+          PH_QA_I18N_PARITY: 'true'
+        run: node tools/qa/run-qa.mjs
+      - name: Gate actual results against qa-config.json
+        run: cargo run -p ph_ui_qa --bin check_qa_results -- docs/SPEC/qa-results/qa-results.json
+      - name: Upload QA results and diff artifacts
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: ui-qa-results
+          path: |
+            docs/SPEC/qa-results/*.json
+            docs/SPEC/qa-results/diffs/*.png
+            docs/SPEC/qa-baselines/*.png
+          if-no-files-found: warn
+      - name: Publish report and latest results on main
+        if: github.event_name == 'push' && github.ref == 'refs/heads/main'
+        shell: bash
+        run: |
+          set -euo pipefail
+          cp docs/SPEC/qa-results/qa-results.json docs/SPEC/qa-results/latest.json
+          cargo run -p ph_ui_qa --bin gen_qa_report
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          git add docs/SPEC/qa-baselines docs/SPEC/qa-results/latest.json docs/SPEC/ui-qa-report.md
+          if ! git diff --cached --quiet; then
+            git commit -m "metrics: PH-S4B-S10 - QA-отчёт и PNG-базлайны эталонного раннера [skip ci]"
+            git push origin HEAD:main
+          fi
+      - name: Verify generated report (PR)
+        if: github.event_name == 'pull_request'
+        run: cargo run -p ph_ui_qa --bin gen_qa_report -- --check
 
   dna-determinism-check:
     name: WASM DNA determinism lint (blocking, PH-S1-D06)

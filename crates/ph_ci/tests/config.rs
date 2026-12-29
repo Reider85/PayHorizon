@@ -541,3 +541,43 @@ fn fuzz_targets_are_blocking_and_present() {
     let errors = ph_ci::validate_fuzz(root(), &advisory);
     assert!(errors.iter().any(|error| error.contains("advisory")));
 }
+
+#[test]
+fn ui_qa_gates_are_blocking_and_complete() {
+    let config = real_config();
+    let workflow = config.workflow();
+    assert!(ph_ci::validate_qa_gates(root(), workflow).is_empty());
+    assert!(validate_workflow(workflow).is_empty());
+    assert!(validate_spec(config.spec()).is_empty());
+
+    let missing = workflow.replace("node tools/qa/run-qa.mjs", "# QA runner disabled");
+    assert!(ph_ci::validate_qa_gates(root(), &missing)
+        .iter()
+        .any(|error| error.contains("run-qa.mjs")));
+
+    let no_result_gate = workflow.replace(
+        "cargo run -p ph_ui_qa --bin check_qa_results",
+        "# results gate disabled",
+    );
+    assert!(ph_ci::validate_qa_gates(root(), &no_result_gate)
+        .iter()
+        .any(|error| error.contains("check_qa_results")));
+
+    let advisory = workflow.replace(
+        "name: UI QA gates: axe-core, Lighthouse, screenshot-diff (blocking, PH-S4B-S10)",
+        "name: UI QA gates: axe-core, Lighthouse, screenshot-diff (blocking, PH-S4B-S10)\n    continue-on-error: true",
+    );
+    assert!(ph_ci::validate_qa_gates(root(), &advisory)
+        .iter()
+        .any(|error| error.contains("advisory")));
+
+    let missing_dir = root().join("no_such_directory");
+    assert!(ph_ci::validate_qa_gates(&missing_dir, workflow)
+        .iter()
+        .any(|error| error.contains("tools/qa/qa-config.json")));
+
+    let spec = config.spec().replace("PH-S4B-S10", "PH-S4B-UNKNOWN");
+    assert!(validate_spec(&spec)
+        .iter()
+        .any(|error| error.contains("PH-S4B-S10")));
+}

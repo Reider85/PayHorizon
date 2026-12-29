@@ -8,7 +8,9 @@
 //! до появления кода экранов: a11y-аудит axe-core, контраст ≥ 4.5:1 в обеих темах,
 //! keyboard-first, Lighthouse ≥ 90/90 на эталонном CI-раннере, screenshot-diff и
 //! honesty-чек-лист (AI-8). Сама реализация гейтов относится к Stage 4B
-//! (PH-S4B-S10); в Stage 0 фиксируются требования, источники и конфигурация раннера.
+//! (PH-S4B-S10) внедрены в блокирующую джобу `ui-qa-gates`; в Stage 0 фиксировались
+//! требования, источники и конфигурация раннера, а в Stage 4B закреплены параметры
+//! эталонного прогона, генерируется `tools/qa/qa-config.json` и отчёт `docs/SPEC/ui-qa-report.md`.
 //!
 //! Спека не пишется вручную: `docs/SPEC/ui-qa-baseline.md` — детерминированная
 //! проекция типизированной модели этого крейта, как в PH-S0-U02/U03/U04.
@@ -23,6 +25,9 @@
 use std::collections::BTreeSet;
 use std::fmt::Write as _;
 use std::path::{Path, PathBuf};
+
+pub mod qa_config;
+pub mod qa_report;
 
 /// Генерируемый документ.
 pub const OUTPUT_PATH: &str = "docs/SPEC/ui-qa-baseline.md";
@@ -47,7 +52,7 @@ pub enum GateStatus {
 impl GateStatus {
     pub fn id(self) -> &'static str {
         match self {
-            Self::Implemented => "Implemented (CI Stage 0)",
+            Self::Implemented => "Implemented (CI)",
             Self::Specified => "Specified (Stage 0)",
             Self::Planned => "Planned (Stage 4B)",
         }
@@ -122,10 +127,10 @@ pub const GATES: [Gate; 7] = [
     Gate {
         id: "a11y-axe",
         title: "axe-core audit каждого экрана (WCAG AA)",
-        requirement: "axe-core на каждом из 4 экранов; 100% экранов без critical-нарушений WCAG AA",
-        enforcement: "CI-джоба axe-core на каждый экран с появлением кода; внедрение — PH-S4B-S10",
+        requirement: "axe-core на каждом из 4 экранов + палитра + каталог состояний; 100% без нарушений WCAG AA в обеих темах",
+        enforcement: "блокирующая джоба `ui-qa-gates` (`axe-core 4.14.1`, 0 violations); PH-S4B-S10",
         source: "ARCHITECT §14, §15 (AI-8), §16 (V-UI-01); ROADMAP §6.1; PH-S0-U02",
-        status: GateStatus::Planned,
+        status: GateStatus::Implemented,
     },
     Gate {
         id: "contrast",
@@ -155,25 +160,25 @@ pub const GATES: [Gate; 7] = [
         id: "lighthouse",
         title: "Lighthouse ≥ 90 (performance / a11y)",
         requirement: "≥ 90 performance и ≥ 90 a11y на эталонном CI-раннере",
-        enforcement: "CI-джоба Lighthouse на эталонном раннере; внедрение — PH-S4B-S10",
+        enforcement: "блокирующая джоба `ui-qa-gates` (`lighthouse 13.9.1`, медиана 3 прогонов); PH-S4B-S10",
         source: "ROADMAP §6.1; ARCHITECT §14 (QA-гейты); PH-S0-U04; PH-S4B-U11",
-        status: GateStatus::Planned,
+        status: GateStatus::Implemented,
     },
     Gate {
         id: "screenshot-diff",
         title: "Визуальная регрессия screenshot-diff",
-        requirement: "снимки 4 экранов × 6 состояний (loading/empty/partial/error/offline/unavailable)",
-        enforcement: "CI screenshot-diff по ключевым экранам и состояниям; внедрение — PH-S4B-S10",
+        requirement: "снимки 4 экранов × 6 состояний (loading/empty/partial/error/offline/unavailable) в обеих темах",
+        enforcement: "блокирующая джоба `ui-qa-gates` (`pixelmatch 8.0.0`, PNG-базлайны `docs/SPEC/qa-baselines/`); PH-S4B-S10",
         source: "PH-S0-U02 (SCREENS, STATE_IDS); ROADMAP §3; PH-S4B-S10",
-        status: GateStatus::Planned,
+        status: GateStatus::Implemented,
     },
     Gate {
         id: "honesty-ai8",
         title: "Honesty-чек-лист (AI-8) код-ревью Stage 4B",
         requirement: "источник у каждого значения, unavailable-бейдж вместо заглушки/«0», без фиктивных чисел",
-        enforcement: "ревью-чек-лист Stage 4B (раздел 5); внедрение — PH-S4B-S10",
+        enforcement: "DOM-гейт в `tools/qa/run-qa.mjs` + `check_qa_results`, `check_no_mock_in_prod`, `i18n-parity-check`; ревью-чек-лист (раздел 5); PH-S4B-S10",
         source: "ARCHITECT §15 (AI-8), §16 (V-UI-02); PH-S0-U02, PH-S0-U03",
-        status: GateStatus::Specified,
+        status: GateStatus::Implemented,
     },
 ];
 
@@ -208,9 +213,9 @@ pub const REQUIRED_RUNNER_FIELDS: [&str; 8] = [
 pub const RUNNER: [RunnerSetting; 8] = [
     RunnerSetting {
         field: "runner-os",
-        value: "ubuntu-latest (generated-files-check)",
+        value: "ubuntu-latest (`generated-files-check`, `ui-qa-gates`); Node 22.19.0",
         status: SettingStatus::Fixed,
-        source: ".github/workflows/ci.yml; PH-S0-O08",
+        source: ".github/workflows/ci.yml; PH-S0-O08; PH-S4B-S10",
     },
     RunnerSetting {
         field: "toolchain",
@@ -232,27 +237,27 @@ pub const RUNNER: [RunnerSetting; 8] = [
     },
     RunnerSetting {
         field: "base-locale",
-        value: "unknown — en/ru/zh равноправны; базовую локаль зафиксировать в ADR-PH-0008 amendment",
-        status: SettingStatus::Unknown,
-        source: "ADR-PH-0007 §6; PH-S0-U03",
+        value: "en (стек-независимые HTML-фикстуры; паритет en/ru/zh — `i18n-parity-check`)",
+        status: SettingStatus::Fixed,
+        source: "ADR-PH-0007 §6; PH-S0-U03; PH-S4B-S10; tools/qa/qa-config.json",
     },
     RunnerSetting {
         field: "viewport",
-        value: "unknown — параметры зависят от выбранного rendering-стека",
-        status: SettingStatus::Unknown,
-        source: "ADR-PH-0008 (отложен); PH-S0-U04",
+        value: "1280×800, DPR 1, prefers-reduced-motion: reduce, viewport эмуляции desktop",
+        status: SettingStatus::Fixed,
+        source: "PH-S4B-S10; tools/qa/qa-config.json (U11 не закрыт — фикстуры stack-independent)",
     },
     RunnerSetting {
         field: "lighthouse-cli",
-        value: "unknown — версию CLI и throttling-пресет зафиксировать при внедрении гейта",
-        status: SettingStatus::Unknown,
-        source: "PH-S4B-S10; ROADMAP §6.1",
+        value: "lighthouse 13.9.1, desktop preset (formFactor=desktop, screenEmulation 1280×800, throttlingMethod=simulate), onlyCategories=performance,accessibility",
+        status: SettingStatus::Fixed,
+        source: "PH-S4B-S10; ROADMAP §6.1; tools/qa/qa-config.json",
     },
     RunnerSetting {
         field: "build-and-runs",
-        value: "unknown — команда сборки/сервиса и число прогонов с агрегацией зависят от ADR-PH-0008 amendment",
-        status: SettingStatus::Unknown,
-        source: "PH-S4B-U11; PH-S4B-S10",
+        value: "node tools/qa/server.mjs (статический HTTP 127.0.0.1, без сборки SPA до U11); 3 прогона на цель, медиана",
+        status: SettingStatus::Fixed,
+        source: "PH-S4B-U11; PH-S4B-S10; tools/qa/qa-config.json",
     },
 ];
 
@@ -491,7 +496,7 @@ pub fn format_ui_qa_baseline() -> String {
     let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "> **Версия:** {DOC_VERSION}. **Статус:** Stage 0 — гейты зафиксированы; внедрение в Stage 4B ({IMPLEMENTATION_ITEM})."
+        "> **Версия:** {DOC_VERSION}. **Статус:** Stage 0 — гейты зафиксированы; внедрение в Stage 4B ({IMPLEMENTATION_ITEM}) — блокирующая джоба `ui-qa-gates` в CI."
     );
     let _ = writeln!(
         out,
@@ -503,7 +508,7 @@ pub fn format_ui_qa_baseline() -> String {
     );
     let _ = writeln!(
         out,
-        "> **Honesty:** гейты, требующие работающего UI (axe-core, Lighthouse, screenshot-diff), помечены `Planned` и внедряются в Stage 4B; единственный действующий CI-гейт Stage 0 — контраст ≥ 4.5:1 (`ph_design`). Параметры раннера, зависящие от отложенного решения ADR-PH-0008, помечены `unknown`, а не выдуманными числами."
+        "> **Honesty:** axe-core, Lighthouse и screenshot-diff внедрены в блокирующую джобу `ui-qa-gates` ({IMPLEMENTATION_ITEM}) на стек-независимых HTML-фикстурах — PH-S4B-U11 (ADR-PH-0008 amendment) ещё не закрыт. Параметры эталонного раннера зафиксированы в [`tools/qa/qa-config.json`](../../tools/qa/qa-config.json); фактические цифры публикуются в [`ui-qa-report.md`](ui-qa-report.md) только после прогона на эталонном раннере, без выдуманных значений."
     );
     let _ = writeln!(
         out,
@@ -533,7 +538,7 @@ pub fn format_ui_qa_baseline() -> String {
     let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "`Implemented` — блокирующий гейт уже действует в Stage 0; `Specified` — требование зафиксировано и проверяется в ревью; `Planned` — проверка появится вместе с кодом экранов ({IMPLEMENTATION_ITEM})."
+        "`Implemented` — блокирующий гейт действует в CI; `Specified` — требование зафиксировано и проверяется в ревью; `Planned` — проверка появится вместе с кодом экранов."
     );
     let _ = writeln!(out);
 
@@ -541,11 +546,12 @@ pub fn format_ui_qa_baseline() -> String {
     let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "- `a11y-axe`: axe-core-аудит каждого из 4 экранов в CI, WCAG AA; KPI — 100% экранов без critical-нарушений. Угроза V-UI-01 (a11y-регрессия), инвариант AI-8. В Stage 0 объём экранов и состояний задан картой `ph_ui_screens`; сама проверка — Stage 4B ({IMPLEMENTATION_ITEM})."
+        "- `a11y-axe`: axe-core-аудит каждого из 4 экранов, командной палитры и каталога состояний в обеих темах (`{}` целей), WCAG AA, 0 нарушений; KPI — 100%. Угроза V-UI-01 (a11y-регрессия), инвариант AI-8; джоба `ui-qa-gates` ({IMPLEMENTATION_ITEM}).",
+        qa_config::build_config(&workspace_root()).targets.axe.len()
     );
     let _ = writeln!(
         out,
-        "- `contrast`: порог ≥ {}:1 в обеих темах (dark-first + light); единственный действующий гейт Stage 0 — `cargo run -p ph_design --bin check_contrast` из PH-S0-U01/PH-S4B-U01, {} пар «фон/текст» в `tools/design/tokens.toml`.",
+        "- `contrast`: порог ≥ {}:1 в обеих темах (dark-first + light); блокирующий гейт — `cargo run -p ph_design --bin check_contrast` из PH-S0-U01/PH-S4B-U01, {} пар «фон/текст» в `tools/design/tokens.toml`.",
         min_contrast_text(),
         contrast_pair_count()
     );
@@ -559,7 +565,7 @@ pub fn format_ui_qa_baseline() -> String {
     let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "Гейт `lighthouse`: Lighthouse ≥ 90 по performance и ≥ 90 по a11y. Цифры из KPI ROADMAP §6.1 сравнимы только при неизменной конфигурации раннера. Известные параметры зафиксированы ниже; неизвестные помечены `unknown` и должны быть зафиксированы до первого замера (иначе результаты несравнимы)."
+        "Гейт `lighthouse`: Lighthouse ≥ 90 по performance и ≥ 90 по a11y. Цифры из KPI ROADMAP §6.1 сравнимы только при неизменной конфигурации раннера — все параметры ниже зафиксированы в {IMPLEMENTATION_ITEM} и продублированы в [`tools/qa/qa-config.json`](../../tools/qa/qa-config.json)."
     );
     let _ = writeln!(out);
     let _ = writeln!(out, "| Параметр | Значение | Статус | Источник |");
@@ -577,7 +583,7 @@ pub fn format_ui_qa_baseline() -> String {
     let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "Неизвестные параметры закрываются до первого блокирующего прогона: базовая локаль и viewport — в ADR-PH-0008 amendment ({LIGHTHOUSE_ITEM}), версия Lighthouse CLI, throttling, команда сборки и число прогонов — в {IMPLEMENTATION_ITEM}. Пока они `unknown`, замер Lighthouse не является приёмкой."
+        "Параметры зафиксированы в {IMPLEMENTATION_ITEM} для стек-независимых HTML-фикстур: {LIGHTHOUSE_ITEM} (ADR-PH-0008 amendment) остаётся `Planned`, поэтому при закрытии U11 конфигурация раннера и базлайны пересматриваются отдельным изменением, а не подменяются молча. Фактические замеры — в [`ui-qa-report.md`](ui-qa-report.md)."
     );
     let _ = writeln!(out);
 
@@ -608,7 +614,9 @@ pub fn format_ui_qa_baseline() -> String {
     let _ = writeln!(out);
     let _ = writeln!(
         out,
-        "Состояния `unavailable` обязаны показывать бейдж из PH-S0-U03, а не заглушку; `partial` не показывает выдуманные значения (AI-8)."
+        "Состояния `unavailable` обязаны показывать бейдж из PH-S0-U03, а не заглушку; `partial` не показывает выдуманные значения (AI-8). Блокирующий `screenshot-diff` ({IMPLEMENTATION_ITEM}) снимает все 24 комбинации в обеих темах (48 снимков) + палитру, каталог состояний и витрину тем (ещё 6); PNG-базлайны — `docs/SPEC/qa-baselines/`, порог — `pixelmatch` {} bps / макс. доля {} bps.",
+        qa_config::PIXELMATCH_THRESHOLD_BPS,
+        qa_config::MAX_DIFF_PIXEL_RATIO_BPS
     );
     let _ = writeln!(out);
 
@@ -652,7 +660,7 @@ pub fn format_ui_qa_baseline() -> String {
     );
     let _ = writeln!(
         out,
-        "- [x] Конфигурация эталонного раннера зафиксирована; неизвестное помечено `unknown`."
+        "- [x] Конфигурация эталонного раннера зафиксирована в `tools/qa/qa-config.json`."
     );
     let _ = writeln!(
         out,
@@ -668,11 +676,11 @@ pub fn format_ui_qa_baseline() -> String {
     );
     let _ = writeln!(
         out,
-        "- [ ] axe-core 100%, Lighthouse ≥ 90/90 и screenshot-diff внедрены в CI Stage 4B ({IMPLEMENTATION_ITEM})."
+        "- [x] axe-core 100%, Lighthouse ≥ 90/90 и screenshot-diff внедрены в блокирующую джобу `ui-qa-gates` CI Stage 4B ({IMPLEMENTATION_ITEM})."
     );
     let _ = writeln!(
         out,
-        "- [ ] Неизвестные параметры раннера зафиксированы до первого блокирующего замера."
+        "- [x] Параметры эталонного раннера зафиксированы в `tools/qa/qa-config.json` до первого блокирующего замера."
     );
 
     out
@@ -703,16 +711,30 @@ mod tests {
     }
 
     #[test]
-    fn unknown_runner_fields_are_explicit() {
+    fn runner_fields_are_fixed_without_unknown() {
         for setting in RUNNER {
-            if setting.status == SettingStatus::Unknown {
-                assert!(
-                    setting.value.to_lowercase().starts_with("unknown"),
-                    "{} без префикса unknown",
-                    setting.field
-                );
-            }
+            assert_eq!(
+                setting.status,
+                SettingStatus::Fixed,
+                "{} ещё unknown",
+                setting.field
+            );
+            assert!(
+                !setting.value.to_lowercase().starts_with("unknown"),
+                "{} помечен unknown",
+                setting.field
+            );
         }
+        assert!(
+            qa_config::validate().is_ok(),
+            "{:?}",
+            qa_config::validate().err()
+        );
+        assert!(
+            qa_config::validate_pages(&workspace_root()).is_ok(),
+            "{:?}",
+            qa_config::validate_pages(&workspace_root()).err()
+        );
     }
 
     #[test]
@@ -732,12 +754,10 @@ mod tests {
         assert!(errors.iter().any(|error| error.contains("ROADMAP §6.1")));
 
         let mut runner = RUNNER.to_vec();
-        runner[4].value = "en";
+        runner[4].value = "";
         let errors = validate_model(&GATES, &KPI, &runner, &HONESTY_CHECKLIST)
-            .expect_err("unknown без префикса");
-        assert!(errors
-            .iter()
-            .any(|error| error.contains("префикса unknown")));
+            .expect_err("пустое значение раннера");
+        assert!(errors.iter().any(|error| error.contains("пустое значение")));
     }
 
     #[test]

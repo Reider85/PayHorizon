@@ -1,0 +1,22 @@
+{
+  "name": "payhorizon-ui-qa",
+  "version": "0.1.0",
+  "private": true,
+  "type": "module",
+  "description": "PH-S4B-S10 — axe-core / Lighthouse / screenshot-diff / honesty gates",
+  "engines": {
+    "node": "22.19.0"
+  },
+  "scripts": {
+    "qa": "node tools/qa/run-qa.mjs",
+    "qa:baselines": "node tools/qa/run-qa.mjs --update-baselines"
+  },
+  "dependencies": {
+    "@axe-core/playwright": "4.14.1",
+    "axe-core": "4.14.1",
+    "lighthouse": "13.9.1",
+    "pixelmatch": "8.0.0",
+    "playwright": "1.66.1",
+    "pngjs": "7.0.0"
+  }
+}

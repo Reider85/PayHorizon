@@ -1689,6 +1689,8 @@ version = "0.1.0"
 dependencies = [
  "ph_design",
  "ph_ui_screens",
+ "serde",
+ "serde_json",
 ]
 
 [[package]]

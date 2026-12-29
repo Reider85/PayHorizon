@@ -4,3 +4,8 @@
 /fuzz/corpus
 /.codebuddy/
 /.idea/
+/tools/qa/node_modules/
+/docs/SPEC/qa-results/qa-results.json
+/docs/SPEC/qa-results/qa-results-partial.json
+/docs/SPEC/qa-results/axe-details.json
+/docs/SPEC/qa-results/diffs/
