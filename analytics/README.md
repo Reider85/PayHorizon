@@ -1,5 +1,23 @@
 # PayHorizon — Implementation Guide
 
+[![CI](https://github.com/Reider85/PayHorizon/actions/workflows/ci.yml/badge.svg?branch=main)](https://github.com/Reider85/PayHorizon/actions/workflows/ci.yml)
+[![License](https://img.shields.io/badge/license-Apache--2.0-blue.svg)](../LICENSE)
+[![Rust](https://img.shields.io/badge/rust-1.97.1-DEA584?logo=rust&logoColor=white)](../rust-toolchain.toml)
+[![Spec](https://img.shields.io/badge/spec-v2.1-blueviolet)](ARCHITECT.md)
+[![Stage](https://img.shields.io/badge/stage-0--1%20implemented-2EA44F)](#status-at-a-glance)
+[![UI](https://img.shields.io/badge/UI-static%20prototype%20%7C%20WCAG%20AA%20gates-9CF)](#stage-4b-ui-foundation-and-prototype)
+[![Workspace](https://img.shields.io/badge/workspace-18%20crates-1F6FEB)](#workspace-map)
+[![Tests](https://img.shields.io/badge/tests-309%20passing-brightgreen)](#engineering-tests-and-ci)
+[![Honesty](https://img.shields.io/badge/honesty-no%20mock%20in%20prod%20%7C%20provenance-2EA44F)](#data-states-i18n-and-adapter)
+[![Agent-first design](https://img.shields.io/badge/agent--first%20design-MCP%20%7C%20ACP%20%7C%20A2A-6F42C1)](#what-is-not-implemented-yet)
+[![Status](https://img.shields.io/badge/status-testnet--only%20%7C%20no%20live%20network-FFB347)](#status-at-a-glance)
+[![Demo](https://img.shields.io/badge/demo-UI%20walkthrough%20GIF-FF69B4)](../asset/demo.gif)
+[![Overview](https://img.shields.io/badge/docs-short%20overview-1F6FEB)](../README.md)
+
+[![PayHorizon UI prototype walkthrough](../asset/demo.gif)](../asset/demo.gif)
+
+*UI prototype walkthrough (30 s, 1280×800): Explorer, Agent console, Wallet and Network health; dark/light themes, en/ru/zh and command palette. Data tiles read `unavailable` by design — the screens are fixture-driven and no live transport is wired yet.*
+
 > **What is actually built, what is tested, and what is still a specification.**
 >
 > Verified against the code at commit `c9261df` on 2026-12-30 (Rust 1.97.1, Windows x86_64 local run). The target design lives in [ARCHITECT.md](ARCHITECT.md), [ROADMAP.md](ROADMAP.md) and [BACKLOG.md](BACKLOG.md).
