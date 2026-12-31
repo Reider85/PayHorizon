@@ -91,6 +91,21 @@ docs: link SECURITY.md from README
 - `<stage-id>` is the stage id from `analytics/ROADMAP.md` (`[PH-S0-S01]`..`[PH-S0-S04]`, …), or no id for docs/chore commits.
 - **One logical change = one commit.** Do not mix an ADR, unrelated refactors, and a feature in one commit.
 
+### Releases and versioning
+
+Every green push to `main` automatically gets an annotated SemVer tag and a GitHub Release
+(`.github/workflows/release.yml`, triggered after the `CI` workflow succeeds). The version bump is
+derived from Conventional Commit prefixes in the commits since the last `v*` tag (the first release
+is `v0.1.0`):
+
+- `BREAKING CHANGE:` / `BREAKING-CHANGE:` footer or `!` before `:` (e.g. `feat!:`) → **minor** while
+  the major version is `0.x`, **major** from `1.0.0`;
+- `feat:` / `feat(scope):` → **minor**;
+- anything else (`fix:`, `docs:`, `ci:`, `chore:`, `metrics:`, ...) → **patch**.
+
+Releases are created with auto-generated notes and source archives only; crate versions in
+`Cargo.toml` are not rewritten by the release workflow.
+
 ---
 
 ## Checks before you push

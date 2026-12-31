@@ -1,6 +1,8 @@
 # PayHorizon — CI-контур (PH-S0-O08)
 
-> **Версия:** 1.13. **Статус:** Stage 0 — реализован (PH-S0-O08); fuzz-контур переведён в
+> **Версия:** 1.14. **Статус:** Stage 0 — реализован (PH-S0-O08); добавлен релизный контур
+> (`release.yml`: автоматические SemVer-теги и GitHub Releases на каждый зелёный пуш в `main`);
+> fuzz-контур переведён в
 > блокирующий режим PH-S1-S05; добавлен эталонный раннер бенчмарков C01–C04 (PH-S1-S05);
 > добавлен блокирующий гейт детерминизма WASM DNA (PH-S1-D06); добавлены гейты темизации
 > PH-S4B-U02 (отчёт контраста, линт цветов, манифест фикстур); добавлены гейты состояний
@@ -19,6 +21,7 @@
 > screenshot-diff, honesty DOM, `tools/qa/qa-config.json` и `docs/SPEC/ui-qa-report.md`);
 > сопровождение — PH-T-OPS03.
 > **Артефакты:** [`.github/workflows/ci.yml`](../../.github/workflows/ci.yml),
+> [`.github/workflows/release.yml`](../../.github/workflows/release.yml),
 > [`rust-toolchain.toml`](../../rust-toolchain.toml), валидатор [`ph_ci`](../../crates/ph_ci/src/lib.rs).
 >
 > **Honesty:** локально проверены те же команды, что и в CI (`fmt`, `clippy`, `build`, `test`,
@@ -99,7 +102,31 @@ PH-S0-U01 / PH-S0-U02 / PH-S0-U03 / PH-S0-U04 / PH-S0-U05 / PH-S1-S05 в это�
 
 Детерминизм: валидатор — чистая функция от содержимого файлов; без wall-clock, случайности и float.
 
-## 5. Связи
+## 5. Релизный контур
+
+`.github/workflows/release.yml` запускается по `workflow_run` после завершения `CI` на ветке `main`
+и только при `conclusion == 'success'` и `event == 'push'`: красный `main` тегов и релизов не получает,
+PR-прогоны релиз не запускают. Права — `contents: write` только у джобы `release`, токен —
+штатный `GITHUB_TOKEN` (без дополнительных секретов); `concurrency: release-main` с
+`cancel-in-progress: false` сериализует релизы. Чекаут — на протестированный
+`github.event.workflow_run.head_sha` с полной историей и тегами.
+
+Версионирование — SemVer по Conventional Commits: первый релиз (тегов `v*` ещё нет) — `v0.1.0`;
+далее диапазон от последнего достижимого тега `v*` до `HEAD`: `type!:` или футер
+`BREAKING CHANGE:`/`BREAKING-CHANGE:` → minor пока мажор `0.x` и major начиная с `1.0.0`;
+`feat:` → minor; все остальные коммиты (`fix:`, `docs:`, `ci:`, `chore:`, `metrics:`,
+неконвенциональные сообщения) → patch. Релиз выпускается на каждый зелёный пуш в `main`.
+Тег аннотированный (`vX.Y.Z`), релиз публикуется через `gh release create --generate-notes`
+(заметки формирует GitHub; бинарные артефакты не собираются — в воркспейсе нет runtime-бинаря,
+доступны source-архивы GitHub).
+
+Идемпотентность: если на `HEAD` уже стоит тег `v*` и релиз для него существует (ручной re-run
+workflow), job завершается успешно без дубля; если тег есть, а релиза нет — релиз создаётся.
+Если вычисленный тег уже существует на другом коммите, job падает с ошибкой и не двигает тег.
+Коммиты бота из `ci.yml` (`[skip ci]`, пуш через `GITHUB_TOKEN`) и пуш самого тега новые
+прогоны `CI`/`Release` не запускают.
+
+## 6. Связи
 
 - PH-S0-O08 — этот work-item (BACKLOG Stage 0).
 - PH-T-OPS03 — сопровождение CI/CD и reproducible builds.

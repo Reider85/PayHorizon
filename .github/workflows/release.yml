@@ -1,0 +1,123 @@
+name: Release
+
+on:
+  workflow_run:
+    workflows: [CI]
+    types: [completed]
+    branches: [main]
+
+permissions:
+  contents: read
+
+concurrency:
+  group: release-main
+  cancel-in-progress: false
+
+jobs:
+  release:
+    name: tag and publish release
+    if: >-
+      github.event.workflow_run.conclusion == 'success' &&
+      github.event.workflow_run.event == 'push' &&
+      github.event.workflow_run.head_branch == 'main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/checkout@v5
+        with:
+          ref: ${{ github.event.workflow_run.head_sha }}
+          fetch-depth: 0
+          fetch-tags: true
+
+      - name: Compute next version (SemVer from Conventional Commits)
+        id: version
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -euo pipefail
+          git fetch --tags --force origin
+
+          existing="$(git tag --points-at HEAD --list 'v*' --sort=-v:refname | head -n 1)"
+          if [ -n "$existing" ]; then
+            if gh release view "$existing" >/dev/null 2>&1; then
+              echo "Release $existing already exists for $(git rev-parse --short HEAD); nothing to do."
+              echo "publish=false" >> "$GITHUB_OUTPUT"
+            else
+              echo "Tag $existing already exists on $(git rev-parse --short HEAD) without a release; publishing release."
+              echo "publish=true" >> "$GITHUB_OUTPUT"
+              echo "create_tag=false" >> "$GITHUB_OUTPUT"
+              echo "tag=$existing" >> "$GITHUB_OUTPUT"
+            fi
+            exit 0
+          fi
+
+          last_tag="$(git describe --tags --abbrev=0 --match 'v*' HEAD 2>/dev/null || true)"
+          if [ -z "$last_tag" ]; then
+            next="0.1.0"
+            echo "No previous v* tag; first release is v$next."
+          else
+            current="${last_tag#v}"
+            IFS=. read -r major minor patch <<< "$current"
+            range="${last_tag}..HEAD"
+
+            breaking=false
+            feature=false
+            if git log --format='%s' "$range" | grep -qE '^[A-Za-z]+(\([^)]*\))?!:'; then
+              breaking=true
+            fi
+            if git log --format='%s%n%b' "$range" | grep -qE '(^|[[:space:]])BREAKING[ -]CHANGE:'; then
+              breaking=true
+            fi
+            if git log --format='%s' "$range" | grep -qE '^feat(\([^)]*\))?!?:'; then
+              feature=true
+            fi
+
+            if [ "$breaking" = true ]; then
+              if [ "$major" -eq 0 ]; then
+                minor=$((minor + 1))
+                patch=0
+              else
+                major=$((major + 1))
+                minor=0
+                patch=0
+              fi
+              kind="breaking"
+            elif [ "$feature" = true ]; then
+              minor=$((minor + 1))
+              patch=0
+              kind="feature"
+            else
+              patch=$((patch + 1))
+              kind="patch"
+            fi
+            next="$major.$minor.$patch"
+            echo "Previous tag $last_tag; bump=$kind; next=v$next."
+          fi
+
+          if git rev-parse -q --verify "refs/tags/v$next" >/dev/null; then
+            echo "::error::Tag v$next already exists but is not on HEAD; refusing to move it." >&2
+            exit 1
+          fi
+
+          echo "publish=true" >> "$GITHUB_OUTPUT"
+          echo "create_tag=true" >> "$GITHUB_OUTPUT"
+          echo "tag=v$next" >> "$GITHUB_OUTPUT"
+
+      - name: Tag and publish GitHub Release
+        if: steps.version.outputs.publish == 'true'
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          TAG: ${{ steps.version.outputs.tag }}
+          CREATE_TAG: ${{ steps.version.outputs.create_tag }}
+        run: |
+          set -euo pipefail
+          if [ "$CREATE_TAG" = "true" ]; then
+            git tag -a "$TAG" -m "Release $TAG"
+            git push origin "refs/tags/$TAG"
+          fi
+          gh release create "$TAG" --title "$TAG" --generate-notes
+          echo "Published release $TAG." >> "$GITHUB_STEP_SUMMARY"
